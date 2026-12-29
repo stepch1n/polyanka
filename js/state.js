@@ -1,0 +1,61 @@
+// Сохранение, подарок из ссылки, выдача призов
+let G = null;       // подарок: {id,to,from,letter,prizes,quiz}
+let S = null;       // прогресс
+const FOODS = [['🍊', 'Мандарин', 6, 12], ['🍪', 'Печенье', 8, 15], ['☕', 'Какао', 10, 18], ['🥞', 'Блинчики', 16, 30], ['🍓', 'Клубника', 12, 22], ['🧀', 'Сырок', 9, 16], ['🍲', 'Супчик', 20, 38], ['🎂', 'Тортик', 35, 65]];
+const fresh = () => ({ v: 1, char: null, name: '', coins: 80, inv: { bench: 1, lantern: 1 }, placed: [
+  { u: 1, id: 'tent', x: 1240, y: 830, s: 1, f: 0 }, { u: 2, id: 'fir', x: 1480, y: 800, s: 1, f: 0 }, { u: 3, id: 'campfire', x: 1450, y: 990, s: 1, f: 0 }, { u: 4, id: 'firgreen', x: 1000, y: 770, s: 1.1, f: 0 }, { u: 5, id: 'fir', x: 1690, y: 900, s: .9, f: 0 }, { u: 6, id: 'stump', x: 1560, y: 1040, s: 1, f: 0 }, { u: 7, id: 'bush', x: 1080, y: 950, s: 1, f: 0 }, { u: 8, id: 'mailbox', x: 1120, y: 1090, s: 1, f: 0 }, { u: 9, id: 'path', x: 1240, y: 910, s: 1, f: 0 }],
+  closet: ['scarfred'], wear: {}, wins: {}, lossRow: {}, best: {}, total: 0, since: 0, got: {}, used: [], big: 0, last: null, sat: 80, joy: 80, t: Date.now(), season: 'winter', night: 0, letter: 0, sound: 1, music: 1, uid: 10, x: 1330, y: 1000 });
+const save = () => { S.t = Date.now(); store.set('polyanka:' + (G?.id || 'solo'), S); };
+async function loadAll() {
+  const m = location.hash.match(/g=([\w-]+)/);
+  let broken = false;
+  if (m) try { G = await Codec.unpack(m[1]); if (!G || !Array.isArray(G.prizes)) throw 0; store.set('polyanka-gift', G); } catch { G = null; broken = true; }
+  if (!G) G = store.get('polyanka-gift');
+  S = { ...fresh(), ...(store.get('polyanka:' + (G?.id || 'solo')) || {}) };
+  S.placed = S.placed.filter(p => ITEMS[p.id]);
+  const h = (Date.now() - S.t) / 36e5; S.sat = clamp(S.sat - h * 3, 15, 100); S.joy = clamp(S.joy - h * 2, 20, 100);
+  Sound.on = !!S.sound; Sound.music = !!S.music;
+  return { broken, linked: !!m };
+}
+const level = id => Math.min(S.wins[id] || 0, 9) + 1;
+const wonGames = () => GAME_LIST.filter(g => S.wins[g[0]]).length;
+const placedCount = id => S.placed.filter(p => p.id === id).length;
+const freeCount = id => (S.inv[id] || 0);
+const ownsAny = id => CLOTHES[id] ? S.closet.includes(id) : freeCount(id) + placedCount(id) > 0;
+function gain(id) { if (CLOTHES[id]) { if (!S.closet.includes(id)) S.closet.push(id); } else S.inv[id] = (S.inv[id] || 0) + 1; }
+
+// Какие вещи прячутся в коробках у каждой игры
+const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house' };
+const POOL_NAMES = { furn: 'мебель', pet: 'питомцы', cloth: 'одежда', decor: 'декор', nature: 'природа', house: 'домики' };
+const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p);
+function rollThing(game) {
+  const main = Math.random() < .75 ? POOLS[game] : pick(Object.keys(POOL_NAMES));
+  let ids = poolIds(main).filter(i => !ownsAny(i));
+  if (!ids.length) ids = Object.keys({ ...ITEMS, ...CLOTHES }).filter(i => !ownsAny(i));
+  if (!ids.length) ids = Object.keys(ITEMS);
+  // Дорогие вещи попадаются чуть реже
+  const w = ids.map(i => 1 / Math.sqrt(thing(i).p + 20)); let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  return ids[w.findIndex(x => (r -= x) <= 0)] || ids[0];
+}
+// ---------- Личные призы: всегда ровно один за раз ----------
+const left = p => p.n > 0 ? p.n - (S.got[p.id] || 0) : Infinity;
+const bigTotal = () => (G?.prizes || []).filter(p => p.g === 'big').reduce((a, p) => a + (p.n || 1), 0);
+const bigAt = i => Math.max(1, Math.round(GAME_LIST.length * (i + 1) / bigTotal()));
+const nextBig = () => S.big < bigTotal() ? bigAt(S.big) : null;
+function rollPersonal(game, first) {
+  if (!G?.prizes?.length) return null;
+  const give = p => { S.got[p.id] = (S.got[p.id] || 0) + 1; S.last = p.id; return p; };
+  const nb = nextBig();
+  if (nb && wonGames() >= nb) { const p = G.prizes.find(p => p.g === 'big' && (p.n || 1) > (S.got[p.id] || 0)); if (p) { S.big++; return give(p); } }
+  const own = G.prizes.find(p => p.g === game && left(p) > 0 && (p.n > 0 || first));
+  if (own) return give(own);
+  S.since++;
+  if (!first && S.since < 2) return null;
+  let pool = G.prizes.filter(p => p.g === 'pool' && left(p) > 0);
+  if (pool.length > 1) pool = pool.filter(p => p.id !== S.last);
+  if (!pool.length) return null;
+  S.since = 0;
+  const w = pool.map(p => p.n > 0 ? left(p) : 3); let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  return give(pool[Math.max(0, w.findIndex(x => (r -= x) <= 0))]);
+}
+const usedCount = id => S.used.filter(u => u.id === id).length;
