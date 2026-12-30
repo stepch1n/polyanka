@@ -49,17 +49,17 @@ export class Fall {
   }
 }
 // ---------- Небо ----------
-export const N = { n: { value: 0 }, w: { value: 1 }, sun: { value: new T.Vector3(.45, .5, .55).normalize() } };
+export const N = { n: { value: 0 }, w: { value: 1 }, m: { value: 1 }, sun: { value: new T.Vector3(.45, .5, .55).normalize() } };
 const HZ = [new T.Color('#c9dcf6'), new T.Color('#41387f')];
 export function sky(scene, r = 220) {
-  const m = new T.Mesh(new T.SphereGeometry(r, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.time, uN: N.n, uW: N.w, uS: N.sun }, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform float uT,uN,uW;uniform vec3 uS;${NOISE}
+  const m = new T.Mesh(new T.SphereGeometry(r, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.time, uN: N.n, uW: N.w, uS: N.sun, uM: N.m }, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform float uT,uN,uW,uM;uniform vec3 uS;${NOISE}
     float fb(vec3 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
     void main(){vec3 d=normalize(v);float h=d.y;vec3 hz=mix(vec3(.58,.72,.93),vec3(1.,.72,.60),pow(max(0.,dot(normalize(vec2(d.x,d.z)+.0001),normalize(uS.xz)))*.5+.5,3.)),md=mix(vec3(.42,.72,.98),vec3(.52,.76,.97),uW),tp=mix(vec3(.18,.48,.9),vec3(.3,.56,.92),uW);
       vec3 day=mix(hz,md,smoothstep(-.02,.32,h));day=mix(day,tp,smoothstep(.25,.9,h));vec3 nt=mix(vec3(.17,.10,.34),vec3(.07,.075,.25),smoothstep(-.05,.35,h));nt=mix(nt,vec3(.018,.02,.1),smoothstep(.3,.95,h));
       float sd=max(0.,dot(d,uS));day+=vec3(1.,.72,.42)*(pow(sd,8.)*.28+pow(sd,90.)*.5)+vec3(1.6,1.3,.9)*smoothstep(.9975,.9985,sd);
       float cl=fb(vec3(d.x*3.5,h*11.,d.z*3.5)+vec3(uT*.012,0.,0.));day=mix(day,vec3(1.,.95,.93),smoothstep(.52,.85,cl)*.5*smoothstep(-.02,.12,h)*(1.-smoothstep(.35,.7,h)));
       vec3 sp=d*85.;vec3 c=floor(sp);float r0=h13(c);vec3 f=fract(sp)-.5;float st=step(.985,r0)*smoothstep(.32,.0,length(f+(vec3(h13(c+3.),h13(c+5.),h13(c+8.))-.5)*.4))*(.5+.5*sin(uT*(1.+r0*2.)+r0*900.))*smoothstep(-.05,.2,h);nt+=vec3(.9,.95,1.2)*st*2.2;
-      vec3 md2=normalize(vec3(-.5,.42,-.65));float mo=dot(d,md2);nt+=vec3(1.5,1.42,1.2)*smoothstep(.9965,.9972,mo)*(1.-.25*vn(d*70.))+vec3(.4,.42,.7)*pow(max(mo,0.),30.)*.6;
+      vec3 md2=normalize(vec3(-.5,.42,-.65));float mo=dot(d,md2);nt+=uM*(vec3(1.5,1.42,1.2)*smoothstep(.9965,.9972,mo)*(1.-.25*vn(d*70.))+vec3(.4,.42,.7)*pow(max(mo,0.),30.)*.6);
       float a=atan(d.x,-d.z);float bnd=h*3.2-.75-.35*sin(a*2.+uT*.05)-.2*sin(a*5.3-uT*.08);float cu=smoothstep(0.,.12,bnd)*exp(-max(bnd,0.)*2.6);float ray=.55+.45*vn(vec3(a*22.+sin(uT*.1)*2.,uT*.25,0.));nt+=mix(vec3(.12,.95,.62),vec3(.55,.28,.95),clamp(bnd*1.1,0.,1.))*cu*ray*.55*mix(.35,1.,uW);
       gl_FragColor=vec4(mix(day,nt,uN),1.);}` })); m.renderOrder = -10; m.frustumCulled = false; scene.add(m); return m;
 }
