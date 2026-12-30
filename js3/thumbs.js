@@ -3,7 +3,7 @@ import { T, Thumbs, instance, CLAY } from './engine.js';
 import { model } from './models.js';
 import { knitGeo } from './models3.js';
 import { Hero, Pet, wearGroup } from './actor.js';
-const D = n => window.eval(n), GI = { organizer: 'p_lipstick', memory: 'pet:kitten', match3: 'p_berry', catch: 'p_basket', snake: 'pet:duck', jump: 'p_cloud', run: 'p_sledge', sweet: 'p_cupcake', balloons: 'p_balloon', simon: 'c_music', odd: 'p_fish2', cake: 'p_cake', fishing: 'p_goldfish', tower: 'p_gift', bubbles: 'p_bauble', snowballs: 'snowman', quiz: 'p_heart' };
+const D = n => window.eval(n), GI = { organizer: 'p_lipstick', memory: 'pet:kitten', match3: 'p_berry', catch: 'p_basket', snake: 'pet:duck', jump: 'p_cloud', run: 'p_sledge', sweet: 'p_cupcake', balloons: 'p_balloon', simon: 'c_music', odd: 'p_fish2', cake: 'p_cake', fishing: 'p_goldfish', tower: 'p_gift', bubbles: 'p_bauble', snowballs: 'snowman', quiz: 'p_heart', garland: 'paperlamps', words: 'p_book', dance: 'pet:crownlamb', sort: 'sortjar' };
 const mk = k => ({ obj: instance(model(k)), a: /^c_|^p_(berry|heart|candy|star|moon|clover|balloon|gold|fish)|^i_/.test(k) ? .28 : .5, e: /^c_/.test(k) ? .22 : .3, pad: 1.08 }), pet = i => { const p = new Pet(i); p.pose(.01); return { obj: p.g, a: .5, e: .15 }; };
 Thumbs.make = {
   m: (k, ...a) => mk(k + ''), item: i => D('ITEMS')[i].cat === 'pet' ? pet(i) : mk(i), c: k => mk('c_' + k), game: g => GI[g].startsWith('pet:') ? pet(GI[g].slice(4)) : mk(GI[g]),

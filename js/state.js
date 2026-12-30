@@ -26,7 +26,7 @@ function gain(id) { if (CLOTHES[id]) { if (!S.closet.includes(id)) S.closet.push
 const packOf = id => ITEMS[id]?.cat === 'tile' && ITEMS[id].p < 30 ? 4 : /^(fence|path|stones|bush|daisy|rose|violet|hedge)$/.test(id) ? 3 : 1; // мелочь выпадает стопкой
 
 // Какие вещи прячутся в коробках у каждой игры
-const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house' };
+const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house', garland: 'decor', words: 'house', dance: 'cloth', sort: 'nature' };
 const POOL_NAMES = { furn: 'мебель', pet: 'питомцы', cloth: 'одежда', decor: 'декор', nature: 'природа', house: 'домики' };
 const EXTRA = { catch: ['tile', 'big'], balloons: ['big'], snowballs: ['tile'], tower: ['big'], sweet: ['big'], garland: ['tile'] };
 const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p);

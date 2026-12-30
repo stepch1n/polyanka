@@ -3,7 +3,7 @@ const Games = {
   defs: {}, active: null,
   add(id, d) { this.defs[id] = d; },
   start(id) {
-    this.clean(); const d = this.defs[id], meta = [...GAME_LIST, ['quiz', 'Про нас', '💞']].find(g => g[0] === id), root = $('#game'); this.active = { id, over: false, off: [] };
+    this.clean(); const d = this.defs[id], meta = [...GAME_LIST, ['quiz', 'Про нас', '💞']].find(g => g[0] === id), root = $('#game'); this.active = { id, over: false, off: [] }; window.Music?.game(id);
     const lvl = level(id), loss = S.lossRow[id] || 0, ease = loss >= 4 ? .5 : loss >= 2 ? .75 : 1; root.hidden = false;
     root.innerHTML = `<div id="gtop"><button class="ico" aria-label="Назад к полянке">←</button><h2>${meta[1]}</h2><div class="pill inf" hidden></div><div class="pill sc" hidden></div></div><div id="stage"></div>`;
     $('.ico', root).onclick = () => this.quit(); const st = $('#stage'), goal = d.goal ? Math.max(1, Math.round(d.goal(lvl) * ease)) : 0;
@@ -39,5 +39,5 @@ const Games = {
     this.ctx = ctx; if (goal) ctx.set(0); d.run(ctx);
   },
   clean() { this.active?.off.forEach(f => f()); this.active = null; this.ctx = null; },
-  quit(list) { this.clean(); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games(); }
+  quit(list) { this.clean(); window.Music?.game(null); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games(); }
 };
