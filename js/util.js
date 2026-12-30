@@ -14,6 +14,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
 
+// Английская версия лежит в en/ и собирается из русской: node i18n/build.mjs
+const LANG = { id: 'ru', to: 'en/', name: 'English', go() { if (typeof save === 'function' && S?.char && !Keep.off) save(); location.href = this.to + (/podarok/.test(location.pathname) ? 'podarok.html' : '') + location.hash; } };
+
 // ---------- Звук ----------
 const Sound = {
   ac: null, on: true, music: true, timer: null,

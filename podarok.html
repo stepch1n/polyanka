@@ -21,7 +21,7 @@ main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-we
 </head>
 <body>
 <main>
-  <div><h1>Собрать подарок</h1><p class="soft">Заполни, нажми «Скопировать ссылку» и отправь её. Всё личное хранится внутри самой ссылки и в этом браузере, на сайт ничего не загружается.</p></div>
+  <div><button class="lnk" id="lang" style="float:right"></button><h1>Собрать подарок</h1><p class="soft">Заполни, нажми «Скопировать ссылку» и отправь её. Всё личное хранится внутри самой ссылки и в этом браузере, на сайт ничего не загружается.</p></div>
   <section><h2>Письмо</h2><div class="two mt"><label>Как её называть<input class="field" id="to" maxlength="30" placeholder="Например, Солнышко"></label><label>Подпись<input class="field" id="from" maxlength="30" placeholder="Например, Твой муж"></label></div><label class="mt">Текст письма, она увидит его первым<textarea class="field" id="letter" maxlength="1500" placeholder="С Новым годом, любимая! …"></textarea></label></section>
   <section><h2>Личные призы</h2><p class="soft">За победу в мини-игре выпадает что-то одно: монеты, вещь для острова или редкий купон. Купоны приходят строго по одному, не реже раза в восемь побед. Главные призы открываются за победы в 8 и 16 разных играх, если их два.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Добавить приз</button></section>
   <section><h2>Викторина «Про нас»</h2><p class="soft">Необязательно. Если вопросов нет, эта игра просто не появится. Ответы перемешаются сами.</p><div id="qs" class="mt"></div><button class="btn g" id="addq">Добавить вопрос</button></section>
@@ -35,7 +35,7 @@ let D = null, link = '', test = '';
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
 const blank = () => ({ id: uid() + uid(), to: '', from: '', letter: '', prizes: [{ id: uid(), t: '', d: '', a: 'heart', n: 1, g: 'pool' }], quiz: [] });
 const clean = () => ({ ...D, to: D.to.trim(), from: D.from.trim(), letter: D.letter.trim(), prizes: D.prizes.filter(p => p.t.trim()), quiz: D.quiz.filter(q => q.q.trim() && q.a[0].trim() && q.a[1].trim()).map(q => ({ q: q.q, a: q.a.filter(a => a.trim()), c: 0 })) });
-let job = 0;
+let job = 0; $('#lang').textContent = LANG.name; $('#lang').onclick = () => { store.set('polyanka-draft', D); LANG.go(); };
 async function sync() {
   store.set('polyanka-draft', D); const my = ++job, c = clean(), base = /pages\.dev$/.test(location.hostname) ? 'https://stepch1n.github.io/polyanka/' : new URL('./', location.href).href.split('#')[0] + (location.protocol === 'file:' ? 'index.html' : ''), a = await Codec.pack(c), b = await Codec.pack({ ...c, id: 'test-' + c.id });
   if (my !== job) return; link = base + '#g=' + a; test = base + '#g=' + b; $('#open').href = test;

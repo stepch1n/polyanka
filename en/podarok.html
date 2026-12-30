@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Make a gift</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+html,body{overflow:auto;height:auto}body{background:#eaf3f7;padding:30px 20px 130px;user-select:auto;-webkit-user-select:auto}
+main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-weight:800;line-height:1.15}section{background:var(--cream);border-radius:28px;padding:24px 26px}section>h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:700;font-size:14px}label .field{margin-top:5px;font-weight:500;font-size:16px}textarea.field{min-height:150px;resize:vertical;line-height:1.5}
+.pz{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:20px;padding:18px 0;border-top:2px solid var(--line)}.pz:first-child{border-top:0}.fs{display:grid;gap:10px;grid-template-columns:1fr 1fr}.fs .w{grid-column:span 2}.pz .field{padding:9px 13px;border-radius:13px}.pz .coupon{grid-template-columns:170px 1fr;align-self:start;--n:0px;-webkit-mask:none;mask:none}
+.lnk{background:none;color:#a8405c;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;justify-self:start;padding:4px 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--cream);box-shadow:0 -6px 24px rgba(70,45,60,.15);padding:14px 20px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.qq{border-top:2px solid var(--line);padding:16px 0;display:grid;gap:10px}.qq:first-child{border-top:0}
+@media(max-width:760px){.two,.pz,.fs{grid-template-columns:1fr}.fs .w{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+  <div><button class="lnk" id="lang" style="float:right"></button><h1>Make a gift</h1><p class="soft">Fill it in, press “Copy link” and send it. Everything personal is kept inside the link itself and in this browser, nothing is uploaded to the site.</p></div>
+  <section><h2>Letter</h2><div class="two mt"><label>Who is it for<input class="field" id="to" maxlength="30" placeholder="For example, Sunshine"></label><label>Signature<input class="field" id="from" maxlength="30" placeholder="For example, Your husband"></label></div><label class="mt">The letter, it's the first thing they'll see<textarea class="field" id="letter" maxlength="1500" placeholder="Happy New Year, my love! …"></textarea></label></section>
+  <section><h2>Personal prizes</h2><p class="soft">Winning a mini-game gives one thing: coins, an item for the island or a rare coupon. Coupons come strictly one at a time, at least once in eight wins. Grand prizes open after winning 8 and 16 different games, if there are two of them.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Add a prize</button></section>
+  <section><h2>“About us” quiz</h2><p class="soft">Optional. If there are no questions, this game simply won't appear. The answers get shuffled by themselves.</p><div id="qs" class="mt"></div><button class="btn g" id="addq">Add a question</button></section>
+</main>
+<div id="bar"><button class="btn" id="copy">Copy link</button><a class="btn g" id="open" target="_blank" rel="noopener" style="text-decoration:none">Try it yourself</a><span class="soft" id="len"></span><span class="soft">The trial game has endless coins. It's stored separately and doesn't touch the progress made with the link.</span></div>
+<div id="toast" role="status"></div>
+<script src="js/util.js"></script><script src="js/data.js"></script><script src="js/coupons.js"></script>
+<script>
+const uid = () => Math.random().toString(36).slice(2, 7);
+let D = null, link = '', test = '';
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
+const blank = () => ({ id: uid() + uid(), to: '', from: '', letter: '', prizes: [{ id: uid(), t: '', d: '', a: 'heart', n: 1, g: 'pool' }], quiz: [] });
+const clean = () => ({ ...D, to: D.to.trim(), from: D.from.trim(), letter: D.letter.trim(), prizes: D.prizes.filter(p => p.t.trim()), quiz: D.quiz.filter(q => q.q.trim() && q.a[0].trim() && q.a[1].trim()).map(q => ({ q: q.q, a: q.a.filter(a => a.trim()), c: 0 })) });
+let job = 0; $('#lang').textContent = LANG.name; $('#lang').onclick = () => { store.set('polyanka-draft', D); LANG.go(); };
+async function sync() {
+  store.set('polyanka-draft', D); const my = ++job, c = clean(), base = /pages\.dev$/.test(location.hostname) ? 'https://stepch1n.github.io/polyanka/en/' : new URL('./', location.href).href.split('#')[0] + (location.protocol === 'file:' ? 'index.html' : ''), a = await Codec.pack(c), b = await Codec.pack({ ...c, id: 'test-' + c.id });
+  if (my !== job) return; link = base + '#g=' + a; test = base + '#g=' + b; $('#open').href = test;
+  $('#len').textContent = !c.prizes.length ? 'No prizes yet' : link.length > 3900 ? 'The link is too long for a messenger, shorten the letter or the questions' : `Prizes: ${c.prizes.length}, questions: ${c.quiz.length}`;
+}
+const WHERE = [['pool', 'In any game, at random'], ['big', 'Grand prize: for winning different games'], ...GAME_LIST.map(g => [g[0], 'Game “' + g[1] + '”'])];
+const opts = (l, v) => l.map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
+function prizes() {
+  const box = $('#ps'); box.innerHTML = '';
+  D.prizes.forEach((p, i) => {
+    const e = el(`<div class="pz"><div class="pv"></div><div class="fs"><label class="w">The gift<input class="field" data-k="t" maxlength="50" value="${esc(p.t)}" placeholder="Coupon name"></label><label class="w">Caption<input class="field" data-k="d" maxlength="120" value="${esc(p.d)}" placeholder="A few sweet words"></label><label>Picture<select class="field" data-k="a">${opts(Object.entries(MOTIFS).map(([k, m]) => [k, m[0]]), p.a)}</select></label><label>How many<select class="field" data-k="n">${opts([[0, 'Endless'], ...Array.from({ length: 10 }, (_, i) => [i + 1, i + 1])], p.n)}</select></label><label class="w">Where it\'s hidden<select class="field" data-k="g">${opts(WHERE, p.g)}</select></label><button class="lnk">Remove this prize</button></div></div>`);
+    const pv = () => $('.pv', e).innerHTML = couponHTML(p, { from: D.from, badge: p.n ? (p.n > 1 ? '×' + p.n : '') : '∞' }); pv(); p._pv = pv;
+    $$('[data-k]', e).forEach(f => f.addEventListener('input', () => { const k = f.dataset.k; p[k] = k === 'n' ? +f.value : f.value; if (k === 'g' && p.g === 'big' && !p.n) { p.n = 1; prizes(); } if (k === 'n' && p.g === 'big' && !p.n) { p.n = 1; prizes(); toast('A grand prize needs an exact number'); } pv(); sync(); }));
+    $('.lnk', e).onclick = () => { D.prizes.splice(i, 1); prizes(); sync(); }; Object.defineProperty(p, '_pv', { enumerable: false, value: pv, configurable: true, writable: true }); box.append(e);
+  });
+}
+function quiz() {
+  const box = $('#qs'); box.innerHTML = '';
+  D.quiz.forEach((q, i) => { const e = el(`<div class="qq"><label>Question<input class="field" data-q maxlength="140" value="${esc(q.q)}" placeholder="Where was our first date?"></label><div class="two"><label>Correct answer<input class="field" data-a="0" maxlength="70" value="${esc(q.a[0])}"></label>${[1, 2, 3].map(n => `<label>Wrong answer<input class="field" data-a="${n}" maxlength="70" value="${esc(q.a[n] || '')}"></label>`).join('')}</div><button class="lnk">Remove question</button></div>`); $('[data-q]', e).oninput = ev => { q.q = ev.target.value; sync(); }; $$('[data-a]', e).forEach(f => f.oninput = () => { q.a[+f.dataset.a] = f.value; sync(); }); $('.lnk', e).onclick = () => { D.quiz.splice(i, 1); quiz(); sync(); }; box.append(e); });
+}
+(async () => {
+  const m = location.hash.match(/g=([\w-]+)/); if (m) try { const got = await Codec.unpack(m[1]); if (!Array.isArray(got.prizes)) throw 0; const old = store.get('polyanka-draft'); if (!old || old.id === got.id || !old.prizes?.some(p => p.t) || confirm('Replace the draft in this browser with the gift from the link?')) store.set('polyanka-draft', got); history.replaceState(null, '', location.pathname); } catch { toast('Couldn\'t read the link'); }
+  D = { ...blank(), ...(store.get('polyanka-draft') || {}) }; D.quiz = (D.quiz || []).map(q => { const a = [...q.a]; const r = a.splice(q.c || 0, 1); return { q: q.q, a: [...r, ...a, '', '', ''].slice(0, 4) }; });
+  ['to', 'from', 'letter'].forEach(k => { const f = $('#' + k); f.value = D[k]; f.oninput = () => { D[k] = f.value; if (k === 'from') D.prizes.forEach(p => p._pv?.()); sync(); }; }); prizes(); quiz(); sync();
+  $('#addp').onclick = () => { D.prizes.push({ id: uid(), t: '', d: '', a: 'gift', n: 1, g: 'pool' }); prizes(); sync(); $$('.pz').at(-1).querySelector('input').focus(); };
+  $('#addq').onclick = () => { D.quiz.push({ q: '', a: ['', '', '', ''], c: 0 }); quiz(); sync(); $$('.qq').at(-1).querySelector('input').focus(); };
+  $('#copy').onclick = async () => { await sync(); if (!clean().prizes.length) return toast('Add at least one prize first'); try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { prompt('Copy the link:', link); } };
+})();
+</script>
+<script type="module">import { Thumbs } from './js3/thumbs.js'; Thumbs.init();</script>
+</body>
+</html>
