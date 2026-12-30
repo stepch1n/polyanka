@@ -28,7 +28,7 @@ main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-we
 </main>
 <div id="bar"><button class="btn" id="copy">Скопировать ссылку</button><a class="btn g" id="open" target="_blank" rel="noopener" style="text-decoration:none">Проверить самому</a><span class="soft" id="len"></span></div>
 <div id="toast" role="status"></div>
-<script src="js/util.js"></script><script src="js/art.js"></script><script src="js/coupons.js"></script>
+<script src="js/util.js"></script><script src="js/data.js"></script><script src="js/coupons.js"></script>
 <script>
 const uid = () => Math.random().toString(36).slice(2, 7);
 let D = null, link = '', test = '';
@@ -65,5 +65,6 @@ function quiz() {
   $('#copy').onclick = async () => { await sync(); if (!clean().prizes.length) return toast('Сначала добавь хотя бы один приз'); try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { prompt('Скопируй ссылку:', link); } };
 })();
 </script>
+<script type="module">import { Thumbs } from './js3/thumbs.js'; Thumbs.init();</script>
 </body>
 </html>

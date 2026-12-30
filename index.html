@@ -6,14 +6,13 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Моя полянка</title>
+<link rel="modulepreload" href="vendor/three.js">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="view">
-  <div id="world"><svg id="tufts" xmlns="http://www.w3.org/2000/svg"></svg><div id="edge"></div><div id="layer"></div><div id="actors"></div><div id="dark"></div><div id="glow"></div><div id="fx"></div></div>
-</div>
-<canvas id="snow"></canvas>
+<canvas id="view"></canvas>
+<div id="load"><div class="ldr"></div><b>Полянка просыпается…</b></div>
 <header id="hud" hidden></header>
 <div id="tools" hidden></div>
 <div id="tray" hidden></div>
@@ -22,14 +21,13 @@
 <div id="game" hidden></div>
 <div id="toast" role="status"></div>
 <script src="js/util.js"></script>
-<script src="js/art.js"></script>
+<script src="js/data.js"></script>
 <script src="js/coupons.js"></script>
 <script src="js/state.js"></script>
-<script src="js/world.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/games.js"></script>
 <script src="js/games-board.js"></script>
 <script src="js/games-arcade.js"></script>
-<script>UI.boot();</script>
+<script type="module" src="js3/main.js"></script>
 </body>
 </html>
