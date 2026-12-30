@@ -6,11 +6,16 @@ const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r).m
 page('sky', 'Рыбы облачного моря', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Рыбалка в конце причала' });
 page('ice', 'Рыбы ледяного озера', 'm:fi_moroz', fishes('ice'), [200, ['icefount']], { w: 'Лунка на Хрустальном озере' });
 page('cave', 'Рыбы подземного озера', 'm:fi_almaz', fishes('cave'), [250, ['cavelamp']], { w: 'Мостки в грибной пещере' });
+page('fall', 'Рыбы осенней речки', 'm:fi_losos', fishes('fall'), [200, ['leafarch']], { w: 'Речка на осеннем островке' });
+page('sweet', 'Рыбы лимонадной заводи', 'm:fi_karam', fishes('sweet'), [200, ['candyseat']], { w: 'Заводь на конфетном островке' });
 page('sf', 'Снежинки великана', 'm:p_snowflake', finds('sf', 'm:p_snowflake'), [150, ['snowglobe']], { w: 'Вылазка на гору с Усачом' });
 page('lf', 'Лесовички', 'm:p_leafling', finds('lf', 'm:p_leafling'), [150, ['leshouse']], { w: 'Вылазка в ночной лес с Феей Лулу-лу' });
 page('sh', 'Ракушки глубины', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'Вылазка к кораблю с Паромщицей' });
 page('cr', 'Поющие нотки', 'm:p_crysnote', finds('cr', 'm:p_crysnote'), [150, ['crysgeode']], { w: 'Спрятаны в грибной пещере' });
 page('cu', 'Сокровища шахты', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Кубические блоки в глубине пещеры' });
+page('li', 'Осенние листья', 'm:p_li1', finds('li', i => 'm:p_li' + (i + 1)), [150, ['pumphouse']], { w: 'На осеннем островке' });
+page('sw', 'Забытые конфеты', 'm:p_sw1', finds('sw', i => 'm:p_sw' + (i + 1)), [150, ['lollitree']], { w: 'На конфетном островке' });
+page('pl', 'Особый жемчуг', 'm:p_pl2', finds('pl', i => 'm:p_pl' + (i + 1)), [200, ['pearlbed']], { w: 'В ракушках жемчужного рифа' });
 page('rc', 'Книга рецептов', 'm:p_cake', () => { const o = isl('rc'); return Object.entries(MADE).map(([k, m]) => ({ id: k, n: m[0], pic: 'm:' + m[1], got: o[k] || have('pan', k), s: ITEMS[m[2]].n, d: o[k] ? `Сделано: ${o[k]}` : 'Уже в запасах' })); }, [300, ['goldcake']], { w: 'Приготовь каждое блюдо в мастерских' });
 page('pt', 'Дневник зверушек', 'item:kitten', () => Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'pet').map(i => ({ id: i, n: ITEMS[i].n, pic: 'item:' + i, got: owned(i), d: ITEMS[i].say || '', s: ITEMS[i].uq ? 'Особый друг' : '' })), [500, []], { w: 'Питомцы из магазина, подарков и вылазок' });
 page('sec', 'Тайны острова', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Ищи, слушай и присматривайся' });
