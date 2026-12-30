@@ -13,6 +13,7 @@ async function loadAll() {
   if (m) try { G = await Codec.unpack(m[1]); if (!G || !Array.isArray(G.prizes)) throw 0; if (!trial()) store.set('polyanka-gift', G); } catch { G = null; broken = true; }
   if (!G) { G = store.get('polyanka-gift') || await Keep.get('polyanka-gift'); if (!Array.isArray(G?.prizes)) G = null; }
   S = { ...fresh(), ...(await Keep.read(Keep.key()) || {}) };
+  await Acc.boot();
   S.placed = S.placed.filter(p => ITEMS[p.id]);
   if (trial()) Object.defineProperty(S, 'coins', { get: () => 999999, set() {}, enumerable: true }); // в пробной игре монеты не кончаются
   const h = (Date.now() - S.t) / 36e5; S.sat = clamp(S.sat - h * 3, 15, 100); S.joy = clamp(S.joy - h * 2, 20, 100);

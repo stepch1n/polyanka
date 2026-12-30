@@ -10,7 +10,7 @@ const Keep = {
   write() {
     if (this.off) return; const ok = store.set(this.key(), S);
     if (!ok && !this.warned) { this.warned = true; setTimeout(() => UI.toast('Браузер не даёт сохранять игру. Сохрани остров в файл в настройках'), 600); }
-    clearTimeout(this._w); this._w = setTimeout(() => this.copy(), 1500);
+    clearTimeout(this._w); this._w = setTimeout(() => this.copy(), 1500); Acc.touch();
   },
   copy() { if (this.off || !S?.char) return; this.put(this.key(), S); if (G && !trial()) this.put('polyanka-gift', G); },
   init() {
@@ -48,10 +48,10 @@ const Keep = {
   },
   before: () => store.get('polyanka-before:' + (G?.id || 'solo')),
   // ---------- Напоминание: редкое и не закрывает игру ----------
-  due() { const b = S.bk || {}, day = 864e5; return S.char && !trial() && S.total - (b.n || 0) >= 3 && Date.now() - (b.t || 0) > 4 * day && Date.now() - (b.l || 0) > 2 * day; },
+  due() { const b = S.bk || {}, day = 864e5; return S.char && !trial() && !(Acc.me && Acc.state !== 'lost') && S.total - (b.n || 0) >= 3 && Date.now() - (b.t || 0) > 4 * day && Date.now() - (b.l || 0) > 2 * day; },
   remind() {
     if ($('#keep') || this.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || document.body.classList.contains('photo') || $('#nav').hidden || $('#guide:not([hidden])') || !this.due()) return;
-    const e = el('<div id="keep"><b>Сохранить остров в файл?</b><p>Тогда он не пропадёт, даже если браузер всё забудет.</p><div class="row"><button class="btn y">Сохранить</button><button class="btn g n">Потом</button></div></div>'); document.body.append(e);
-    $('.y', e).onclick = () => this.file(); $('.n', e).onclick = () => { S.bk = { ...S.bk, l: Date.now() }; save(); e.remove(); };
+    const ac = Acc.can, e = el(ac ? '<div id="keep"><b>Завести аккаунт?</b><p>Остров и купоны будут сохраняться сами и не пропадут, даже если браузер всё забудет.</p><div class="row"><button class="btn y">Завести</button><button class="btn g n">Потом</button></div></div>' : '<div id="keep"><b>Сохранить остров в файл?</b><p>Тогда он не пропадёт, даже если браузер всё забудет.</p><div class="row"><button class="btn y">Сохранить</button><button class="btn g n">Потом</button></div></div>'); document.body.append(e);
+    $('.y', e).onclick = () => { if (!ac) return this.file(); e.remove(); Acc.open(); }; $('.n', e).onclick = () => { S.bk = { ...S.bk, l: Date.now() }; save(); e.remove(); };
   }
 };
