@@ -10,9 +10,12 @@ const trial = () => /^test-/.test(G?.id || ''), purse = () => trial() ? '∞' : 
 async function loadAll() {
   const m = location.hash.match(/g=([\w-]+)/);
   let broken = false;
-  if (m) try { G = await Codec.unpack(m[1]); if (!G || !Array.isArray(G.prizes)) throw 0; if (!trial()) store.set('polyanka-gift', G); } catch { G = null; broken = true; }
-  if (!G) { G = store.get('polyanka-gift') || await Keep.get('polyanka-gift'); if (!Array.isArray(G?.prizes)) G = null; }
-  S = { ...fresh(), ...(await Keep.read(Keep.key()) || {}) };
+  if (m) try { G = await Codec.unpack(m[1]); if (!G || !Array.isArray(G.prizes)) throw 0; } catch { G = null; broken = true; }
+  await Acc.ready(); if (G && !trial() && !Acc.may(G.id)) { G = null; history.replaceState(null, '', location.pathname + location.search); } // подарок другого аккаунта
+  if (G && !trial()) store.set(Keep.giftKey(), G);
+  if (!G) { G = store.get(Keep.giftKey()) || await Keep.get(Keep.giftKey()); if (!Array.isArray(G?.prizes) || !Acc.may(G.id)) G = null; }
+  if (Acc.u && G && !trial()) Acc.owner(G.id, Acc.u);
+  S = { ...fresh(), ...(Acc.may(G?.id || 'solo') && await Keep.read(Keep.key()) || {}) };
   await Acc.boot();
   S.placed = S.placed.filter(p => ITEMS[p.id]);
   if (trial()) Object.defineProperty(S, 'coins', { get: () => 999999, set() {}, enumerable: true }); // в пробной игре монеты не кончаются
