@@ -31,12 +31,12 @@ const packOf = id => ITEMS[id]?.cat === 'tile' && ITEMS[id].p < 30 ? 4 : /^(fenc
 const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house', garland: 'decor', words: 'house', dance: 'cloth', sort: 'nature' };
 const POOL_NAMES = { furn: 'мебель', pet: 'питомцы', cloth: 'одежда', decor: 'декор', nature: 'природа', house: 'домики' };
 const EXTRA = { catch: ['tile', 'big'], balloons: ['big'], snowballs: ['tile'], tower: ['big'], sweet: ['big'], garland: ['tile'] };
-const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p);
+const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES).filter(i => !CLOTHES[i].uq) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p && !ITEMS[i].uq);
 function rollThing(game) {
   const main = Math.random() < .75 ? pick([POOLS[game], POOLS[game], ...(EXTRA[game] || [])]) : pick([...Object.keys(POOL_NAMES), 'tile', 'big']);
   let ids = poolIds(main).filter(i => !ownsAny(i));
-  if (!ids.length) ids = Object.keys({ ...ITEMS, ...CLOTHES }).filter(i => !ownsAny(i) && ITEMS[i]?.cat !== 'craft');
-  if (!ids.length) ids = Object.keys(ITEMS).filter(i => ITEMS[i].cat !== 'craft');
+  if (!ids.length) ids = Object.keys({ ...ITEMS, ...CLOTHES }).filter(i => !ownsAny(i) && !thing(i).uq && ITEMS[i]?.cat !== 'craft');
+  if (!ids.length) ids = Object.keys(ITEMS).filter(i => ITEMS[i].cat !== 'craft' && !ITEMS[i].uq);
   // Дорогие вещи попадаются чуть реже
   const w = ids.map(i => 1 / Math.sqrt(thing(i).p + 20)); let r = Math.random() * w.reduce((a, b) => a + b, 0);
   return ids[w.findIndex(x => (r -= x) <= 0)] || ids[0];
