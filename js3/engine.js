@@ -14,10 +14,11 @@ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 
-export function clay(opt = {}, fur = null) {
+const NOTINT = new T.Vector4(0, 0, 0, 0);
+export function clay(opt = {}, fur = null, tint = null) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...opt });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 } });
+    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT } });
     s.vertexShader = `attribute vec4 aux;varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uT,uLen,uN,uSnow;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vAux=aux;vOP=position;vH=0.;
       ${fur ? 'vH=float(gl_InstanceID+1)/uN;float ln=uLen*(1.-aux.w);transformed+=objectNormal*vH*ln+vec3(0.,-vH*vH*ln*.45,0.);' : ''}
@@ -29,9 +30,9 @@ export function clay(opt = {}, fur = null) {
       float swy=aux.z*max(position.y,0.)*.05;
       transformed.x+=sin(uT*1.6+wp0.x*.7+wp0.z*.4+position.y)*swy;transformed.z+=cos(uT*1.2+wp0.z*.6)*swy*.7;
       ${fur ? '' : 'transformed+=objectNormal*aux.w*uSnow*smoothstep(.3,.8,vWN.y)*.045;'}`);
-    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec3 uRim;${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec4 uTint;uniform vec3 uRim;${NOISE}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
-      float sn=0.;
+      if(uTint.a>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(.22+dot(diffuseColor.rgb,vec3(.3,.6,.1))*1.15),uTint.a);float sn=0.;
       ${fur ? `{vec3 q=vOP*uD;vec3 c=floor(q);float r0=h13(c+7.);vec3 f=fract(q)-.5+(vec3(h13(c+1.),h13(c+2.),h13(c+3.))-.5)*.35;if(r0<vH*.82||length(f)>.64*(1.-vH*.55))discard;diffuseColor.rgb*=mix(.7,1.1,vH)*(.93+.14*r0);}`
         : `float nz=vn(vWP*2.4);sn=smoothstep(.34,.6,vWN.y+(nz-.5)*.5)*vAux.w*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*vn(vOP*9.)),vec3(.86,.9,.97),sn);`}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vAux.y,.92,sn);`)
@@ -43,6 +44,8 @@ export function clay(opt = {}, fur = null) {
   return m;
 }
 export const CLAY = clay();
+// Перекраска вещей
+export const TINTS = ['#ff8fae', '#ff6b6b', '#ffa94d', '#ffd84d', '#9fdc6a', '#7fe0c4', '#7cc4ff', '#8f8dff', '#c79bff', '#fff6ea', '#8a7a86']; const TM = {}; export const tintMat = i => TM[i] ||= (() => { const c = new T.Color(TINTS[i - 1]); return clay({}, null, new T.Vector4(c.r, c.g, c.b, .78)); })();
 const FURS = {}; export const furMat = (len, n, d) => FURS[[len, n, d]] ||= clay({}, { len, n, d });
 
 // ---------- Конструктор моделей ----------
@@ -64,7 +67,7 @@ export class Build {
   cone(c, r, h, x, y, z, o = {}) { return this.cyl(c, o.t ?? .04, r, h, x, y, z, { b: .06, ...o }); }
   tor(c, R, r, x, y, z, o = {}) { const a = o.arc || Math.PI * 2; return this.put(geo(`t${R},${r},${a}`, () => new T.TorusGeometry(R, r, 10, 32, a)), c, x, y, z, o); }
   cap(c, r, l, x, y, z, o = {}) { return this.put(geo(`p${r},${l}`, () => new T.CapsuleGeometry(r, l, 6, 14)), c, x, y, z, o); }
-  lathe(c, pts, x, y, z, o = {}) { let A = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A < 0) pts = [...pts].reverse(); return this.put(geo('l' + pts, () => { const g = new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(pts.length * 4).map(v => (v.x = Math.max(0, v.x), v)), o.sg || 30); return g; }), c, x, y, z, o); }
+  lathe(c, pts, x, y, z, o = {}) { let A = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A < 0) pts = [...pts].reverse(); return this.put(geo('l' + pts + (o.ld || '') + (o.sg || ''), () => { const g = new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(pts.length * (o.ld || 4)).map(v => (v.x = Math.max(0, v.x), v)), o.sg || 30); return g; }), c, x, y, z, o); }
   tube(c, pts, r, o = {}) { return this.put(geo('u' + pts + r, () => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), !!o.closed), pts.length * 6, r, 8, !!o.closed)), c, 0, 0, 0, o).ends(c, pts, r, o); }
   ends(c, pts, r, o) { if (!o.closed) { this.ball(c, r, ...pts[0], { ...o, s: null, lo: 1 }); this.ball(c, r, ...pts.at(-1), { ...o, s: null, lo: 1 }); } return this; }
   ext(c, key, shape, d, x, y, z, o = {}) { const b = o.b ?? .05; return this.put(geo(`e${key},${d},${b}`, () => new T.ExtrudeGeometry(shape(), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 16 }).translate(0, 0, -d / 2)), c, x, y, z, o); }

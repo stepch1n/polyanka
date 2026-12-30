@@ -23,24 +23,27 @@ const placedCount = id => S.placed.filter(p => p.id === id).length;
 const freeCount = id => (S.inv[id] || 0);
 const ownsAny = id => CLOTHES[id] ? S.closet.includes(id) : freeCount(id) + placedCount(id) > 0;
 function gain(id) { if (CLOTHES[id]) { if (!S.closet.includes(id)) S.closet.push(id); } else S.inv[id] = (S.inv[id] || 0) + 1; }
+const packOf = id => ITEMS[id]?.cat === 'tile' && ITEMS[id].p < 30 ? 4 : /^(fence|path|stones|bush|daisy|rose|violet|hedge)$/.test(id) ? 3 : 1; // мелочь выпадает стопкой
 
 // Какие вещи прячутся в коробках у каждой игры
 const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house' };
 const POOL_NAMES = { furn: 'мебель', pet: 'питомцы', cloth: 'одежда', decor: 'декор', nature: 'природа', house: 'домики' };
+const EXTRA = { catch: ['tile', 'big'], balloons: ['big'], snowballs: ['tile'], tower: ['big'], sweet: ['big'], garland: ['tile'] };
 const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p);
 function rollThing(game) {
-  const main = Math.random() < .75 ? POOLS[game] : pick(Object.keys(POOL_NAMES));
+  const main = Math.random() < .75 ? pick([POOLS[game], POOLS[game], ...(EXTRA[game] || [])]) : pick([...Object.keys(POOL_NAMES), 'tile', 'big']);
   let ids = poolIds(main).filter(i => !ownsAny(i));
-  if (!ids.length) ids = Object.keys({ ...ITEMS, ...CLOTHES }).filter(i => !ownsAny(i));
-  if (!ids.length) ids = Object.keys(ITEMS);
+  if (!ids.length) ids = Object.keys({ ...ITEMS, ...CLOTHES }).filter(i => !ownsAny(i) && ITEMS[i]?.cat !== 'craft');
+  if (!ids.length) ids = Object.keys(ITEMS).filter(i => ITEMS[i].cat !== 'craft');
   // Дорогие вещи попадаются чуть реже
   const w = ids.map(i => 1 / Math.sqrt(thing(i).p + 20)); let r = Math.random() * w.reduce((a, b) => a + b, 0);
   return ids[w.findIndex(x => (r -= x) <= 0)] || ids[0];
 }
 // ---------- Личные призы: всегда ровно один за раз ----------
 const left = p => p.n > 0 ? p.n - (S.got[p.id] || 0) : Infinity;
+const MILE = 16; // вехи главных призов не зависят от новых игр
 const bigTotal = () => (G?.prizes || []).filter(p => p.g === 'big').reduce((a, p) => a + (p.n || 1), 0);
-const bigAt = i => Math.max(1, Math.round(GAME_LIST.length * (i + 1) / bigTotal()));
+const bigAt = i => Math.max(1, Math.round(MILE * (i + 1) / bigTotal()));
 const nextBig = () => S.big < bigTotal() ? bigAt(S.big) : null;
 function rollPersonal(game, first) {
   if (!G?.prizes?.length) return null;
@@ -50,12 +53,18 @@ function rollPersonal(game, first) {
   const own = G.prizes.find(p => p.g === game && left(p) > 0 && (p.n > 0 || first));
   if (own) return give(own);
   S.since++;
-  if (!first && S.since < 2) return null;
+  if (Math.random() > .14 && S.since < 8) return null; // купоны редкие, но не реже раза в восемь побед
   let pool = G.prizes.filter(p => p.g === 'pool' && left(p) > 0);
   if (pool.length > 1) pool = pool.filter(p => p.id !== S.last);
   if (!pool.length) return null;
   S.since = 0;
   const w = pool.map(p => p.n > 0 ? left(p) : 3); let r = Math.random() * w.reduce((a, b) => a + b, 0);
   return give(pool[Math.max(0, w.findIndex(x => (r -= x) <= 0))]);
+}
+// За победу что-то одно: главный приз или купон, иначе вещь или монеты
+function rollReward(game, first, base) {
+  const p = rollPersonal(game, first); if (p) return { p };
+  if (S.total <= 1 || Math.random() < .42) { const id = rollThing(game), n = packOf(id); for (let i = 0; i < n; i++) gain(id); return { id, n }; }
+  const n = Math.round((40 + base * 1.5) / 5) * 5; S.coins += n; return { n };
 }
 const usedCount = id => S.used.filter(u => u.id === id).length;

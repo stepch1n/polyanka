@@ -1,7 +1,7 @@
 // Все предметы полянки и реквизит мини-игр. Единицы: 1 = 50 старых пикселей, персонаж ростом около 2.3
 import { T, Build, PAL as C } from './engine.js';
 const GLASS = { g: 1.6, q: .3 }, GLOSS = { q: .28 }, SN = { n: 1 };
-const M = {};
+export const M = {};
 const flag = () => { const s = new T.Shape(); s.moveTo(0, .15); s.lineTo(.6, 0); s.lineTo(0, -.18); return s; };
 // ---------- Домики ----------
 const windowed = (b, x, y, z, s = .5, ry = 0) => b.at(x, y, z, { r: [0, ry, 0] }, b => { b.box('#fff', s + .16, s + .16, .12, 0, 0, 0, { b: .05 }).box('#ffd77a', s, s, .14, 0, 0, .01, { ...GLASS, b: .03 }).box('#fff', .05, s, .06, 0, 0, .08, { b: .02 }).box('#fff', s, .05, .06, 0, 0, .08, { b: .02 }).box('#fff', s + .28, .09, .22, 0, -s / 2 - .1, .06, { b: .03, ...SN }); });
