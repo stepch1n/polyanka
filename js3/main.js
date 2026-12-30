@@ -7,6 +7,7 @@ import { Thumbs } from './thumbs.js';
 import './world3d.js';
 import './stage.js';
 import './models4.js';
+import './fish3.js';
 import './trip.js';
 import './trip-mount.js';
 import './trip-wood.js';
