@@ -75,7 +75,7 @@ export function puffs(scene, list, spd = .5) {
   for (let i = 0; i < 4; i++) gs.push(mk(i + 1));
   const mat = new T.ShaderMaterial({ uniforms: { uT: U.time, uN: N.n, uS: N.sun, uF: { value: new T.Color() } }, vertexShader: `varying vec3 n0,vP;varying float vH;uniform float uT;${NOISE}void main(){vec3 p=position;float d=vn(p*2.2+uT*.12)*.28;p+=normal*d;vH=p.y;n0=normalize(mat3(modelMatrix)*normal);vP=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`, fragmentShader: `varying vec3 n0,vP;varying float vH;uniform float uN;uniform vec3 uS,uF;${cloudShade}void main(){vec3 n=normalize(n0),e=normalize(cameraPosition-vP);float fr=1.-max(0.,dot(n,e));vec3 c=shade(n,smoothstep(-.4,1.3,vH),fr);gl_FragColor=vec4(mix(c,uF,smoothstep(70.,210.,length(vP-cameraPosition))*.7),1.);}` });
   const g = new T.Group(), o = list.map(([x, y, z, s, r], i) => { const m = new T.Mesh(gs[i % 4], mat); m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.y = r || 0; g.add(m); return m; }); scene.add(g);
-  g.tick = dt => { mat.uniforms.uF.value.copy(horizon(N.n.value)); for (const m of o) { m.position.x += spd * dt * (1 + .4 / m.scale.x); if (m.position.x > 110) m.position.x = -110; } }; return g;
+  g.tick = dt => { mat.uniforms.uF.value.copy(horizon(N.n.value)); if (g.move) return g.move(o); for (const m of o) { m.position.x += spd * dt * (1 + .4 / m.scale.x); if (m.position.x > 110) m.position.x = -110; } }; return g;
 }
 // Мягкие лучи солнца
 export function rays(scene, n = 7, at = [0, 0, 0]) {
