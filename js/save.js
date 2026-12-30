@@ -50,7 +50,7 @@ const Keep = {
   // ---------- Напоминание: редкое и не закрывает игру ----------
   due() { const b = S.bk || {}, day = 864e5; return S.char && !trial() && S.total - (b.n || 0) >= 3 && Date.now() - (b.t || 0) > 4 * day && Date.now() - (b.l || 0) > 2 * day; },
   remind() {
-    if ($('#keep') || this.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || document.body.classList.contains('photo') || $('#nav').hidden || !this.due()) return;
+    if ($('#keep') || this.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || document.body.classList.contains('photo') || $('#nav').hidden || $('#guide:not([hidden])') || !this.due()) return;
     const e = el('<div id="keep"><b>Сохранить остров в файл?</b><p>Тогда он не пропадёт, даже если браузер всё забудет.</p><div class="row"><button class="btn y">Сохранить</button><button class="btn g n">Потом</button></div></div>'); document.body.append(e);
     $('.y', e).onclick = () => this.file(); $('.n', e).onclick = () => { S.bk = { ...S.bk, l: Date.now() }; save(); e.remove(); };
   }

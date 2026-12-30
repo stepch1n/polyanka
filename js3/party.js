@@ -14,7 +14,7 @@ export const Party = {
   // Полночь, ближайшая к этому моменту: в новогоднюю ночь это 1 января
   when() { const d = new Date(this.now()), y = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(), m = new Date(y, 0, 1).getTime(); return { y, left: (m - this.now()) / 1000 }; },
   seen(y) { return D('isl')('ny')[y]; },
-  ready() { return D('S').char && !D('UI').open && !D('Games').active && !this.W.edit && !this.W.hero.fly && !D('UI').ph; },
+  ready() { return !window.Fly?.on && D('S').char && !D('UI').open && !D('Games').active && !this.W.edit && !this.W.hero.fly && !D('UI').ph; },
   tick(dt, t) {
     if (this.fx) this.fx.tick(dt);
     this.ck = (this.ck || 0) - dt; if (this.ck <= 0) { this.ck = .2; this.check(); }

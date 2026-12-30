@@ -21,16 +21,16 @@ const UI = {
   // ---------- первый вход ----------
   welcome() {
     this.show(false);
-    const b = this.sheet('', `<div class="title"><p>${G?.to ? esc(G.to) + ', это для тебя' : 'Уютная новогодняя игра'}</p><h1>Моя полянка</h1><div class="env"></div><button class="btn big">${G?.letter || G?.to ? 'Открыть письмо' : 'Начать'}</button><button class="lnk">У меня есть файл с островом</button></div>`, { lock: 1, bare: 1 }); Show3.letter($('.env', b)); $('.lnk', b).onclick = () => Keep.pick();
-    $('.btn', b).onclick = $('.env', b).onclick = () => { Sound.wake(); Sound.play('magic'); if (!(G?.letter || G?.to)) return this.choose(); this.confetti(); const c = this.letter(1); $('.btn', c).onclick = () => this.choose(); };
+    const b = this.sheet('', `<div class="title"><p>${G?.to ? esc(G.to) + ', это для тебя' : 'Уютная новогодняя игра'}</p><h1>Моя полянка</h1><div class="env"></div><button class="btn big">Открыть подарок</button><button class="lnk">У меня есть файл с островом</button></div>`, { lock: 1, bare: 1 }); const go = Show3.gift($('.env', b), () => { if (!(G?.letter || G?.to)) return this.choose(); const c = this.letter(1); $('.btn', c).onclick = () => this.choose(); }); $('.env', b).classList.add('gift'); $('.lnk', b).onclick = () => Keep.pick();
+    $('.btn', b).onclick = $('.env', b).onclick = () => { Sound.wake(); $('.title', b).classList.add('op'); $$('.btn,.lnk', b).forEach(e => e.disabled = true); go(); };
   },
-  letter(first) { return this.sheet('Письмо для тебя', `<div class="letter">${esc(G.letter || 'С Новым годом! Эта полянка только для тебя.')}${G.from ? `\n\n${esc(G.from)}` : ''}</div><div class="center mt"><button class="btn">${first ? 'Открыть подарок' : 'Закрыть'}</button></div>`, { size: 'm', lock: first }); },
+  letter(first) { const tx = (G.letter || 'С Новым годом! Эта полянка только для тебя.') + (G.from ? `\n\n${G.from}` : ''); return this.sheet('Письмо для тебя', `<div class="letter${first ? ' slow' : ''}">${first ? tx.split('\n').map((l, i, L) => `<span style="--d:${Math.min(.45, 4 / L.length) * i + .4}s">${esc(l)}\n</span>`).join('') : esc(tx)}</div><div class="center mt"><button class="btn">${first ? 'Дальше' : 'Закрыть'}</button></div>`, { size: 'm', lock: first }); },
   choose() {
     let c = S.char || 'bear';
     const b = this.sheet('Кто будет жить на полянке?', `<div class="chars">${Object.entries(CHARS).map(([k, v]) => `<button class="ch" data-c="${k}"><img alt="" data-t="hero:${k}">${v.n}</button>`).join('')}</div><div class="row mt" style="flex-wrap:nowrap"><input class="field" maxlength="16" placeholder="Имя, например Пончик" value="${esc(S.name)}" aria-label="Имя персонажа"><button class="btn">Готово</button></div>`, { size: 'm', lock: !S.char });
     const mark = () => $$('.ch', b).forEach(e => e.classList.toggle('on', e.dataset.c === c)); mark();
     $$('.ch', b).forEach(e => e.onclick = () => { c = e.dataset.c; Sound.wake(); Sound.play('pop'); mark(); });
-    $('.btn', b).onclick = () => { const first = !S.char; S.char = c; S.name = $('.field', b).value.trim() || CHARS[c].n; save(); this.close(); this.show(true); this.hud(); World.drawChar(); if (first) World.intro(); World.cheer(); World.say(first ? 'Привет! Это теперь наша полянка!' : 'Это я!', 3500); };
+    $('.btn', b).onclick = () => { const first = !S.char; S.char = c; S.name = $('.field', b).value.trim() || CHARS[c].n; save(); this.close(); this.show(true); this.hud(); World.drawChar(); if (first) return Guide.arrive(); World.cheer(); World.say('Это я!', 3500); };
   },
   // ---------- верх и низ ----------
   hud() {
