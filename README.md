@@ -15,3 +15,5 @@
 - `js/fish.js`, `js3/fishing.js`, `js3/fish3.js`: рыбалка и рыбы
 - `js/album.js`: альбом коллекций, находки описаны в `FINDS` в `js/island-data.js`
 - `js3/helpers.js`: питомцы-помощники
+- `js/save.js`: сохранение, запасная копия, файл с островом
+- `js/wardrobe.js`, `js3/clothes.js`: гардероб, образы и модели одежды
