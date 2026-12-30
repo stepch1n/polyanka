@@ -3,7 +3,7 @@ const Games = {
   add(id, d) { this.defs[id] = d; },
   start(id) {
     this.clean(); const d = this.defs[id], meta = [...GAME_LIST, ['quiz', 'About us', '💞']].find(g => g[0] === id), root = $('#game'); this.active = { id, over: false, off: [] }; window.Music?.game(id);
-    const lvl = level(id), loss = S.lossRow[id] || 0, ease = loss >= 4 ? .5 : loss >= 2 ? .75 : 1; root.hidden = false;
+    const lvl = level(id), loss = S.lossRow[id] || 0, ease = loss >= 4 ? .5 : loss >= 2 ? .75 : 1; root.hidden = false; document.body.classList.add('gaming');
     root.innerHTML = `<div id="gtop"><button class="ico" aria-label="Back to the meadow">←</button><h2>${meta[1]}</h2><div class="pill inf" hidden></div><div class="pill sc" hidden></div></div><div id="stage"></div>`;
     $('.ico', root).onclick = () => this.quit(); const st = $('#stage'), goal = d.goal ? Math.max(1, Math.round(d.goal(lvl) * ease)) : 0;
     const o = el(`<div class="gover"><div class="gcard"><img class="gart" alt="" data-t="game:${id}"><h3>${meta[1]}</h3><p>${d.how}</p>${goal ? `<p class="mt"><b>Goal: ${d.goalText ? d.goalText(goal, lvl) : goal}</b></p>` : ''}<p class="soft">Level ${lvl}. In the boxes: ${POOL_NAMES[POOLS[id]]} and more</p><button class="btn mt">Play</button></div></div>`);
@@ -36,6 +36,6 @@ const Games = {
     };
     this.ctx = ctx; if (goal) ctx.set(0); d.run(ctx);
   },
-  clean() { this.active?.off.forEach(f => f()); this.active = null; this.ctx = null; },
+  clean() { this.active?.off.forEach(f => f()); this.active = null; this.ctx = null; document.body.classList.remove('gaming'); },
   quit(list) { this.clean(); window.Music?.game(null); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games(); }
 };

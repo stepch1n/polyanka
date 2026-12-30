@@ -32,6 +32,7 @@ window.Trips.add('mount', {
   yaw(t) { const p = t.h; if (p.x > 200) return 0; if (t.climb) { const [a, b] = tangent(.18); return Math.atan2(-a, -b) + .12; } const q = near(p.x, p.z), a = Math.atan2(p.z, p.x), o = [Math.cos(a), Math.sin(a)], g = tangent(q.u); if (q.u < .012) return .15; if (q.u > .985 || q.r < 13) return Math.atan2(p.x, p.z); const k = t.def.lead || .72; return Math.atan2(o[0] * k - g[0] * .7, o[1] * k - g[1] * .7); },
   cam(t) { return t.h.x > 200 ? { pit: .5, dist: 15, free: 1, up: 1.5, clip: 1 } : t.climb ? { pit: .12, dist: 14, up: 2.5, free: 1, clip: 1 } : { pit: .34, dist: 14.5, free: 1 }; },
   wall(x, z, t) { if (x > 200) return 0; const q = near(x, z); if (t.h.air) return 0; if (q.r > 17 + W2 && q.d > W2 - .25 && Math.hypot(x, z - 67) > 13) return 1; if (Math.hypot(x, z - 67) > 13.5 && z > 64 + W2 && q.u < .02) return 1; if (q.u > .388 && q.u < .436 && Math.abs(q.d) < W2 + 1) return 1; if (!t.f.bridge && q.u > .335 && q.u < .345) return 1; return q.r < 8.6; },
+  steep(x, z) { if (x > 200) return 0; const q = near(x, z); return !(Math.abs(q.d) < W2 && GAPS.some(([a, b]) => q.u > a - .004 && q.u < b + .004)); },
   kill(x, z, t) { return x > 200 ? -9 : t.h.safe[1] - 7; },
   nosafe(x, z) { if (x > 200) return 0; const u = near(x, z).u; return u < .012 ? 0 : GAPS.some(([a, b]) => u > a - .004 && u < b + .004) || Math.abs(near(x, z).d) > W2 - .5; },
   build(t) {
@@ -56,7 +57,7 @@ window.Trips.add('mount', {
   hello(t) {
     t.talk(['Ho-ho! See the peak? That\'s not a peak. That\'s the top of a head!', 'Our mountain is really a giant. He\'s been asleep for a thousand years, and this winter he caught a cold: his hat blew off. Now he sneezes, and snowballs come flying down the slopes.', 'I knitted him a new one. Half a ton of yarn! I can\'t carry it alone… well, I can, but it\'s boring. Will you come with me?'], [['Let\'s go up!', () => { t.flag('hi'); const p = t.pal; p.ctl = null; t.trail = [[p.x, p.y, p.z]]; p.hap = 1.5; t.goal('Climb the snowy trail'); this.hat0(t); t.chat(['The trail starts at the arrow. I\'m right behind you!']); }], ['Let me warm up first', null]]);
   },
-  hat0(t) { if (t.hatb) return; const g = t.hatb = new T.Group(); t.mesh(b => hatModel(b), { to: g }); g.scale.setScalar(.17); g.position.set(0, 1.2, -1.15); g.rotation.x = -.45; t.pal.b.g.add(g); },
+  hat0(t) { if (t.hatb) return; const g = t.hatb = new T.Group(); t.mesh(b => hatModel(b), { to: g }); g.scale.setScalar(.128); g.position.set(0, .42, -.06); g.rotation.x = -.1; t.pal.b.head.add(g); },
   snowballs(t) {
     const L = [], g = new Build({ ao: 0 }).ball('#f4f8ff', 1, 0, 0, 0, { q: .95, hi: 18 }).ball('#dbe6fb', .32, .8, .3, .2).ball('#dbe6fb', .28, -.7, -.3, .4).ball('#dbe6fb', .3, .1, .8, -.3).geo(); let w = 2; const U1 = .165, U0 = .045;
     t.tk.push(dt => {

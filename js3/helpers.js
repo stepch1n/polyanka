@@ -12,8 +12,11 @@ export const Helpers = {
   // true, если питомец занят делом и обычная прогулка ему не нужна
   tick(W, e, dt, t) {
     const p = e.p, r = p.role; if (e.role !== r) this.reset(W, e, r); if (!r || W.edit || !W.act3) { if (e.busy) this.home(W, e); return false; } e.busy = 1;
+    if (e.wait3) { if (UI.ph) { e.g.position.set(e.X, e.h, e.Z); return this.end(e, 0, dt); } e.wait3 = 0; e.pet.hap = 0; }
     return this[r](W, e, dt, t);
   },
+  // Позвали на снимок: стоит рядом, а потом возвращается к своему делу
+  call(e) { e.X = (e.p.x - 1400) / 50; e.Z = (e.p.y - 950) / 50; e.h = ground(e.X, e.Z); e.tr = []; e.wait3 = 1; },
   reset(W, e, r) { e.role = r; e.st = null; e.wt = r === 'carry' ? 2 : rnd(8, 16); if (e.wings) { e.wings.forEach(w => w.parent?.remove(w)); e.wings = null; } if (e.crate) { e.g.remove(e.crate); e.crate = null; } if (e.busy) this.home(W, e); if (r === 'jump') { e.wings = [-1, 1].map(s => { const w = wing(s); w.position.set(s * .2, .62, -.12); e.pet.in.add(w); return w; }); } },
   home(W, e) { e.busy = 0; e.g.scale.setScalar(e.p.s); e.g.visible = true; e.tr = null; const h = W.hero; if (W.land(h.x, h.y) && !h.room && Math.hypot(e.p.x - h.x, e.p.y - h.y) > 1) { if (e.X !== undefined && W.land(e.X * 50 + 1400, e.Z * 50 + 950)) { e.p.x = e.X * 50 + 1400; e.p.y = e.Z * 50 + 950; } } e.q.tx = e.p.x; e.q.ty = e.p.y; e.X = undefined; },
   put(e, x, y, z) { e.X = x; e.Z = z; e.h = y; e.g.position.set(x, y, z); if (edge(x, z) < .96 && Math.abs(y - ground(x, z)) < .4) { e.p.x = x * 50 + 1400; e.p.y = z * 50 + 950; e.q.tx = e.p.x; e.q.ty = e.p.y; } },
@@ -28,7 +31,7 @@ export const Helpers = {
   end(e, mv, dt) { e.g.rotation.y = e.a; e.pet.pose(dt, mv); return true; },
   // ---------- следопыт ----------
   dig(W, e, dt, t) {
-    const h = W.hero, P = W.pos(), calm = !UI.open && !h.room && !h.air && !W.isle.w?.x && edge(P.x, P.z) < .95 && !W.isle.surf(P.x, P.z, P.y + .4).p; let mv = 0;
+    const h = W.hero, P = W.pos(), calm = !UI.open && !UI.ph && !h.room && !h.air && !W.isle.w?.x && edge(P.x, P.z) < .95 && !W.isle.surf(P.x, P.z, P.y + .4).p; let mv = 0;
     if (!e.st) { mv = this.follow(W, e, dt, 2.2); if (calm && (e.wt -= dt * pow(e.p)) < 0) { const X = W.isle.digSpot(); if (X && !e.told && Math.hypot(X[0] - P.x, X[1] - P.z) < 34 && Math.hypot(X[0] - P.x, X[1] - P.z) > 4) { e.told = 1; e.st = { x: X[0], z: X[1], x0: 1 }; } else for (let i = 0; i < 12; i++) { const a = rnd(0, 6.28), r = rnd(4, 9), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r; if (edge(x, z) < .93 && slope(x, z) < .7 && Math.abs(ground(x, z) - P.y) < 2.5 && W.land(x * 50 + 1400, z * 50 + 950) && !W.bodies(x, z).length) { e.st = { x, z }; break; } } if (e.st) { e.rt = 0; W.fx.emit({ x: e.X, y: e.h + 1.8, z: e.Z, vy: 1, life: 1.1, s0: .5, s1: .7, sp: 'star', c: '#ffd34d', r: 0 }); Sound.tone(720, .1, 'triangle', .1); Sound.tone(960, .14, 'triangle', .1, .1); } else e.wt = 6; } }
     else { const s = e.st; if (!s.n) { const d = this.run(W, e, dt, s.x, s.z, 8.5); mv = 1; if (d >= 0 && d < .5) { s.n = .01; s.k = 0; } if (e.rt > 7 || d < 0) { e.st = null; e.wt = 10; e.tr = []; } } else { s.n += dt; const y = ground(s.x, s.z); mv = 1; if (Math.random() < dt * 26) W.fx.emit({ x: s.x, y: y + .15, z: s.z, vx: rnd(-2, 2), vy: rnd(2, 4.5), vz: rnd(-2, 2), g: 13, life: .7, s0: .28, s1: .14, sp: 'dot', c: pick(['#a5744f', '#8a5a3e', '#fff']) }); if ((s.k += dt) > .28) { s.k = 0; Sound.play('tap'); } if (s.n > 1.7) { if (s.x0) { e.pet.hap = 2; W.say?.(`${e.p.nm || 'Следопыт'} нашёл крестик! Там клад!`); } else this.prize(W, e, s.x, y, s.z); e.st = null; e.wt = rnd(42, 70); e.tr = []; } } }
     return this.end(e, mv, dt);
@@ -48,3 +51,4 @@ export const Helpers = {
   // ---------- рыбачок ----------
   fish(W, e, dt, t) { return this.end(e, this.follow(W, e, dt, 1.7), dt); }
 };
+window.Helpers3 = Helpers;
