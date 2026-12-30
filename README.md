@@ -8,3 +8,10 @@
 Сборка не нужна, это обычные статические файлы. Локально: `python3 -m http.server`.
 
 Графика на [three.js](https://threejs.org) (лежит в `vendor`): `js3/models.js` это модели, `js3/actor.js` персонажи и одежда, `js3/world3d.js` полянка, `js3/stage.js` сцены мини-игр.
+
+Что где лежит:
+
+- `js3/trip.js`: общий движок отдельных мест, `trip-*.js` экспедиции с жителями, `place-*.js` пещера, соседние островки и риф
+- `js/fish.js`, `js3/fishing.js`, `js3/fish3.js`: рыбалка и рыбы
+- `js/album.js`: альбом коллекций, находки описаны в `FINDS` в `js/island-data.js`
+- `js3/helpers.js`: питомцы-помощники
