@@ -106,6 +106,8 @@ export const Engine = {
     const loop = now => { requestAnimationFrame(loop); if (document.hidden || !this.view) { this.last = now; return; } const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; U.time.value += dt; this.view.tick(dt, U.time.value); this.draw(); this.tune(raw); }; requestAnimationFrame(loop);
   },
   size() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.comp.setPixelRatio(this.pr); this.comp.setSize(w, h); this.lens.uniforms.uPx.value.set(1 / w, 1 / h); this.view?.fit?.(); },
+  // Чёткий снимок: один кадр в повышенном разрешении
+  shot() { const pr = this.pr, c = document.createElement('canvas'); this.pr = Math.min(2, 2600 / innerWidth); this.size(); this.draw(); c.width = this.r.domElement.width; c.height = this.r.domElement.height; c.getContext('2d').drawImage(this.r.domElement, 0, 0); this.pr = pr; this.n = 0; this.size(); this.draw(); return c; },
   draw() { this.rp.scene = this.view.scene; this.rp.camera = this.view.camera; this.r.info.reset(); this.comp.render(); },
   // Если компьютеру тяжело, картинка чуть уменьшает чёткость, а плавность остаётся
   tune(raw) { if (raw > .1) return; this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw; if (this.n > 150 && this.avg > .018 && this.pr > .8) { this.pr = Math.max(.8, this.pr * .9); this.n = 0; this.size(); } }
