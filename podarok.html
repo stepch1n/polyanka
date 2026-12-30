@@ -37,7 +37,7 @@ const blank = () => ({ id: uid() + uid(), to: '', from: '', letter: '', prizes: 
 const clean = () => ({ ...D, to: D.to.trim(), from: D.from.trim(), letter: D.letter.trim(), prizes: D.prizes.filter(p => p.t.trim()), quiz: D.quiz.filter(q => q.q.trim() && q.a[0].trim() && q.a[1].trim()).map(q => ({ q: q.q, a: q.a.filter(a => a.trim()), c: 0 })) });
 let job = 0;
 async function sync() {
-  store.set('polyanka-draft', D); const my = ++job, c = clean(), base = new URL('./', location.href).href.split('#')[0] + (location.protocol === 'file:' ? 'index.html' : ''), a = await Codec.pack(c), b = await Codec.pack({ ...c, id: 'test-' + c.id });
+  store.set('polyanka-draft', D); const my = ++job, c = clean(), base = /pages\.dev$/.test(location.hostname) ? 'https://stepch1n.github.io/polyanka/' : new URL('./', location.href).href.split('#')[0] + (location.protocol === 'file:' ? 'index.html' : ''), a = await Codec.pack(c), b = await Codec.pack({ ...c, id: 'test-' + c.id });
   if (my !== job) return; link = base + '#g=' + a; test = base + '#g=' + b; $('#open').href = test;
   $('#len').textContent = !c.prizes.length ? 'Пока нет ни одного приза' : link.length > 3900 ? 'Ссылка слишком длинная для мессенджера, сократи письмо или вопросы' : `Призов: ${c.prizes.length}, вопросов: ${c.quiz.length}`;
 }
