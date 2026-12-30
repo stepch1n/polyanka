@@ -5,6 +5,7 @@ import './models2.js';
 import { Hero, Pet } from './actor.js';
 import { Parts, Fall, N, sky, horizon, glowTex } from './fx.js';
 import { SCN, VEIL } from './island.js';
+import { Fisher } from './fishing.js';
 import { Hash, shove, rest } from './solid.js';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lerp = T.MathUtils.lerp, sm = T.MathUtils.smoothstep, TAU = Math.PI * 2, D = n => window.eval(n), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const turn = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
@@ -94,9 +95,13 @@ export class Trip {
   talkAs(t, name, pic, f, o) { this.keys = {}; this.go = null; UI.tk = { n: { n: name }, id: 'm:' + pic, r: { t, f, o }, i: 0 }; UI.open = 'talk'; UI.say(); UI.voice(name); }
   // Памятные находки вылазок, попадают в альбом
   find(id, m, x, y, z, o = {}) { const A = D('isl')('al'); if (A[id]) return; const g = this.put(m, x, y, z, { s: o.s || .9, sh: false, lt: 0 }), l = this.lamp(x, y + .3, z, .9, o.c || '#bfe6ff', g); this.tk.push(dt => { if (g.dead) return; g.position.y = y + Math.sin(this.t * 2 + x) * .14; g.rotation.y = this.t * 1.3; if (Math.random() < dt * 2) this.fx.sparkle(x, y + .3, z, 1, o.c || '#e8f6ff', .6); const h = this.h; if (Math.hypot(h.x - x, h.z - z) < 1.3 && Math.abs(h.y + .9 - y) < 1.9) { g.dead = 1; g.visible = false; A[id] = 1; S.coins += 20; save(); Sound.play('magic'); this.fx.sparkle(x, y, z, 36, o.c || '#bfe6ff', 1.2); const a = D('ALBUM_FIND')(id); UI.banner('Находка для альбома', a.n, a.d + ' +20 монет'); } }); return g; }
+  // Рыбное место: удочка общая с островом
+  fishAt(o) { if (!this.fisher) { const F = this.fisher = new Fisher({ root: this.root, fx: this.fx, pos: () => this.pos(), turn: a => this.h.a = a, squash: () => this.act3.squash(.6), cheer: () => { this.fx.sparkle(this.h.x, this.h.y + 1.6, this.h.z, 16, '#ffe08a', 1.2); this.act3.squash(1); }, night: () => this.e.n > .5 }); this.tk.push((dt, t) => F.tick(dt, t)); } return this.act({ x: o.x, y: o.y, z: o.z, r: o.r || 2.6, name: D('WATERS')[o.at], label: () => this.fisher.label(), fn: () => this.fisher.cast(o) }); }
+  // Выход из места, куда просто ходят гулять
+  exit(x, z, label, o = {}) { const y = o.y ?? this.gnd(x, z); this.lamp(x, y + 2.4, z + 1.2, .8, '#fff0c0'); return this.act({ x, y, z, r: o.r || 2.8, name: 'Выход', label, fn: () => this.leave() }); }
   goal(t, n) { this.gl = t; const e = $('#tgoal'); if (e) { e.innerHTML = `<small>Сейчас</small>${t}`; e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } if (n !== undefined) this.count(n); }
   count(t) { this.sct = t; const e = $('#game .sc'); if (!e) return; e.hidden = t == null; e.innerHTML = t ?? ''; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
-  cpt(i, name) { if (i <= this.cpi && this.o.cp >= i) return; this.cpi = i; this.o.cp = i; save(); UI.banner('Привал', name, 'Отсюда можно продолжить в другой раз'); Sound.play('good'); const h = this.h; this.fx.sparkle(h.x, h.y + 1, h.z, 34, '#ffd98a', 1.4); }
+  cpt(i, name) { if (i <= this.cpi && this.o.cp >= i) return; this.cpi = i; this.o.cp = i; save(); UI.banner('Привал', name, this.def.place ? 'В следующий раз начнёшь отсюда' : 'Отсюда можно продолжить в другой раз'); Sound.play('good'); const h = this.h; this.fx.sparkle(h.x, h.y + 1, h.z, 34, '#ffd98a', 1.4); }
   flag(k, v = 1) { this.f[k] = v; save(); }
   // ---------- вход и выход ----------
   ui() {
@@ -109,7 +114,7 @@ export class Trip {
   }
   click(e) { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), this.camera); const o = r.ray.origin, d = r.ray.direction, h = this.h; for (const a of this.acts) { if (a.off || a.can && !a.can() || a.auto) continue; const q = r.ray.distanceToPoint(V(a.x, a.y + 1, a.z)); if (q < 1.3 && Math.hypot(a.x - h.x, a.z - h.z) < a.r + .5) return a.fn(a); } for (let t = 2; t < 90; t += .25) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y <= this.surf(x, z, y + .3).h + .02) { this.go = [x, z, Math.hypot(x - h.x, z - h.z) / 5 + 1.2]; this.fx.emit({ x, y: y + .15, z, s0: .2, s1: 1.3, life: .5, sp: 'ring', c: '#fff3c4', k: 1.4, add: 1, r: 0 }); return; } } }
   fit() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
-  leave() { if (this.leaving) return; UI.tk = null; const b = UI.box('talk'); b.hidden = true; UI.open = null; this.leaving = 1; UI.fade(() => { this.close(); UI.toast(this.o.cp ? 'Вылазка сохранена: можно продолжить с последнего привала' : 'Вернулись на остров'); }); }
+  leave() { if (this.leaving) return; UI.tk = null; const b = UI.box('talk'); b.hidden = true; UI.open = null; this.leaving = 1; UI.fade(() => { this.close(); if (this.hop) return Trips.start(this.hop, 0, 1); UI.toast(this.def.place ? 'Вернулись на остров' : this.o.cp ? 'Вылазка сохранена: можно продолжить с последнего привала' : 'Вернулись на остров'); }); }
   close() { this.alive = 0; VEIL.uCut.value = 0; N.m.value = 1; this.on.forEach(f => f()); document.body.classList.remove('trip'); UI.prompt(null); World.na = null; $('#game').hidden = true; $('#game').innerHTML = ''; Games.active = null; window.Music?.game(null); this.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh && !o.isInstancedMesh && o.userData.own) o.geometry.dispose(); }); this.def.done?.(this); window.Trips.cur = null; Engine.view = World; Engine.lens.uniforms.uFade.value = 1; World.fadeIn = 1; Engine.lens.uniforms.uVig.value = .3; World.keys = {}; UI.hud(); UI.nav(); $('#nav').hidden = false; save(); }
   // Конец вылазки: в первый раз памятные вещи, потом каждый раз коробка с наградой
   finish(q = {}) { if (this.fin) return; this.fin = 1; const o = this.o, first = !o.done, R = this.def.prize; o.done = (o.done || 0) + 1; o.cp = 0; o.f = {}; o.best = Math.max(o.best || 0, q.score || 0); save(); this.lock = 1; UI.fade(() => { this.close(); const box = () => UI.reward('trip', first ? 60 : 80 + (q.score || 0), () => { World.cheer(); UI.hud(); }); World.happy = performance.now() + 3000; if (first) D('found')(R.t, R.ids, R.c, R.d, box); else box(); }); }
@@ -117,5 +122,7 @@ export class Trip {
 window.Trips = {
   defs: {}, cur: null, add(id, d) { this.defs[id] = d; },
   has(id) { return !!D('isl')('tr')[id]?.cp; }, done(id) { return D('isl')('tr')[id]?.done || 0; },
-  start(id, fresh) { const d = this.defs[id]; if (!d || this.cur) return; if (fresh) { const o = D('isl')('tr')[id]; if (o) { o.cp = 0; o.f = {}; } } Games.active = { id: 'trip', off: [], over: false }; World.keys = {}; UI.prompt(null); UI.fade(() => { try { this.cur = new Trip(id, d); } catch (e) { Games.active = null; document.body.classList.remove('trip'); $('#game').hidden = true; throw e; } Engine.view = this.cur; Engine.lens.uniforms.uTilt.value = d.tilt ?? .55; this.cur.fade = 1; Engine.lens.uniforms.uFade.value = 1; if (window.Music) Music.gm = d.music || 'forest'; d.start?.(this.cur); }); }
+  // Из одного места сразу в другое
+  hop(id) { const c = this.cur; if (!c || c.leaving) return; c.hop = id; c.leave(); },
+  start(id, fresh, now) { const d = this.defs[id]; if (!d || this.cur) return; if (fresh) { const o = D('isl')('tr')[id]; if (o) { o.cp = 0; o.f = {}; } } Games.active = { id: 'trip', off: [], over: false }; World.keys = {}; UI.prompt(null); const go = () => { try { this.cur = new Trip(id, d); } catch (e) { Games.active = null; document.body.classList.remove('trip'); $('#game').hidden = true; throw e; } Engine.view = this.cur; Engine.lens.uniforms.uTilt.value = d.tilt ?? .55; this.cur.fade = 1; Engine.lens.uniforms.uFade.value = 1; if (window.Music) Music.gm = d.music || 'forest'; d.start?.(this.cur); }; now ? go() : UI.fade(go); }
 };

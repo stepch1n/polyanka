@@ -5,9 +5,12 @@ const finds = (k, pic) => () => FINDS[k].map((f, i) => ({ id: k + (i + 1), n: f.
 const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r).map(f => { const o = isl('fish')[f.id]; return { id: f.id, n: f.n, d: f.d, pic: 'm:fi_' + f.id, got: o, s: o ? `${RAR[f.r]}<br>рекорд ${o.best} см` : `${RAR[f.r]}${f.tm === 'n' ? ', клюёт ночью' : f.tm === 'd' ? ', клюёт днём' : ''}`, r: f.r }; });
 page('sky', 'Рыбы облачного моря', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Рыбалка в конце причала' });
 page('ice', 'Рыбы ледяного озера', 'm:fi_moroz', fishes('ice'), [200, ['icefount']], { w: 'Лунка на Хрустальном озере' });
+page('cave', 'Рыбы подземного озера', 'm:fi_almaz', fishes('cave'), [250, ['cavelamp']], { w: 'Мостки в грибной пещере' });
 page('sf', 'Снежинки великана', 'm:p_snowflake', finds('sf', 'm:p_snowflake'), [150, ['snowglobe']], { w: 'Вылазка на гору с Усачом' });
 page('lf', 'Лесовички', 'm:p_leafling', finds('lf', 'm:p_leafling'), [150, ['leshouse']], { w: 'Вылазка в ночной лес с Феей Лулу-лу' });
 page('sh', 'Ракушки глубины', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'Вылазка к кораблю с Паромщицей' });
+page('cr', 'Поющие нотки', 'm:p_crysnote', finds('cr', 'm:p_crysnote'), [150, ['crysgeode']], { w: 'Спрятаны в грибной пещере' });
+page('cu', 'Сокровища шахты', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Кубические блоки в глубине пещеры' });
 page('rc', 'Книга рецептов', 'm:p_cake', () => { const o = isl('rc'); return Object.entries(MADE).map(([k, m]) => ({ id: k, n: m[0], pic: 'm:' + m[1], got: o[k] || have('pan', k), s: ITEMS[m[2]].n, d: o[k] ? `Сделано: ${o[k]}` : 'Уже в запасах' })); }, [300, ['goldcake']], { w: 'Приготовь каждое блюдо в мастерских' });
 page('pt', 'Дневник зверушек', 'item:kitten', () => Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'pet').map(i => ({ id: i, n: ITEMS[i].n, pic: 'item:' + i, got: owned(i), d: ITEMS[i].say || '', s: ITEMS[i].uq ? 'Особый друг' : '' })), [500, []], { w: 'Питомцы из магазина, подарков и вылазок' });
 page('sec', 'Тайны острова', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Ищи, слушай и присматривайся' });
