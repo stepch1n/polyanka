@@ -180,7 +180,7 @@ kbd{font:inherit;font-size:12px;font-weight:800;line-height:1;display:inline-gri
 .pc #tray{max-width:1120px;padding:10px 14px;border-radius:24px}.pc #tray .thing{width:100px;padding:5px;font-size:12px}.pc #tray .thing img{height:58px}.pc #tray .strip{padding-top:8px;min-height:108px}
 @media(max-height:620px){.pc #nav button{height:42px}.pc #nav button img{height:34px}}
 /* Начало и подсказки */
-.env.gift{width:460px;max-width:94vw;height:380px;margin:-26px auto -8px;cursor:pointer}.title.op p,.title.op h1,.title.op .btn,.title.op .lnk{opacity:0;transition:opacity .5s;pointer-events:none}
+.env.gift{--h:min(380px,78vw);width:460px;max-width:94vw;height:var(--h);margin:-26px auto -8px;cursor:pointer}.title.op p,.title.op h1,.title.op .btn,.title.op .lnk{opacity:0;transition:opacity .5s;pointer-events:none}
 .letter.slow span{opacity:0;animation:ln .9s var(--d) both ease-out}@keyframes ln{from{opacity:0}to{opacity:1}}
 .fly:before,.fly:after{content:'';position:fixed;left:0;right:0;height:8vh;background:#2a1f42;z-index:8;animation:bar .8s both}.fly:before{top:0;transform-origin:top}.fly:after{bottom:0;transform-origin:bottom}@keyframes bar{from{transform:scaleY(0)}}
 #skip{position:fixed;right:22px;bottom:calc(8vh + 18px);z-index:20}#skip button{color:#fff;font-weight:700;font-size:14px;background:rgba(42,31,66,.55);border-radius:99px;padding:9px 18px}#skip button:hover{background:rgba(42,31,66,.85)}
@@ -190,5 +190,5 @@ kbd{font:inherit;font-size:12px;font-weight:800;line-height:1;display:inline-gri
 #guide img{width:62px;height:62px;object-fit:contain}#guide p{margin:0;font-size:14.5px;font-weight:650;line-height:1.38}#guide kbd{margin:0 2px;vertical-align:1px}#guide button{align-self:start;width:26px;height:26px;border-radius:50%;background:#f3e0ca;font-size:11px;font-weight:800;line-height:1}#guide button:hover{background:#ecd2b4}#guide>i{position:absolute;left:0;bottom:0;height:4px;background:var(--pine);border-radius:0 4px 0 0}
 body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:auto}.editing #guide:not([hidden]){left:50%;translate:-50% 0;bottom:auto;top:140px}
 #nav .hint{animation:hint 1.3s infinite}@keyframes hint{50%{box-shadow:0 0 0 4px #ffd05a,0 0 18px #ffd05a}}
-@media(max-height:660px){.env.gift{height:300px}}
+.env.gift canvas{height:var(--h)!important;width:auto!important}@media(max-height:660px){.env.gift{--h:42vh}}@media(max-height:520px){.title h1{font-size:44px}.title p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.letter.slow span{animation:none;opacity:1}#nav .hint{animation:none;box-shadow:0 0 0 4px #ffd05a}}
