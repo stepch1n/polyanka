@@ -4,7 +4,7 @@ const FOOD3 = { Мандарин: 'p_orange', Печенье: 'p_cookie', Как
 const UI = {
   open: null, cat: 'furn',
   async boot() {
-    const r = await loadAll(); await new Promise(r => setTimeout(r, 30)); World.init(); this.hud(); this.nav(); this.toolbar();
+    const r = await loadAll(); await new Promise(r => setTimeout(r, 30)); World.init(); this.hud(); this.nav(); this.toolbar(); Keep.init();
     $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal' && this.closable) this.close(); });
     if (r.broken) this.toast('Ссылка открылась не полностью. Попроси прислать её ещё раз');
     if (!S.char) this.welcome(); else this.show(true);
@@ -21,7 +21,7 @@ const UI = {
   // ---------- первый вход ----------
   welcome() {
     this.show(false);
-    const b = this.sheet('', `<div class="title"><p>${G?.to ? esc(G.to) + ', это для тебя' : 'Уютная новогодняя игра'}</p><h1>Моя полянка</h1><div class="env"></div><button class="btn big">${G?.letter || G?.to ? 'Открыть письмо' : 'Начать'}</button></div>`, { lock: 1, bare: 1 }); Show3.letter($('.env', b));
+    const b = this.sheet('', `<div class="title"><p>${G?.to ? esc(G.to) + ', это для тебя' : 'Уютная новогодняя игра'}</p><h1>Моя полянка</h1><div class="env"></div><button class="btn big">${G?.letter || G?.to ? 'Открыть письмо' : 'Начать'}</button><button class="lnk">У меня есть файл с островом</button></div>`, { lock: 1, bare: 1 }); Show3.letter($('.env', b)); $('.lnk', b).onclick = () => Keep.pick();
     $('.btn', b).onclick = $('.env', b).onclick = () => { Sound.wake(); Sound.play('magic'); if (!(G?.letter || G?.to)) return this.choose(); this.confetti(); const c = this.letter(1); $('.btn', c).onclick = () => this.choose(); };
   },
   letter(first) { return this.sheet('Письмо для тебя', `<div class="letter">${esc(G.letter || 'С Новым годом! Эта полянка только для тебя.')}${G.from ? `\n\n${esc(G.from)}` : ''}</div><div class="center mt"><button class="btn">${first ? 'Открыть подарок' : 'Закрыть'}</button></div>`, { size: 'm', lock: first }); },
@@ -127,11 +127,11 @@ const UI = {
   },
   confetti(n = 80) { for (let i = 0; i < n; i++) { const d = el('<i class="conf"></i>'); d.style.cssText = `left:${rnd(0, 100)}vw;background:${pick(['#e0505f', '#f7c948', '#8fd0c0', '#a99be0', '#8ec5ea'])};--dx:${rnd(-90, 90)}px;animation-duration:${rnd(1.8, 3.6)}s;animation-delay:${rnd(0, .5)}s`; document.body.append(d); setTimeout(() => d.remove(), 4300); } },
   settings() {
-    const b = this.sheet('Настройки', `<div class="row"><button class="btn g" data-a="sound">${S.sound ? 'Звуки включены' : 'Звуки выключены'}</button><button class="btn g" data-a="music">${S.music ? 'Музыка включена' : 'Музыка выключена'}</button>${G?.letter ? '<button class="btn g" data-a="letter">Перечитать письмо</button>' : ''}</div><h2 class="mt" style="font-size:19px">Управление</h2><p>Клик ведёт персонажа, стрелки или WASD тоже, а с Shift он бежит. Пробел: прыжок. F: поговорить или потрогать то, что рядом. M: карта и дела. Q и E, два пальца на трекпаде или мышка с нажатием поворачивают камеру, щипок приближает. Клик по питомцу, грядке или мастерской открывает заботу, урожай и рецепты.</p><h2 class="mt" style="font-size:19px">Прогресс</h2><p>Он хранится в этом браузере. Чтобы перенести игру на другое устройство, скопируй код сохранения и вставь его там.</p><div class="row mt"><button class="btn g" data-a="exp">Скопировать код</button><button class="btn g" data-a="imp">Вставить код</button></div>`, { size: 'm' });
+    const b = this.sheet('Настройки', `<div class="row"><button class="btn g" data-a="sound">${S.sound ? 'Звуки включены' : 'Звуки выключены'}</button><button class="btn g" data-a="music">${S.music ? 'Музыка включена' : 'Музыка выключена'}</button>${G?.letter ? '<button class="btn g" data-a="letter">Перечитать письмо</button>' : ''}</div><h2 class="mt" style="font-size:19px">Управление</h2><p>Клик ведёт персонажа, стрелки или WASD тоже, а с Shift он бежит. Пробел: прыжок. F: поговорить или потрогать то, что рядом. M: карта и дела. Q и E, два пальца на трекпаде или мышка с нажатием поворачивают камеру, щипок приближает. Клик по питомцу, грядке или мастерской открывает заботу, урожай и рецепты.</p><h2 class="mt" style="font-size:19px">Прогресс</h2><p>Остров и купоны хранятся в этом браузере, а Safari может забыть их, если долго не заходить в игру. Сохрани файл, и всё получится вернуть здесь или на другом компьютере.</p><p class="mt soft">${S.bk?.t ? 'Последний файл: ' + new Date(S.bk.t).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Файл ещё ни разу не сохраняли'}</p><div class="row mt"><button class="btn" data-a="file">Сохранить в файл</button><button class="btn g" data-a="pick">Вернуть из файла</button>${Keep.before() ? '<button class="btn g" data-a="undo">Вернуть прежний остров</button>' : ''}</div><div class="row mt"><button class="lnk" data-a="exp">Скопировать кодом</button><button class="lnk" data-a="imp">Вставить код</button></div>`, { size: 'm' });
     $$('[data-a]', b).forEach(e => e.onclick = async () => ({
       sound: () => { S.sound = S.sound ? 0 : 1; Sound.on = !!S.sound; save(); this.settings(); }, music: () => { S.music = S.music ? 0 : 1; Sound.music = !!S.music; S.music ? Sound.startMusic() : Sound.stopMusic(); save(); this.settings(); },
-      letter: () => { const c = this.letter(); $('.btn', c).onclick = () => this.close(); }, exp: async () => this.copy(await Codec.pack({ g: G?.id || 'solo', s: S }), 'Код сохранения скопирован'),
-      imp: async () => { const t = prompt('Вставь код сохранения:'); if (!t) return; try { const d = await Codec.unpack(t.trim()); if (!d?.s?.placed || d.g !== (G?.id || 'solo')) throw 0; S = { ...fresh(), ...d.s }; save(); location.reload(); } catch { this.toast('Этот код не подошёл'); } }
+      letter: () => { const c = this.letter(); $('.btn', c).onclick = () => this.close(); }, file: async () => { await Keep.file(); this.settings(); }, pick: () => Keep.pick(), undo: () => Keep.offer({ g: G?.id || 'solo', s: Keep.before() }), exp: async () => this.copy(await Codec.pack({ g: G?.id || 'solo', s: S, gift: G || null }), 'Код сохранения скопирован'),
+      imp: async () => { const t = prompt('Вставь код сохранения:'); if (!t) return; try { await Keep.offer(await Keep.parse(t)); } catch { this.toast('Этот код не подошёл'); } }
     })[e.dataset.a]());
   }
 };
