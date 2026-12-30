@@ -29,6 +29,7 @@ Games.add('words', {
 // Танец: каждая попавшая стрелка играет ноту песенки
 const TUNE = [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0, 0, 5, 9, 12, 9, 7, 4, 7, 9, 5, 4, 2, 4, 2, 0, -5, 0];
 Games.add('dance', {
+  endless: { step: 20, c: .35 },
   how: 'Паства танцует! Нажимай стрелку, когда значок долетит до круга (или щёлкай по кругам мышкой).', goal: l => 22 + l * 4, goalText: g => `${g} точных движений`,
   run(x) {
     const v = x.scene(1000, 560, 'eve', { ground: 70 }), LX = i => 320 + i * 120, HY = 440, C = ['#ff7f9f', '#5fd6b4', '#ffc542', '#8f8dff'], R = [Math.PI / 2, 0, Math.PI, -Math.PI / 2], bpm = 88 + Math.min(40, x.lvl * 5), beat = 60 / bpm, fall = Math.max(1.35, 2.1 - x.lvl * .08); let n = [], T = -1.2, next = 0, k = 0, lv = 6, combo = 0, on = [0, 0, 0, 0], jump = 0, last = 1; const inf = () => x.info(hearts(Math.max(0, lv)) + (combo > 3 ? ` ×${combo}` : '')); inf();

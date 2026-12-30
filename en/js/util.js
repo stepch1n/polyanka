@@ -65,5 +65,7 @@ const GAME_LIST = [
   ['snake', 'Duckling train', '🐥'], ['jump', 'Hop-hop', '☁️'], ['run', 'Jolly sled', '🛷'], ['sweet', 'Sweet 2048', '🧁'],
   ['balloons', 'Pop the balloon', '🎈'], ['simon', 'Forest choir', '🎵'], ['odd', 'Odd one out', '🔍'], ['cake', 'Pastry shop', '🎂'],
   ['fishing', 'Ice fishing', '🎣'], ['tower', 'Gift tower', '🏗️'], ['bubbles', 'Christmas baubles', '🔮'], ['snowballs', 'Snowballs', '⛄'],
-  ['garland', 'Garland', '💡'], ['words', 'Warm words', '📖'], ['dance', 'Dance of the flock', '💃'], ['sort', 'Balls in jars', '🫙']
+  ['garland', 'Garland', '💡'], ['words', 'Warm words', '📖'], ['dance', 'Dance of the flock', '💃'], ['sort', 'Balls in jars', '🫙'],
+  ['clean', 'House cleaning', '🧹'], ['cafe', 'Meadow café', '☕'], ['golf', 'Mini golf', '⛳'], ['bricks', 'Ice bricks', '🧊'],
+  ['flight', 'Balloon flight', '🎈'], ['store', 'Gift storeroom', '📦'], ['glow', 'Night fireflies', '✨'], ['pack', 'Gift packing', '🎀']
 ];

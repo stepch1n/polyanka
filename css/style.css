@@ -196,3 +196,4 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 .acc{display:grid;gap:12px}.acc label{display:grid;gap:5px;font-weight:700}.acc .chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}.acc .chk input{width:18px;height:18px}.acc .er{min-height:1.3em;color:#b8324a;font-weight:700}.title .lnk+.lnk{margin-top:0}
 /* Во время мини-игры меню и подсказки острова не мешают */
 .gaming #hud,.gaming #nav,.gaming #pad,.gaming #tools,.gaming #keys,.gaming #prompt,.gaming #guide,.gaming #bub,.gaming .bubble,.gaming .petbar,.gaming #petbar,.gaming #tray{display:none!important}
+.bigsc{font-size:54px;font-weight:900;line-height:1.1;color:var(--berry)}

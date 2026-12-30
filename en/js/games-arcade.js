@@ -1,7 +1,8 @@
 Games.add('match3', {
+  endless: { step: 300, c: .035 },
   how: 'Swap neighbouring sweets: click one, then its neighbour, or just drag. Three in a row pop.', goal: l => 450 + Math.min(l, 6) * 45, goalText: g => `${g} points in 22 moves`,
   run(x) {
-    const N7 = 8, SZ = 66, E = ['p_berry', 'p_lemon', 'p_blue', 'p_candy', 'p_clover', 'p_orange'], EC = ['#ff4f68', '#ffe14d', '#5a78e8', '#ff6fa0', '#4fc27a', '#ff9a42'], v = x.scene(560, 560, 'room'), ox = 16, oy = 16; let b = [], sel = null, busy = false, moves = 22, idle = 0, hint = null, hov = null;
+    const N7 = 8, SZ = 66, E = ['p_berry', 'p_lemon', 'p_blue', 'p_candy', 'p_clover', 'p_orange'], EC = ['#ff4f68', '#ffe14d', '#5a78e8', '#ff6fa0', '#4fc27a', '#ff9a42'], v = x.scene(560, 560, 'room'), ox = 16, oy = 16; let nx = 150, st0 = 0, b = [], sel = null, busy = false, moves = x.endless ? 12 : 22, idle = 0, hint = null, hov = null;
     const Kn = x.lvl < 3 ? 5 : 6, mk = (r, c, y) => ({ k: rint(0, Kn - 1), x: c, y: y ?? r, v: 0, sq: 0 }), at = (r, c) => b[r]?.[c]?.k;
     const matches = () => { const m = new Set(); for (let r = 0; r < N7; r++) for (let c = 0; c < N7; c++) { const k = at(r, c); if (k == null) continue; if (k === at(r, c + 1) && k === at(r, c + 2)) [0, 1, 2].forEach(i => m.add(r * N7 + c + i)); if (k === at(r + 1, c) && k === at(r + 2, c)) [0, 1, 2].forEach(i => m.add((r + i) * N7 + c)); } return m; };
     const swap = (p, q) => { const t = b[p.r][p.c]; b[p.r][p.c] = b[q.r][q.c]; b[q.r][q.c] = t; };
@@ -9,7 +10,7 @@ Games.add('match3', {
     const fill = () => { do { b = Array.from({ length: N7 }, (_, r) => Array.from({ length: N7 }, (_, c) => mk(r, c, r - 9 - c * .4))); } while (matches().size || !move()); }; fill(); const X = c => ox + c * SZ + 33, Y = r => oy + r * SZ + 33;
     const settle = async () => { let combo = 0, m; while ((m = matches()).size) { combo++; await x.wait(170); let n = 0, sx = 0, sy = 0; m.forEach(i => { const r = Math.floor(i / N7), c = i % N7; sx += X(c); sy += Y(r); v.crumbs(X(c), Y(r), EC[b[r][c].k], 9, .7); v.spark(X(c), Y(r), 4, EC[b[r][c].k], .7, .4); b[r][c] = null; n++; }); Sound.play('pop'); if (combo > 1) { Sound.play('good'); v.shake = .25; } const pts = n * 6 * Math.min(4, combo); v.pop((combo > 1 ? 'Combo! ' : '') + '+' + pts, sx / n, sy / n, combo > 1 ? 'big' : '');
       for (let c = 0; c < N7; c++) { let w = N7 - 1; for (let r = N7 - 1; r >= 0; r--) if (b[r][c]) { const q = b[r][c]; b[r][c] = null; b[w--][c] = q; } let h = 1; for (; w >= 0; w--) b[w][c] = mk(w, c, -h++); }
-      await x.wait(360); x.add(pts); if (x.over) return; } if (!move()) { UI.toast('No moves left, shuffling'); fill(); await x.wait(500); } };
+      await x.wait(360); x.add(pts); if (x.endless) while (x.score >= nx) { nx += 160 + st0 * 25; st0++; moves += 3; Sound.play('coin'); v.pop('+3', 280, 60, 'big'); } if (x.over) return; } if (!move()) { UI.toast('No moves left, shuffling'); fill(); await x.wait(500); } };
     const go = async (p, q) => { if (busy || x.over) return; busy = true; sel = null; hint = null; idle = 0; swap(p, q); Sound.play('tap'); await x.wait(190); if (!matches().size) { swap(p, q); Sound.play('bad'); await x.wait(160); } else { moves--; await settle(); if (!x.over && moves <= 0) return x.lose('Out of moves'); } busy = false; }; x.peek = () => { const m = !busy && move(); return m ? { m: m.map(q => [X(q.c), Y(q.r)]) } : {}; };
     const cell = p => { const c = Math.floor((p.x - ox) / SZ), r = Math.floor((p.y - oy) / SZ); return r >= 0 && c >= 0 && r < N7 && c < N7 ? { r, c } : null; }, near = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1; let drag = null; v.down(p => { const q = cell(p); if (!q || busy) return; if (sel && near(sel, q)) return go(sel, q); sel = q; drag = q; }); v.move(p => { hov = cell(p); $('#game').style.cursor = hov ? 'pointer' : ''; if (!drag || busy) return; if (hov && near(drag, hov)) { const d = drag; drag = null; go(d, hov); } }); v.up(() => drag = null);
     x.loop((dt, t) => { idle += dt; if (idle > 7 && !hint && !busy) hint = move(); x.info(`Moves: ${moves}`); v.box(-6, -6, 572, 572, { d: .55, z: -.75, c: '#cf935f', r: 26 }); for (let r = 0; r < N7; r++) for (let c = 0; c < N7; c++) v.box(ox + c * SZ + 2, oy + r * SZ + 2, 62, 62, { d: .14, z: -.45 + (sel?.r === r && sel.c === c ? .15 : 0), r: 13, c: sel?.r === r && sel.c === c ? '#ffcf6b' : (r + c) % 2 ? '#ffe3d2' : '#fff4e8' });
@@ -17,6 +18,7 @@ Games.add('match3', {
   }
 });
 Games.add('catch', {
+  endless: { step: 12, c: .7 },
   how: 'Move the basket with the mouse or the arrow keys. Catch gifts and treats, and dodge the icicles.', goal: l => 20 + l * 3,
   run(x) {
     const v = x.scene(900, 540, 'day', { ground: 44 }), k = x.keys(), GD = ['p_gift', 'p_gift|#82c4f4|#fff', 'p_orange', 'p_cookie', 'p_candy', 'p_teddy', 'p_gift|#86dcc2']; let px = 450, tx = 450, L = 3, it = [], sp = 0, hurt = 0, hap = 0, vx = 0, sq = 0; v.move(p => tx = p.x); v.down(p => tx = p.x); x.peek = () => ({ px, it: it.map(i => [i.x, i.y, i.bad]) });
@@ -26,6 +28,7 @@ Games.add('catch', {
   }
 });
 Games.add('snake', {
+  endless: { step: 6, c: 2 },
   how: 'Steer the duckling with the arrow keys (or swipe), collect tangerines, and a whole little train will line up behind. Just don\'t bump into your own tail.', goal: l => 9 + l * 2,
   run(x) {
     const C0 = 46, W = 18, H = 12, v = x.scene(W * C0, H * C0, 'green', { floor: 1, pit: .92 }), D = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }, T = ['kitten', 'rabbit', 'puppy', 'piggy', 'lamb', 'hedgehog', 'squirrel', 'peng', 'fluff', 'turtle']; let s = [[6, 6], [5, 6], [4, 6]], old = s.map(a => [...a]), d = [1, 0], q = [], f, ac = 0, L = 3, safe = 0; const ang = [];
@@ -37,6 +40,7 @@ Games.add('snake', {
   }
 });
 Games.add('jump', {
+  endless: { step: 40, c: .2 },
   how: 'Jump up the clouds, higher and higher! Steer left and right with the mouse or arrow keys. One jump can clear two clouds, and springs send you even higher.', goal: l => 60 + l * 10, goalText: g => `climb to ${g} m`,
   run(x) {
     const v = x.scene(620, 580, 'night'), k = x.keys(); let px = 310, tx = 310, py = 440, vy = -800, vx = 0, cam = 0, L = 3, pl = [{ x: 310, y: 500, w: 170 }], hi = 500, best = 0, ry = 0; let kb = 0; v.move(p => { tx = p.x; kb = 0; }); v.down(p => { tx = p.x; kb = 0; }); x.peek = () => ({ px, py, vy, pl: pl.map(p => [p.cx ?? p.x, p.y]) });
@@ -47,6 +51,7 @@ Games.add('jump', {
   }
 });
 Games.add('run', {
+  endless: { step: 60, c: .06 },
   how: 'Space, up arrow or click to jump. Fly over obstacles and collect candy.', goal: l => 250 + l * 25, goalText: g => `ride ${g} m`,
   run(x) {
     const v = x.scene(900, 500, 'day', { ground: 40, bare: 1 }), gy = 440; let y = gy, vy = 0, jumps = 0, L = 3, hurt = 0, ob = [], nx = 900, dist = 0, extra = 0, land = 0, buf = 0; const go = () => { { vy = -660; buf = 0; jumps = 1; v.puff(170, y + 10, 8, '#fff', .8); Sound.play('jump'); } }, jump = () => { if (jumps) buf = .13; else go(); }; v.down(jump); x.press(jump); x.peek = () => ({ y, vy, jumps, sp: 320 + x.lvl * 6, ob: ob.filter(o => !o.c).map(o => o.x) });
@@ -58,6 +63,7 @@ Games.add('run', {
   }
 });
 Games.add('balloons', {
+  endless: { step: 14, c: .6, sec: 25, t: .75 },
   how: 'Click the balloons to pop them. Golden ones give 3 points, and thunderclouds are best left alone.', goal: l => 26 + l * 3,
   run(x) {
     const v = x.scene(940, 560, 'air'), CL = ['#ff7f9f', '#6fb8f5', '#6fdcbc', '#b496f5', '#ff9f5a']; let b = [], sp = 0; x.timer(45); x.peek = () => ({ b: b.map(q => [q.x, q.y, q.c]) });
@@ -66,6 +72,7 @@ Games.add('balloons', {
   }
 });
 Games.add('fishing', {
+  endless: { step: 6, c: 1.5, sec: 40, t: 3.6 },
   how: 'Click or press Space to send the hook under the ice. Fish: 1 point, cat fish and penguin fish: 2, golden fish: 4. Boots don\'t count.', goal: l => 10 + l * 2,
   run(x) {
     const v = x.scene(900, 580, 'water', { surf: 180 }), F = [['fi_okun', 1], ['fi_ledik', 1], ['fi_karas', 1], ['fi_kotosh', 2], ['fi_pingv', 2], ['p_boot', 0], ['p_rock', 0]]; x.timer(65); let hy = 0, dir = 0, got = null, hx = 450, tx = 450, fish = [], sp = 0, hap = 0; const go = () => { if (!dir) { dir = 1; Sound.play('jump'); v.fx.burst(8, () => { const p = v.w(hx, 178, .6); return { x: p.x, y: p.y, z: p.z, vx: rnd(-1.5, 1.5), vy: rnd(1, 3), g: 8, life: .6, s0: .16, s1: .05, sp: 'drop', c: '#bfeaff', r: 0 }; }); } }; v.down(p => { tx = p.x; go(); }); x.press(go); v.move(p => tx = p.x); const k = x.keys(); x.peek = () => ({ hx, dir, fish: fish.map(f => [f.x, f.y, f.v, f.p]) });
@@ -76,6 +83,7 @@ Games.add('fishing', {
   }
 });
 Games.add('tower', {
+  endless: { step: 5, c: 2 },
   how: 'A present is swinging on a string. Click or Space lets it go. Stack them neatly: whatever hangs over gets cut off.', goal: l => 9 + l, goalText: g => `a tower of ${g} ${plural(g, 'presents', 'presents', 'presents')}`,
   run(x) {
     const v = x.scene(620, 560, 'day', { ground: 34 }), CL = ['#ff7f9f', '#6fb8f5', '#6fdcbc', '#b496f5', '#ffc542', '#ff9f5a'], H = 46; let st = [{ x: 210, w: 200, f: '#b9773a', sq: 0 }], cur, cam = 0, fall = null, bits = [], L = 2, sway = 0; const next = () => cur = { w: st.at(-1).w, f: CL[st.length % 6], p: rnd(0, 6) }; next(); const hills = v.scene.children.slice(); x.peek = () => ({ cx: cur && cur.x + cur.w / 2, tx: st.at(-1).x + st.at(-1).w / 2 });
@@ -86,6 +94,7 @@ Games.add('tower', {
   }
 });
 Games.add('bubbles', {
+  endless: { step: 40, c: .3 },
   how: 'Aim with the mouse and shoot a bubble. Put three of the same colour together and they pop.', goal: l => 36 + l * 4, goalText: g => `pop ${g} bubbles`,
   run(x) {
     const v = x.scene(560, 580, 'eve', { ground: -6 }), R0 = 23, CW = 46, RH = 40, CL = ['red', 'gold', 'blue', 'mint', 'lav'].slice(0, x.lvl < 3 ? 4 : 5), HX = { red: '#ff5a6e', gold: '#ffcf4d', blue: '#6fc0ff', mint: '#6fe0a8', lav: '#bf95ff' }; let g0 = new Map(), par = 0, ball = null, ang = -Math.PI / 2, miss = 0, dropY = 0, kick = 0, fl = []; const cols = r => (r + par) % 2 ? 11 : 12, key = (r, c) => r * 20 + c, X = (r, c) => 27 + c * CW + ((r + par) % 2 ? CW / 2 : 0), Y = r => 28 + r * RH;
@@ -101,6 +110,7 @@ Games.add('bubbles', {
   }
 });
 Games.add('snowballs', {
+  endless: { step: 10, c: .7, sec: 25, t: 1.1 },
   how: 'Click to throw snowballs at the snowmen before they hide. Leave the bunnies and kittens alone, they\'re only watching!', goal: l => 20 + l * 2,
   run(x) {
     const v = x.scene(900, 560, 'field', { floor: 1, pit: .62 }), P9 = [[220, 110], [450, 80], [680, 110], [130, 260], [345, 240], [555, 240], [770, 260], [230, 420], [450, 400], [670, 420]]; let up = [], sp = 0, fl = []; x.timer(45); x.peek = () => ({ up: up.filter(u => !u.h && !u.g && u.t > .15).map(u => [...P9[u.i], .9]) });
