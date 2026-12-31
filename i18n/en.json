@@ -2580,5 +2580,14 @@
  "Поставь белку-сортировщицу": "Place the sorting squirrel",
  "Веди дорожку от яблони к белке": "Lay a path from the apple tree to the squirrel",
  "Веди и пшеницу к белке, можно на ту же дорожку": "Bring the wheat to the squirrel too, the same path is fine",
- "Всё собрано верно, смотри, как едет": "All set up right, watch it go"
+ "Всё собрано верно, смотри, как едет": "All set up right, watch it go",
+ "За тобой уже идут трое. Отпусти кого-нибудь погулять": "Three pets are already following you. Let one of them wander",
+ "<button class=\"btn g fo\">Гулять со мной</button>": "<button class=\"btn g fo\">Walk with me</button>",
+ "<button class=\"btn g fo\">Погуляй тут</button>": "<button class=\"btn g fo\">Stay around here</button>",
+ "<button class=\"btn\"><img alt=\"\" data-t=\"m:p_heart\">Угощения, наряды, дела</button>${0}": "<button class=\"btn\"><img alt=\"\" data-t=\"m:p_heart\">Treats, outfits, jobs</button>${0}",
+ "Спутник": "Companion",
+ "Просто гуляет с тобой. За тобой идут до трёх питомцев, паровозиком.": "Just walks with you. Up to three pets follow you in a little train.",
+ "гуляем вместе!": "let's walk together!",
+ "Плотик крепкий, проверено животом.": "The raft is sturdy, belly tested.",
+ "Озеро": "Lake"
 }

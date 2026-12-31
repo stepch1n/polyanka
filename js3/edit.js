@@ -35,7 +35,7 @@ const Edit = window.Edit = {
     b.innerHTML = `<b>Выбрано: ${this.set.size}</b><button data-k="left" aria-label="Повернуть влево">↺</button><button data-k="right" aria-label="Повернуть вправо">↻</button><button data-k="copy">Ещё такие же</button><button data-k="store">Убрать в запасы</button><button data-k="ok">Готово</button>`;
   },
   ps() { return S().placed.filter(p => this.set.has(p.u)); },
-  free(x, y) { return edge(px(x), pz(y)) < .97; },
+  free(x, y) { return edge(px(x), pz(y)) < .97 && !W.wet(px(x), pz(y)); },
   many(k) {
     const L = this.ps(); if (k === 'ok') return this.clear(); this.mark(); D('Sound').play('tap'); const cx = L.reduce((a, p) => a + p.x, 0) / L.length, M = window.Machines, ma = M && L.some(M.is), sn = (v, o) => ma ? Math.round((v - o) / 100) * 100 + o : v, cy = L.reduce((a, p) => a + p.y, 0) / L.length;
     if (k === 'left' || k === 'right') { const a = (k === 'left' ? 1 : -1) * Math.PI / (ma ? 2 : 4), c = Math.cos(a), s = Math.sin(a), X = sn(cx, -4600), Y = sn(cy, 1350), q = L.map(p => { const x = p.x - X, y = p.y - Y; return [X + x * c + y * s, Y + y * c - x * s]; }); if (q.some(([x, y], i) => !this.free(x, y) || M && !M.inside(L[i], x, y))) return D('UI').toast('Здесь не развернуться, край острова рядом'); L.forEach((p, i) => { [p.x, p.y] = q[i]; p.r = (((p.r ?? (p.f ? -.5 : 0)) + a) % TAU + TAU) % TAU; W.render(p); }); }

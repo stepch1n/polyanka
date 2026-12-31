@@ -46,7 +46,15 @@ export class Isle {
   }
   lake() {
     const g = new T.CircleGeometry(1, 72).rotateX(-Math.PI / 2).scale(2.62, 1, 1.5), k = LAKE.rx / 2.62; this.ice = new T.Mesh(g, Mirror.mat('ice')); this.ice.scale.set(k, 1, LAKE.rz / 1.5); this.ice.position.set(LAKE.x, LAKE.y, LAKE.z); this.root.add(this.ice); this.icep = this.plat({ t: 'ice', x: LAKE.x, y: LAKE.y, z: LAKE.z, el: [LAKE.rx + .4, LAKE.rz + .4] });
-    this.on('hut', 66, -24.5, { r: -.25, scn: 1 }); this.solid(66, -24.5, 2.2); this.on('snowfort', 42.5, -20, { r: -.9 }); this.on('campfire', 35, -26); this.on('stump', 33.4, -24.4, { s: .9 }); const h = this.put('p_basket', 61.2, LAKE.y, -14.6, { s: 1 }); this.fishhole = V(64, LAKE.y, -14.4); const b = new Build({ ao: 0 }); b.cyl('#2f5f96', .75, .75, .04, 0, 0, 0, { b: .01, q: .1 }).tor('#fff', .82, .12, 0, .03, 0, { r: [Math.PI / 2, 0, 0], n: 1 }).tube('#8e5a3e', [[-1.3, .3, -1.2], [-.5, 1.3, -.6], [.1, 1.5, 0]], .04).tube('#fff', [[.1, 1.5, 0], [.1, 0, 0]], .012); const m = new T.Mesh(b.geo(), CLAY); m.position.copy(this.fishhole).y += .02; this.root.add(m);
+    this.on('hut', 66, -24.5, { r: -.25, scn: 1 }); this.solid(66, -24.5, 2.2); const fort = this.on('snowfort', 42.5, -20, { r: -.9 }); this.on('campfire', 35, -26); this.on('stump', 33.4, -24.4, { s: .9 }); const h = this.put('p_basket', 61.2, LAKE.y, -14.6, { s: 1 }); this.fishhole = V(64, LAKE.y, -14.4); const b = new Build({ ao: 0 }); b.cyl('#2f5f96', .75, .75, .04, 0, 0, 0, { b: .01, q: .1 }).tor('#fff', .82, .12, 0, .03, 0, { r: [Math.PI / 2, 0, 0], n: 1 }).tube('#8e5a3e', [[-1.3, .3, -1.2], [-.5, 1.3, -.6], [.1, 1.5, 0]], .04).tube('#fff', [[.1, 1.5, 0], [.1, 0, 0]], .012); const m = new T.Mesh(b.geo(), CLAY); m.position.copy(this.fishhole).y += .02; this.root.add(m);
+    // Зимой на озере лунки, летом вместо них плотики: стоять и рыбачить можно всегда
+    const raft = (x, z, hw, hd) => { const b = new Build({ ao: 0 }), n = Math.round(hw / .3); for (let i = 0; i < n; i++) b.box(i % 2 ? '#c98a58' : '#d99c68', hw * 2 / n - .04, .16, hd * 2, -hw + (i + .5) * hw * 2 / n, -.08, 0, { b: .04 }); for (const s of [-1, 1]) b.cap('#a5714a', .2, hw * 2 - .3, 0, -.26, s * (hd - .35), { r: [0, 0, Math.PI / 2] }).cyl('#8a5a3a', .09, .09, .7, s * (hw - .15), .2, -hd + .15, { b: .03 }).ball('#ffe9b0', .13, s * (hw - .15), .62, -hd + .15, { g: .8 }); const g = new T.Mesh(b.geo(), CLAY); g.castShadow = g.receiveShadow = true; g.position.set(x, LAKE.y + .24, z); this.root.add(g); return this.plat({ g, x, z, y: LAKE.y + .24, hw, hd }); };
+    this.sea2 = { win: [m, fort], sum: [raft(62.2, -15.7, 2.3, 1.7), raft(LAKE.x - 5, LAKE.z + 1.8, 1.7, 1.5)], bask: h };
+  }
+  // Смена времени года: лёд с лунками и крепость уходят, выплывают плотики
+  season(w) {
+    if (this.sw === w) return; this.sw = w; const q = this.sea2, y = LAKE.y + (w ? 0 : .24); q.win.forEach(g => g.visible = w); q.sum.forEach(p => { p.on = w ? 0 : 1; p.g.visible = !w; }); q.bask.position.y = y; if (this.hole) this.hole.visible = w;
+    const f = this.npcs.find(o => o.id === 'fisher'); if (f) { f.y = y; f.act.y = y; if (f.b) f.b.g.position.y = y; } if (this.iceAct) { this.iceAct.y = y; this.iceAct.name = w ? D('WATERS').ice : 'Озеро'; } if (!w) this.W.ashore();
   }
   // ---------- Паркуры ----------
   steps(id, L) { return L.map((q, i) => { const p = this.plat({ ...q, c: id }); if (q.ch || (i % 3 === 1 && !q.noch)) this.chime(p.x, p.y + 1.7, p.z, p); return p; }); }
@@ -180,7 +188,7 @@ export class Isle {
     // огни
     for (const l of this.lamps) { const vis = !l.off && (!l.g || l.g.visible); l.sp.visible = vis; if (!vis) continue; const fl = l.c === '#ff8a3c' ? .85 + .15 * Math.sin(t * 13 + l.p.x) : 1; l.sp.material.opacity = lerp(.08, .42, n) * fl * Math.min(1, l.k); const d = l.p.distanceToSquared(W.tgt); if (n > .04 && d < 1500) src.push([d, l.p, l.k * fl, l.c]); }
     for (const k in this.fires) { const q = this.fires[k]; if (q.on && Math.abs(q.x - W.tgt.x) + Math.abs(q.z - W.tgt.z) < 50) { if (Math.random() < dt * 22) f.emit({ x: q.x + rnd(-.2, .2), y: q.y + rnd(.3, .6), z: q.z + rnd(-.2, .2), vy: rnd(1.2, 2), sw: .35, life: .7, s0: .7, s1: .1, a: .55, sp: 'dot', c: pick(['#ff7a2a', '#ffb03a', '#ffd35c']), k: 1.5, add: 1 }); } }
-    this.ice.material = Mirror.mat(W.wn > .5 ? 'ice' : 'water'); this.rm.visible = !!h?.room;
+    this.season(W.wn > .5); this.ice.material = Mirror.mat(W.wn > .5 ? 'ice' : 'water'); this.rm.visible = !!h?.room;
   }
 }
 const pxl = x => (x - 1400) / 50, pzl = y => (y - 950) / 50;

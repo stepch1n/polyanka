@@ -35,7 +35,7 @@ export const ground = (x, z) => {
   if (x < -80) { const d = Math.hypot(x - VAL.x, z - VAL.z); if (d < VAL.r + 9) h = lerp(VAL.y, h, sm(d, VAL.r, VAL.r + 9)); }
   { const b = beach(x, z); if (b > 0) h = lerp(h, .5 - sm(z, 44, 64) * .9 + Math.sin(x * .3) * .08, b); }
   { const d = Math.hypot((x - LAKE.x) / (LAKE.rx + .6), (z - LAKE.z) / (LAKE.rz + .6)); if (d < 1.7) { h = lerp(.12, h, sm(d, 1.05, 1.7)); h = lerp(-1.5, h, sm(d, .8, 1.02)); } }
-  { const dx = x - RUIN.x, dz = z - RUIN.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), k = Math.max(0, Math.cos(a - 2.55)) ** 6; if (d < 34) h = Math.max(h, h * .15 + RUIN.h * (1 - sm(d, RUIN.r, RUIN.r + 2 + k * 15))); }
+  { const dx = x - RUIN.x, dz = z - RUIN.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), k = Math.max(0, Math.cos(a - 2.55)) ** 6; if (d < 34) h = Math.max(h, (h > 0 ? h * .15 : h) + RUIN.h * (1 - sm(d, RUIN.r, RUIN.r + 2 + k * 15))); }
   { const dx = x - MT.x, dz = z - MT.z, d = Math.hypot(dx, dz) / MT.r + (n2(x * .12, z * .12) - .5) * .05 * sm(Math.abs(dx), 9, 16); if (d < 1.05) { const q = Math.min(5, Math.max(0, 6 * (1 - d))), f = Math.floor(q), m = (f + sm(q - f, .72, .99)) * 4; if (m > 0) h = Math.max(h * (1 - sm(m, 0, 4) * .8), m + h * .1); const c = nook(x, z); if (c < NOOK.r + 1.6) h = lerp(NOOK.y, h, sm(c, NOOK.r, NOOK.r + 1.5)); } }
   const t = Math.atan2(z, x), bb = beach(x, z); h += sm(e, .93, .97) * (.35 + .3 * Math.sin(t * 13) + .2 * Math.sin(t * 31 + 2)) * (1 - bb); return h - Math.max(0, e - .972) ** 2 * 900;
 };
