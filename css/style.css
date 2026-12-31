@@ -197,3 +197,7 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 /* Во время мини-игры меню и подсказки острова не мешают */
 .gaming #hud,.gaming #nav,.gaming #pad,.gaming #tools,.gaming #keys,.gaming #prompt,.gaming #guide,.gaming #bub,.gaming .bubble,.gaming .petbar,.gaming #petbar,.gaming #tray{display:none!important}
 .bigsc{font-size:54px;font-weight:900;line-height:1.1;color:var(--berry)}
+
+.pcode{font-size:30px;font-weight:800;letter-spacing:.06em;text-align:center;margin:18px 0 6px;user-select:text;-webkit-user-select:text}.cw .us{font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dn{color:#2f8a5b}.adm{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:2px solid var(--line)}.adm.off b{opacity:.55}.er:empty{display:none}
+.sheet p a{color:var(--berry);font-weight:700}.sheet .row+.er{margin-top:12px}
+.pc.slim #nav{width:auto}.pc.slim #nav button{grid-template-columns:42px auto;gap:6px;padding:0 8px 0 5px}.pc.slim #nav button span:not(.badge){position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);background:rgba(66,44,88,.92);color:#fff;font-size:14px;padding:6px 12px;border-radius:12px;opacity:0;pointer-events:none;text-shadow:none}.pc.slim #nav button:hover span:not(.badge),.pc.slim #nav button:focus-visible span:not(.badge){opacity:1}

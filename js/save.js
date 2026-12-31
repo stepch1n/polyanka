@@ -39,6 +39,7 @@ const Keep = {
     const own = G?.id || 'solo'; let alien = 0;
     // Файл всегда ложится в остров текущего аккаунта. Купоны из файла приходят, только если они свои или у аккаунта ещё нет подарка
     if (d.g !== own && !(d.gift && !G && Acc.may(d.g))) { alien = d.gift && !trial() ? 1 : 0; const s = { ...d.s }; for (const k of ['got', 'used', 'since', 'big', 'last']) s[k] = S[k]; d = { g: own, s, gift: G }; }
+    if (S.char) { const s = d.s = { ...d.s }; for (const k of ['pair', 'kept', 'gc', 'adm']) if (S[k] !== undefined) s[k] = S[k]; else if (Acc.me) delete s[k]; } // пара и подарки от хозяина игры живут в аккаунте, а не в файле
     const k = this.keyOf(d.g), now = S.char ? S : await this.read(k);
     if (!now?.char) return this.apply(d, k, null);
     const was = UI.open && !S.char, b = UI.sheet('Вернуть этот остров?', `<p><b>В файле:</b> ${this.line(d.s)}</p><p class="mt"><b>Сейчас:</b> ${this.line(now)}</p><p class="mt soft">${alien ? 'В файле купоны другого подарка, они останутся у хозяина, а твои не изменятся. ' : ''}Остров из файла заменит нынешний. Нынешний останется в запасе, его можно будет вернуть в настройках.</p><div class="row mt" style="justify-content:center"><button class="btn y">Вернуть из файла</button><button class="btn g n">Оставить как есть</button></div>`, { size: 'm', lock: 1 });

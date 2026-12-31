@@ -9,7 +9,7 @@ const save = () => { S.t = Date.now(); Keep.write(); };
 const trial = () => /^test-/.test(G?.id || ''), purse = () => trial() ? '∞' : S.coins;
 async function loadAll() {
   const m = location.hash.match(/g=([\w-]+)/);
-  let broken = false;
+  let broken = false; Pair.link();
   if (m) try { G = await Codec.unpack(m[1]); if (!G || !Array.isArray(G.prizes)) throw 0; } catch { G = null; broken = true; }
   await Acc.ready(); if (G && !trial() && !Acc.may(G.id)) { G = null; history.replaceState(null, '', location.pathname + location.search); } // подарок другого аккаунта
   if (G && !trial()) store.set(Keep.giftKey(), G);
@@ -52,19 +52,19 @@ const bigTotal = () => (G?.prizes || []).filter(p => p.g === 'big').reduce((a, p
 const bigAt = i => Math.max(1, Math.round(MILE * (i + 1) / bigTotal()));
 const nextBig = () => S.big < bigTotal() ? bigAt(S.big) : null;
 function rollPersonal(game, first) {
-  if (!G?.prizes?.length) return null;
+  if (!allPrizes().length) return null;
   const give = p => { S.got[p.id] = (S.got[p.id] || 0) + 1; S.last = p.id; return p; };
   const nb = nextBig();
   if (nb && wonGames() >= nb) { const p = G.prizes.find(p => p.g === 'big' && (p.n || 1) > (S.got[p.id] || 0)); if (p) { S.big++; return give(p); } }
-  const own = G.prizes.find(p => p.g === game && left(p) > 0 && (p.n > 0 || first));
+  const own = G?.prizes?.find(p => p.g === game && left(p) > 0 && (p.n > 0 || first));
   if (own) return give(own);
   S.since++;
-  if (Math.random() > .14 && S.since < 8) return null; // купоны редкие, но не реже раза в восемь побед
-  let pool = G.prizes.filter(p => p.g === 'pool' && left(p) > 0);
+  let pool = allPrizes().filter(p => p.g === 'pool' && !p.off && left(p) > 0); const [, , ch, lim] = CHANCE[Math.max(0, ...pool.map(p => p.w || 2))] || CHANCE[2];
+  if (Math.random() > ch && S.since < lim) return null; // купоны редкие, но не реже раза в восемь побед, если второй игрок не выбрал иначе
   if (pool.length > 1) pool = pool.filter(p => p.id !== S.last);
   if (!pool.length) return null;
   S.since = 0;
-  const w = pool.map(p => p.n > 0 ? left(p) : 3); let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  const w = pool.map(p => p.w ? CHANCE[p.w][1] : p.n > 0 ? left(p) : 3); let r = Math.random() * w.reduce((a, b) => a + b, 0);
   return give(pool[Math.max(0, w.findIndex(x => (r -= x) <= 0))]);
 }
 // За победу что-то одно: главный приз или купон, иначе вещь или монеты

@@ -5,7 +5,7 @@ const Acc = {
   O: 'polyanka-own', u: '', tag() { return this.u && !trial() ? this.u + ':' : ''; }, uid(k) { return this.slot(k, 'u').then(h => h.slice(0, 12)); },
   owner(g, u) { const o = store.get(this.O) || {}; if (u === undefined) return o[g]; if (u) o[g] = u; else delete o[g]; store.set(this.O, o); },
   may(g) { const o = this.owner(g); return trial() || !!this.u && (g === 'solo' || !o || o === this.u) || !o; },
-  get need() { return this.can && !trial() && (!this.me || this.state === 'lost'); },
+  get need() { return this.can && !trial() && (!this.me || this.state === 'lost' || this.state === 'ban'); },
   async ready() {
     const m = this.me; if (!m) return; if (m.u) { this.u = m.u; return; }
     const u = await this.uid(Codec.un64(m.k)), gift = store.get('polyanka-gift') || await Keep.get('polyanka-gift');
@@ -27,18 +27,18 @@ const Acc = {
   mark(g, o) { const m = this.me; if (!m) return; m.s = { ...m.s, [g]: { ...m.s?.[g], ...o } }; this.me = m; },
   async call(m, path, body, ms = 15000) {
     const a = new AbortController(), t = setTimeout(() => a.abort(), ms), j = body === undefined ? undefined : JSON.stringify(body), [b, q = ''] = this.db.split('?');
-    try { const r = await fetch(`${b}/u/${path}.json?${q}${m === 'GET' ? '' : '&x-http-method-override=' + m}`, { method: m === 'GET' ? 'GET' : 'POST', body: j, signal: a.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: !!j && j.length < 60000 }); return { st: r.status, o: await r.json() }; }
+    try { const r = await fetch(`${b}/${path[0] === '/' ? path.slice(1) : 'u/' + path}.json?${q}${m === 'GET' ? '' : '&x-http-method-override=' + m}`, { method: m === 'GET' ? 'GET' : 'POST', body: j, signal: a.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: !!j && j.length < 60000 }); return { st: r.status, o: await r.json() }; }
     catch { return { st: 0 }; } finally { clearTimeout(t); }
   },
   list: o => Object.entries(o?.s || {}).map(([g, c]) => ({ g, ...c })).sort((a, b) => b.t - a.t),
   async put(m, id, v, d) {
     const r = await this.call('PUT', `${m.id}/s/${id}`, { v: v + 1, t: { '.sv': 'timestamp' }, d }); if (r.st === 200) return { v: r.o.v, t: r.o.t }; if (r.st !== 401 && r.st !== 403) return { e: 'net' };
-    const c = await this.call('GET', m.id); if (c.st !== 200) return { e: 'net' }; if (!c.o?.w) return { e: 'lost' }; const x = c.o.s?.[id]; return x && x.v !== v ? { e: 'newer', c: { g: id, ...x } } : !x && v ? { e: 'gone' } : { e: 'oops' };
+    const c = await this.call('GET', m.id); if (c.st !== 200) return { e: 'net' }; if (!c.o?.w) return { e: 'lost' }; if (c.o.b) return { e: 'ban' }; const x = c.o.s?.[id]; return x && x.v !== v ? { e: 'newer', c: { g: id, ...x } } : !x && v ? { e: 'gone' } : { e: 'oops' };
   },
-  say: e => ({ net: 'No connection. Try again a little later', taken: 'This account already exists, just sign in', wrong: 'Wrong login or password' }[e] || 'Something went wrong. Please try again'),
+  say: e => ({ net: 'No connection. Try again a little later', taken: 'This account already exists, just sign in', wrong: 'Wrong login or password', ban: 'This account is blocked' }[e] || 'Something went wrong. Please try again'),
   async boot() {
     const m = this.me; if (!m || trial()) return; const r = await this.call('GET', m.id, undefined, 5000);
-    if (r.st !== 200) { this.state = 'net'; return; } if (!r.o?.w) { this.state = 'lost'; return; }
+    if (r.st !== 200) { this.state = 'net'; return; } if (!r.o?.w) { this.state = 'lost'; return; } if (r.o.b) { this.state = 'ban'; return; } this.gifts = r.o.c;
     try {
       const k = Codec.un64(m.k), g = this.gid(), id = await this.slot(k, g), c = this.list(r.o).find(x => x.g === id), mine = m.s?.[g]; if (!c) return this.mark(g, { v: 0, sig: '' });
       if (c.v === mine?.v) { this.last = c.t; return; }
@@ -51,7 +51,10 @@ const Acc = {
   start() {
     if (!this.can || trial()) return; const m = this.me;
     const hi = sessionStorage.getItem('polyanka-hi'); if (hi) { sessionStorage.removeItem('polyanka-hi'); setTimeout(() => UI.toast(hi), 600); }
-    if (m) { this.touch(3000); setInterval(() => this.ask(), 2500); }
+    if (m && !this.need) {
+      this.touch(3000); setInterval(() => this.ask(), 2500); this.call('PUT', m.id + '/i', { l: m.l, t: { '.sv': 'timestamp' } });
+      const give = () => { if (!S.char || this.clash) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`You were given coins: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start();
+    }
     addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); });
   },
   touch(ms = 12000) { const at = Date.now() + ms; if (!this.can || Keep.off || this._t && this._at <= at) return; clearTimeout(this._t); this._at = at; this._t = setTimeout(() => { this._t = 0; this.push(); }, ms); },
@@ -63,7 +66,7 @@ const Acc = {
       if (r.v) { this.mark(g, { v: r.v, sig }); this.last = r.t; this.state = ''; }
       else if (r.e === 'newer') { const d = await this.read(k, r.c); if (d.dev === m.dev || this.sig(d.s) === sig) { this.mark(g, { v: d.v }); again = 200; } else this.clash = d; }
       else if (r.e === 'gone') { this.mark(g, { v: 0 }); again = 200; }
-      else { this.state = r.e; if (r.e !== 'lost') again = 60000; }
+      else { this.state = r.e; if (r.e === 'ban') return location.reload(); if (r.e !== 'lost') again = 60000; }
     } catch { this.state = 'oops'; again = 60000; }
     this.busy = 0; if (this.more) { this.more = 0; again ||= 1000; } if (again) this.touch(again); this.paint();
   },
@@ -78,7 +81,7 @@ const Acc = {
   async enter(l, p, reg, bring) {
     const { a, k } = await this.keys(l, p); let key, s = []; const all = [];
     if (reg) { key = crypto.getRandomValues(new Uint8Array(32)); const r = await this.call('PUT', a + '/w', await this.lock(k, key, 'ключ')); if (r.st !== 200) return r.st === 401 || r.st === 403 ? 'taken' : 'net'; }
-    else { const r = await this.call('GET', a); if (r.st !== 200) return 'net'; if (!r.o?.w) return 'wrong'; key = await this.unlock(k, r.o.w, 'ключ'); s = this.list(r.o); for (const c of s) try { all.push(await this.read(key, c)); } catch {} if (s.length && !all.length) return 'oops'; }
+    else { const r = await this.call('GET', a); if (r.st !== 200) return 'net'; if (!r.o?.w) return 'wrong'; if (r.o.b) return 'ban'; key = await this.unlock(k, r.o.w, 'ключ'); s = this.list(r.o); for (const c of s) try { all.push(await this.read(key, c)); } catch {} if (s.length && !all.length) return 'oops'; }
     const mine = this.stray, u = await this.uid(key), g = this.gid(), link = G && !trial() && (!this.u || this.u === u) && [undefined, u].includes(this.owner(G.id)) ? G : null, was = this.me;
     this.me = { l, id: a, k: Codec.b64(key), u, dev: was?.dev || this.hex(crypto.getRandomValues(new Uint8Array(8))), s: was?.u === u ? was.s : {} }; this.u = u; this.state = ''; this.clash = null; clearTimeout(Keep._w); $('#keep')?.remove();
     const d = link && all.find(x => x.g === link.id) || all.find(x => !/^test-/.test(x.g)); for (const x of all) this.owner(x.g, u);

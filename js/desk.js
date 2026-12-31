@@ -8,7 +8,7 @@ const Desk = {
     addEventListener('pointerdown', e => { if (e.pointerType === 'touch') this.set(false); else if (e.pointerType === 'mouse' && m.matches) this.set(true); }, true);
   },
   keys() {
-    let b = $('#keys'); if (!b) document.body.append(b = el('<div id="keys" hidden></div>')); const L = World.edit ? [['Мышь', 'двигать вещь'], ['R', 'повернуть'], ['C', 'ещё такую же'], ['− +', 'размер'], ['Del', 'убрать'], ['Alt', 'не цеплять'], ['Esc', 'готово']] : [['W A S D', 'идти'], ['Shift', 'бежать'], ['Пробел', 'прыжок'], ['F', 'действие'], ['Q E', 'камера']], open = S.hk !== 0;
+    let b = $('#keys'); if (!b) document.body.append(b = el('<div id="keys" hidden></div>')); const L = World.edit ? [['Мышь', 'двигать вещь'], ['R', 'повернуть'], ['C', 'ещё такую же'], ['− +', 'размер'], ['Del', 'убрать'], ['Alt', 'не цеплять'], ['Esc', 'готово']] : [['W A S D', 'идти'], ['Shift', 'бежать'], ['Пробел', 'прыжок'], ['F', 'действие'], ['Q E', 'камера']], open = S.hk !== 0; document.body.classList.toggle('slim', !open);
     b.innerHTML = `${open ? L.map(([k, t]) => `<span>${k.split(' ').map(q => `<kbd>${q}</kbd>`).join('')}${t}</span>`).join('') : ''}<button title="${open ? 'Скрыть подсказки' : 'Управление'} (H)" aria-label="${open ? 'Скрыть подсказки' : 'Показать управление'}">${open ? '✕' : '?'}</button>`; b.classList.toggle('open', open); $('button', b).onclick = () => this.flip(); b.hidden = !this.on || $('#hud').hidden;
   },
   flip() { S.hk = S.hk === 0 ? 1 : 0; Sound.play('tap'); save(); this.keys(); }

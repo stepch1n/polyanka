@@ -33,6 +33,7 @@ const Keep = {
   async offer(d) {
     const own = G?.id || 'solo'; let alien = 0;
     if (d.g !== own && !(d.gift && !G && Acc.may(d.g))) { alien = d.gift && !trial() ? 1 : 0; const s = { ...d.s }; for (const k of ['got', 'used', 'since', 'big', 'last']) s[k] = S[k]; d = { g: own, s, gift: G }; }
+    if (S.char) { const s = d.s = { ...d.s }; for (const k of ['pair', 'kept', 'gc', 'adm']) if (S[k] !== undefined) s[k] = S[k]; else if (Acc.me) delete s[k]; } 
     const k = this.keyOf(d.g), now = S.char ? S : await this.read(k);
     if (!now?.char) return this.apply(d, k, null);
     const was = UI.open && !S.char, b = UI.sheet('Bring back this island?', `<p><b>In the file:</b> ${this.line(d.s)}</p><p class="mt"><b>Now:</b> ${this.line(now)}</p><p class="mt soft">${alien ? 'The file has coupons from another gift. They stay with their owner, and yours won\'t change. ' : ''}The island from the file will replace the current one. The current one is kept as a spare, and you can bring it back in Settings.</p><div class="row mt" style="justify-content:center"><button class="btn y">Load from file</button><button class="btn g n">Keep as is</button></div>`, { size: 'm', lock: 1 });
