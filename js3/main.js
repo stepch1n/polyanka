@@ -19,6 +19,7 @@ import './place-cave.js';
 import './place-isles.js';
 import './place-reef.js';
 import './intro.js';
+import './crowd.js';
 window.Engine3 = Engine; Engine.lazy = () => { const m = $('#modal'); return !m.hidden && m.className !== 'bare'; }; // за открытым окном остров размыт, ему хватает двадцати кадров
 const V = (...a) => new T.Vector3(...a);
 const thing3 = id => { const I = window.eval('ITEMS')[id]; if (I?.pet) { const p = new Pet(id, { n: 12 }); return { g: p.g, tick: dt => p.pose(dt, 0) }; } if (I) { const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; } if (window.eval('CLOTHES')[id]) return { g: wearGroup(id), tick() {} }; const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; };

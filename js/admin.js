@@ -24,6 +24,7 @@ const Admin = {
     const e = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']), k = await this.shared(e.privateKey, r.o), x = await Acc.lock(k, Acc.raw(j), m.id); if ((await Acc.call('PUT', m.id + '/x', Acc.hex(await crypto.subtle.exportKey('raw', e.publicKey)) + '.' + x)).st === 200) this._sh = j;
   },
   async look(id, x) { const [pk, d] = x.split('.'), sk = await crypto.subtle.importKey('jwk', S.adm.sk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); return JSON.parse(new TextDecoder().decode(await Acc.unlock(await this.shared(sk, pk), d, id))); },
+  async unlist(id) { const p = (await this.db('GET', `u/${id}/pid`)).o; if (typeof p === 'string') { await this.db('DELETE', 'i/' + p); await this.db('DELETE', 'v/' + p); } },
   async list(ids) {
     const A = [], q = [...ids]; await Promise.all(Array.from({ length: 6 }, async () => { for (let id; id = q.pop();) { const [i, b, x] = await Promise.all(['i', 'b', 'x'].map(k => this.db('GET', `u/${id}/${k}`))); const a = { id, l: i.o?.l, t: i.o?.t || 0, b: !!b.o, x: typeof x.o === 'string' ? x.o : null }; if (!a.t) { const s = await this.db('GET', `u/${id}/s`, undefined, '&shallow=true'); for (const g of Object.keys(s.o || {})) a.t = Math.max(a.t, (await this.db('GET', `u/${id}/s/${g}/t`)).o || 0); } A.push(a); } }));
     A.sort((a, b) => b.t - a.t); this.A = A; this.draw();
@@ -35,8 +36,8 @@ const Admin = {
     $$('[data-k]', b).forEach(e => e.onclick = async () => {
       const a = this.A[+e.dataset.i], nm = a.l || 'без имени', k = e.dataset.k;
       if (k === 'coins') { const n = Math.floor(+prompt(`Сколько монет подарить игроку ${nm}?`, '500')); if (!(n > 0 && n <= 1e6)) return; if (say(await this.db('PUT', `u/${a.id}/c/${Date.now()}`, n))) UI.toast('Монеты придут при следующем входе'); }
-      if (k === 'ban') { if (!a.b && !confirm(`Заблокировать ${nm}? Играть с этого аккаунта будет нельзя, остров сохранится.`)) return; if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
-      if (k === 'del') { if (prompt(`Аккаунт ${nm} и его остров удалятся навсегда. Чтобы подтвердить, напиши: удалить`)?.trim().toLowerCase() !== 'удалить') return; if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
+      if (k === 'ban') { if (!a.b && !confirm(`Заблокировать ${nm}? Играть с этого аккаунта будет нельзя, остров сохранится.`)) return; if (!a.b) await this.unlist(a.id); if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
+      if (k === 'del') { if (prompt(`Аккаунт ${nm} и его остров удалятся навсегда. Чтобы подтвердить, напиши: удалить`)?.trim().toLowerCase() !== 'удалить') return; await this.unlist(a.id); if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
       if (k === 'see') { let v; try { v = await this.look(a.id, a.x); } catch { return $('.er', b).textContent = 'Не получилось прочитать. Обновится, когда игрок зайдёт'; } const c = UI.sheet(esc(nm), `<div class="letter">${esc(v.letter || '')}</div><div class="coupons mt">${(v.prizes || []).map(p => { const us = (v.used || []).filter(u => u.id === p.id); return `<div class="cw">${couponHTML(p, { from: v.from, badge: p.n ? '×' + p.n : '∞' })}<p class="soft">Получено: ${+v.got?.[p.id] || 0}, использовано: ${us.length}</p>${us.slice(-6).map(u => `<p class="us">${when(u.at)}</p>`).join('')}</div>`; }).join('')}</div><button class="btn mt">Назад</button>`, { size: 'm' }); $('.btn.mt', c).onclick = () => { this.b = UI.sheet('Панель', '', { size: 'm' }); this.draw(); }; }
     });
   }

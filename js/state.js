@@ -16,7 +16,7 @@ async function loadAll() {
   if (!G) { G = store.get(Keep.giftKey()) || await Keep.get(Keep.giftKey()); if (!Array.isArray(G?.prizes) || !Acc.may(G.id)) G = null; }
   if (Acc.u && G && !trial()) Acc.owner(G.id, Acc.u);
   S = { ...fresh(), ...(Acc.may(G?.id || 'solo') && await Keep.read(Keep.key()) || {}) };
-  await Acc.boot();
+  await Acc.boot(); await Visit.load();
   S.placed = S.placed.filter(p => ITEMS[p.id]);
   if (trial()) Object.defineProperty(S, 'coins', { get: () => 999999, set() {}, enumerable: true }); // в пробной игре монеты не кончаются
   const h = (Date.now() - S.t) / 36e5; S.sat = clamp(S.sat - h * 3, 15, 100); S.joy = clamp(S.joy - h * 2, 20, 100);

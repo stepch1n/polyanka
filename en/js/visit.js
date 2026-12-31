@@ -1,0 +1,73 @@
+Object.assign(ITEMS, { topstar: { n: 'Star of the Month', cat: 'decor', p: 300, w: 150, h: 220, uq: 1, line: 'My island was among the most beautiful!' } });
+const Visit = {
+  TOP: 11, on: null, get can() { return Pair.on && !Acc.need; },
+  mon: (d = 0) => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + d, 1)).toISOString().slice(0, 7); }, need: m => m < '2027-02' ? 3 : 10, 
+  title: m => new Date(m + '-15').toLocaleString('en', { month: 'long', year: 'numeric' }).replace(/ г\.$/, ''),
+  async ids() { if (this._i) return this._i; const k = Codec.un64(Acc.me.k); return this._i = { id: await Acc.slot(k, 'isle'), k: await Acc.slot(k, 'isle-key') }; },
+  async proof() { const { id, k } = await this.ids(); if (!this._pid) { await Acc.call('PUT', Acc.me.id + '/pid', id); this._pid = 1; } return { [`v/${id}/p`]: { a: Acc.me.id, k, t: { '.sv': 'timestamp' } } }; },
+  key: t => `polyanka-${t}:${Acc.u}`,
+  pack() { const n = v => Math.round(v * 1000) / 1000; return { v: 1, n: S.name, c: S.char, w: S.wear, se: S.season, ni: S.night ? 1 : 0, won: isl('won'), pl: S.placed.map(p => ({ i: p.id, x: Math.round(p.x), y: Math.round(p.y), s: p.s, f: p.f || 0, ...(p.r !== undefined ? { r: n(p.r) } : {}), ...(p.c ? { c: p.c } : {}), ...(p.kw ? { kw: p.kw } : {}) })) }; },
+  open1(o) {
+    const N = (v, a, b, d) => Number.isFinite(+v) ? clamp(+v, a, b) : d, W = w => Object.fromEntries(Object.entries(w && typeof w === 'object' ? w : {}).filter(([k, v]) => /^\w{1,16}$/.test(k) && (typeof v === 'string' && /^\w{0,24}$/.test(v) || typeof v === 'number')).slice(0, 12)); if (!Array.isArray(o?.pl)) throw 0;
+    const pl = o.pl.slice(0, 2500).filter(p => p && Object.hasOwn(ITEMS, p.i)).map((p, i) => ({ u: i + 1, id: p.i, x: N(p.x, -4000, 7000, 1400), y: N(p.y, -4000, 6000, 950), s: N(p.s, .3, 4, 1), f: p.f ? 1 : 0, ...(p.r !== undefined ? { r: N(p.r, -20, 20, 0) } : {}), ...(p.c ? { c: Math.floor(N(p.c, 0, 40, 0)) } : {}), ...(p.kw ? { kw: W(p.kw) } : {}) }));
+    return { n: String(o.n || 'Friend').slice(0, 20), c: CHARS[o.c] ? o.c : 'bear', se: o.se === 'summer' ? 'summer' : 'winter', ni: o.ni ? 1 : 0, won: Object.fromEntries(WONDERS.filter(w => o.won?.[w[0]]).map(w => [w[0], 1])), pl };
+  },
+  who(i) { const w = i?.w && typeof i.w === 'object' ? i.w : {}, o = {}; for (const k of ['hat', 'face', 'neck', 'body', 'back', 'hand']) if (typeof w[k] === 'string' && Object.hasOwn(CLOTHES, w[k])) o[k] = w[k]; if (w.dye && typeof w.dye === 'object') o.dye = Object.fromEntries(Object.entries(w.dye).filter(([k, v]) => Object.hasOwn(CLOTHES, k) && Number.isInteger(v) && v >= 0 && v < 40)); return { n: String(i?.n || 'Guest').slice(0, 20), c: CHARS[i?.c] ? i.c : 'bear', w: o, h: i?.h ? 1 : 0 }; },
+  async publish(force) {
+    if (!this.can || this.on || Keep.off || !S.open || !S.char) return 0; const o = this.pack(), j = JSON.stringify(o); if (!force && j === this._pub) return 200; const { id } = await this.ids(), T = { '.sv': 'timestamp' }, z = await Codec.pack(o); if (z.length > 380000) return 'big';
+    const r = await Acc.call('PATCH', '/', { ...await this.proof(), [`v/${id}/d`]: z, [`v/${id}/t`]: T, [`i/${id}`]: { n: S.name || 'Friend', t: T } }); if (r.st === 200) this._pub = j; return r.st;
+  },
+  async hide() { const { id } = await this.ids(), r = await Acc.call('PATCH', '/', { ...await this.proof(), [`v/${id}/d`]: null, [`v/${id}/t`]: null, [`i/${id}`]: null }); this._pub = ''; return r.st; },
+  rank(t, i, m) { return Object.entries(t || {}).filter(([k, v]) => i?.[k] && v?.n >= this.need(m) && v.s > 0).map(([k, v]) => ({ id: k, n: String(i[k].n).slice(0, 20), v: v.n, a: v.s / v.n })).sort((a, b) => b.a - a.a || b.v - a.v).slice(0, this.TOP); },
+  async index() { const r = await Acc.call('GET', '/i'); if (r.st !== 200) throw r.st; return r.o || {}; },
+  async table(m) { const r = await Acc.call('GET', '/t/' + m); if (r.st !== 200) throw r.st; return r.o || {}; },
+  async top(m = this.mon()) { const [i, t] = await Promise.all([this.index(), this.table(m)]); return this.rank(t, i, m); },
+  voted(id, s) { const k = this.key('votes'), m = this.mon(), o = store.get(k) || {}, v = o[m] || {}; if (s) { v[id] = s; store.set(k, { [m]: v }); } return v[id]; },
+  async vote(id, s) {
+    const m = this.mon(), me = (await this.ids()).id; for (let i = 0; i < 4; i++) { const c = await Acc.call('GET', `/t/${m}/${id}`); if (c.st !== 200) return c.st; const n = (c.o?.n || 0) + 1, r = await Acc.call('PATCH', '/', { ...await this.proof(), [`r/${m}/${id}/${me}`]: s, [`tl/${m}/${id}`]: me, [`t/${m}/${id}`]: { n, s: (c.o?.s || 0) + s } }); if (r.st === 200) { this.voted(id, s); return 200; } if (!r.st) return 0; const again = await Acc.call('GET', `/t/${m}/${id}`); if ((again.o?.n || 0) === n - 1) { return 'dup'; } } return 'busy';
+  },
+  async random(not) { const [i, t] = await Promise.all([this.index(), this.table(this.mon())]), me = (await this.ids()).id, pr = S.pair?.pid || this.on?.pr, L = Object.keys(i).filter(k => k !== me && k !== not && /^[0-9a-f]{32}$/.test(k)); if (!L.length) return null; const w = L.map(k => (this.voted(k) ? .08 : 1) * (k === pr ? .15 : 1) / (1 + (t[k]?.n || 0))); let r = Math.random() * w.reduce((a, b) => a + b, 0); return L[w.findIndex(x => (r -= x) <= 0)] || L[0]; },
+  go(id) { if (!/^[0-9a-f]{32}$/.test(id)) return; if (!this.on) save(); sessionStorage.setItem('polyanka-visit', id); UI.close(); UI.fade ? UI.fade(() => location.reload()) : location.reload(); },
+  home() { sessionStorage.removeItem('polyanka-visit'); this.R?.leave(); UI.fade ? UI.fade(() => location.reload()) : location.reload(); },
+  async load() {
+    const id = sessionStorage.getItem('polyanka-visit'); if (!id) return; if (!this.can || !S.char || G && trial()) return sessionStorage.removeItem('polyanka-visit');
+    try { const r = await Acc.call('GET', `/v/${id}/d`); if (r.st !== 200 || typeof r.o !== 'string') throw 0; const o = this.open1(await Codec.unpack(r.o)); Keep.off = true; clearTimeout(Keep._w); this.on = { id, n: o.n, t0: Date.now(), pr: S.pair?.pid }; const me = S; S = { ...fresh(), char: me.char, name: me.name, wear: me.wear, closet: me.closet, coins: me.coins, sound: me.sound, music: me.music, hk: me.hk, placed: o.pl, season: o.se, night: o.ni, isl: { won: o.won }, uid: o.pl.length + 5, inv: {} }; G = null; document.body.classList.add('visit'); }
+    catch { sessionStorage.removeItem('polyanka-visit'); sessionStorage.setItem('polyanka-hi', 'This island is closed to guests right now'); }
+  },
+  start() {
+    if (!this.can || !S.char) return; if (this.on) return this.guest();
+    const sync = async () => { if (!S.open) { if (this.R) { this.R.leave(); this.R = null; } return; } this.publish(); const { id } = await this.ids(); if (S.pair && !S.pair.gone && S.pair.my_pid !== id) { S.pair.my_pid = id; save(); Pair.touch(500); } if (!this.R && !document.hidden) { if (await Live.count('v' + id) > 0) this.join(id, 1); } else if (this.R && (document.hidden || !Object.keys(this.R.all).length && Date.now() - this.lone > 60000)) { this.R.leave(); this.R = null; } if (this.R && Object.keys(this.R.all).length) this.lone = Date.now(); };
+    this.lone = Date.now(); setTimeout(sync, 5000); setInterval(sync, 20000); this.sync = sync; setTimeout(() => this.prize(), 9000); setTimeout(() => this.ship(), 30000); setInterval(() => this.ship(), 240000);
+  },
+  info(h) { return { n: S.name || 'Friend', c: S.char, w: S.wear, h: h ? 1 : 0 }; },
+  join(id, h) { this.lone = Date.now(); this.R = Live.join('v' + id, { info: this.info(h), gap: 300, me: () => { const q = World.pos(), a = World.hero; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2), +(a?.a || 0).toFixed(2), a?.sit ? 1 : a?.air ? 2 : 0, this.em || 0]; }, see: (k, i, p) => Crowd.see(k, i && this.who(i), p), leave: k => Crowd.drop(k) }); },
+  wave(k) { this.em = ((this.em || 0) >> 3) + 1 << 3 | k; World.hero.wave = performance.now() / 1000 + 1.6; const p = World.pos(); if (k === 1) World.fx.hearts(p.x, p.y + 2, p.z, 7); World.cheer(); this.R?.send(1); },
+  async guest() {
+    const v = this.on; this.join(v.id, 0); v.t0 = Date.now(); this.ids().then(({ id }) => Acc.call('PUT', `/e/${v.id}/${id}`, { '.sv': 'timestamp' }));
+    const b = this.bar = el('<div id="visit"></div>'); document.body.append(b); this.paint(); this._iv = setInterval(() => this.paint(), 1000); UI.toast(`You are visiting: ${v.n}`);
+  },
+  paint() {
+    const v = this.on, b = this.bar, mine = this.voted(v.id), left = Math.ceil(62 - (Date.now() - v.t0) / 1000), own = v.id === v.pr, st = own ? 'own' : mine ? 'v' + mine : left > 0 ? 'w' : 'ok', k = st + (left > 0 ? left : ''); if (k === this._pk) return; this._pk = k;
+    if (b.dataset.st !== st) { b.dataset.st = st; b.innerHTML = `<b>${esc(v.n)}</b><button class="ico" data-k="hi" title="Wave" aria-label="Wave">👋</button><button class="ico" data-k="love" title="Heart" aria-label="Heart">❤️</button>${own ? '<span>Your partner\'s island</span>' : mine ? `<span>Your rating: ${mine}</span>` : left > 0 ? '<span class="lf"></span>' : '<button class="btn" data-k="rate">Rate</button>'}<button class="btn g" data-k="next">Another island</button><button class="btn g" data-k="home">Home</button>`; $$('[data-k]', b).forEach(e => e.onclick = () => { Sound.play('tap'); ({ hi: () => this.wave(0), love: () => this.wave(1), rate: () => this.rate(), next: () => this.next(e), home: () => this.home() })[e.dataset.k](); }); }
+    const l = $('.lf', b); if (l) l.textContent = `You can rate in ${left} s`;
+  },
+  async next(e) { if (e) e.disabled = true; try { const id = await this.random(this.on?.id); if (id) return this.go(id); UI.toast(this.on ? 'No other open islands yet' : 'Nobody is expecting guests yet. Come back later'); } catch (x) { UI.toast(x ? 'Visits will work soon, the database isn\'t ready yet' : 'No connection. Try again a little later'); } if (e) e.disabled = false; },
+  rate() {
+    const b = UI.sheet('How beautiful is this island?', `<div class="stars">${Array.from({ length: 10 }, (_, i) => `<button data-s="${i + 1}" aria-label="Rating ${i + 1}">${i + 1}</button>`).join('')}</div><p class="soft center mt">You can rate an island once a month. The owner won't see who gave which rating.</p><p class="er" role="alert"></p>`, { size: 's' });
+    $$('[data-s]', b).forEach(e => e.onclick = async () => { $$('[data-s]', b).forEach(q => { q.disabled = true; q.classList.toggle('on', +q.dataset.s <= +e.dataset.s); }); const r = await this.vote(this.on.id, +e.dataset.s); if (r === 200) { UI.close(); Sound.play('win'); UI.confetti(40); UI.toast('Thank you! Your rating is in'); return; } if (r === 'dup') { UI.close(); return UI.toast('You have already rated this island this month'); } $('.er', b).textContent = 'The rating didn\'t go through. Try again'; $$('[data-s]', b).forEach(q => q.disabled = false); });
+  },
+  row: (r, i, me) => `<div class="tr${r.id === me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(r.n)}</span><em>${r.a.toFixed(1).replace('.', ',')}</em><small>${r.v} ${plural(r.v, 'rating', 'ratings', 'ratings')}</small>${r.id === me ? '<i></i>' : `<button class="lnk" data-go="${r.id}">Visit</button>`}</div>`,
+  async open(m = this.mon()) {
+    const b = UI.sheet('Guests', `<div class="row"><button class="btn fl">Fly to visit someone</button></div><label class="chk mt"><input type="checkbox" class="op"${S.open ? ' checked' : ''}> Guests and ratings welcome</label><p class="soft">Guests will see a copy of your island, your name and character. Coupons, letters and your pair stay hidden.</p><p class="er" role="alert"></p><h3 class="mt">The ${this.TOP} most beautiful islands</h3><div class="row"><button class="lnk pv">←</button><b class="mn">${this.title(m)}</b><button class="lnk nx"${m >= this.mon() ? ' disabled' : ''}>→</button></div><div class="top"><p class="soft">One moment…</p></div>`, { size: 'm' }), er = t => { $('.er', b).textContent = t; }, sh = d => { const x = new Date(m + '-15'); x.setUTCMonth(x.getUTCMonth() + d); return x.toISOString().slice(0, 7); };
+    $('.fl', b).onclick = e => this.next(e.target); $('.pv', b).onclick = () => this.open(sh(-1)); $('.nx', b).onclick = () => this.open(sh(1));
+    $('.op', b).onchange = async e => { const c = e.target; c.disabled = true; er('One second…'); S.open = c.checked ? 1 : 0; const r = c.checked ? await this.publish(1) : await this.hide(); c.disabled = false; if (r === 200) { save(); er(''); UI.toast(c.checked ? 'Your island is open to guests' : 'The island is all yours again'); this.sync?.(); } else { S.open = c.checked ? 0 : 1; c.checked = !!S.open; er(r === 401 || r === 403 ? 'Visits will work soon, the database isn\'t ready yet' : r === 'big' ? 'There are too many things on the island to show it' : 'No connection. Try again a little later'); } };
+    try { const [i, t] = await Promise.all([this.index(), this.table(m)]), L = this.rank(t, i, m), me = (await this.ids()).id, my = t[me]; if (!b.isConnected) return; $('.top', b).innerHTML = (L.map((r, k) => this.row(r, k, me)).join('') || `<p class="soft">Nothing here yet. To get on the list an island needs at least ${this.need(m)} ${plural(this.need(m), 'rating', 'ratings', 'ratings')}.</p>`) + (my ? `<p class="mt">Your island has ${my.n} ${plural(my.n, 'rating', 'ratings', 'ratings')}, average ${(my.s / my.n).toFixed(1).replace('.', ',')}</p>` : ''); $$('[data-go]', b).forEach(e => e.onclick = () => this.go(e.dataset.go)); }
+    catch (x) { if (b.isConnected) $('.top', b).innerHTML = `<p class="soft">${x ? 'Visits will work soon, the database isn\'t ready yet' : 'No connection. Try again a little later'}</p>`; }
+  },
+  async prize() { const m = this.mon(-1); if (m < '2026-12' || S.md?.[m] !== undefined || this.on || !S.open) return; try { const L = await this.top(m), me = (await this.ids()).id, i = L.findIndex(r => r.id === me); if (Keep.off) return; (S.md ||= {})[m] = i + 1; if (i >= 0) { gain('topstar'); const say = () => { if (UI.open || Games.active || $('#nav').hidden) return setTimeout(say, 3000); UI.found('One of the most beautiful islands!', ['topstar'], 0, `${this.title(m)}: place ${i + 1} of ${this.TOP}. This star can't be bought.`); }; say(); } save(); } catch {} },
+  async ship() { if (this.on || document.hidden || Games.active || UI.open || $('#nav').hidden) return; try { const L = await this.top(); if (L.length) Crowd.ship(L, this.title(this.mon())); } catch {} }
+};
+{
+  const show = UI.show; UI.show = function (on) { show.call(this, on && !Visit.on); };
+  const em = UI.editMode; UI.editMode = function (on) { if (!Visit.on) em.call(this, on); };
+}

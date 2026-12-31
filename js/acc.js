@@ -64,7 +64,7 @@ const Acc = {
     const hi = sessionStorage.getItem('polyanka-hi'); if (hi) { sessionStorage.removeItem('polyanka-hi'); setTimeout(() => UI.toast(hi), 600); }
     if (m && !this.need) {
       this.touch(3000); setInterval(() => this.ask(), 2500); this.call('PUT', m.id + '/i', { l: m.l, t: { '.sv': 'timestamp' } });
-      const give = () => { if (!S.char || this.clash) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`Тебе подарили монеты: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start();
+      const give = () => { if (!S.char || this.clash || Keep.off) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`Тебе подарили монеты: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start(); Visit.start();
     }
     addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); });
   },

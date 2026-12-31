@@ -20,7 +20,7 @@ export const Party = {
     if (this.fl > .01) { const L = this.W.L; this.fl *= Math.exp(-dt * 3.2); L.sky.color.lerp(this.fc, Math.min(.75, this.fl)); L.sky.intensity += this.fl * 1.3; }
   },
   check() {
-    const { y, left } = this.when(), UI = D('UI'); if (!D('S').char) return; const late = left <= 0 && left > -7 * 86400 && !this.seen(y);
+    if (D('Visit').on) return; const { y, left } = this.when(), UI = D('UI'); if (!D('S').char) return; const late = left <= 0 && left > -7 * 86400 && !this.seen(y);
     if (!this.st && !this.seen(y) && (left < 600 && left > 0 || late) && this.ready()) this.gather(y, late);
     if (left > 0 && left < 600) { UI.clock(left); if (!this.st && left < 60 && !this.told) { this.told = 1; UI.toast('It\'s almost midnight! Come back to the meadow'); } } else UI.clock(null);
     if (this.st === 'wait' && !this.late && left > 0 && left < 11.5 && this.ready()) this.stage();

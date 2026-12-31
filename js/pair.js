@@ -9,10 +9,10 @@ const Pair = {
   say: e => ({ 0: 'Нет связи. Попробуй ещё раз чуть позже', 401: 'Приглашения скоро заработают, база ещё не готова', none: 'Такого приглашения нет. Проверь код', busy: 'Этим приглашением уже воспользовались', self: 'Это твоё собственное приглашение' }[e] || 'Что-то пошло не так. Попробуй ещё раз'),
   // Чужим данным не верим: берём только то, что ждём
   coupon: p => p && /^q\w{6,12}$/.test(p.id) && typeof p.t === 'string' && p.t.trim() ? { id: p.id, t: p.t.slice(0, 50), d: String(p.d || '').slice(0, 120), a: Object.hasOwn(MOTIFS, p.a) ? p.a : 'gift', n: clamp(Math.floor(+p.n) || 0, 0, 99), w: CHANCE[p.w] ? +p.w : 2, g: 'pool', e: +p.e || 0, ...(p.off ? { off: 1 } : {}) } : null,
-  slot(o) { const n = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k]) => /^\w{1,20}$/.test(k)).slice(0, 400).map(([k, x]) => [k, Math.max(0, Math.floor(+x) || 0)])); return { n: String(o?.n || '').slice(0, 20), g: (Array.isArray(o?.g) ? o.g : []).slice(0, 60).map(this.coupon).filter(Boolean), d: n(o?.d), got: n(o?.got), used: (Array.isArray(o?.used) ? o.used : []).slice(-200).filter(u => Array.isArray(u) && /^q\w{6,12}$/.test(u[0]) && +u[1] > 0).map(u => [u[0], +u[1]]) }; },
+  slot(o) { const n = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k]) => /^\w{1,20}$/.test(k)).slice(0, 400).map(([k, x]) => [k, Math.max(0, Math.floor(+x) || 0)])); return { n: String(o?.n || '').slice(0, 20), pid: /^[0-9a-f]{32}$/.test(o?.pid) ? o.pid : '', g: (Array.isArray(o?.g) ? o.g : []).slice(0, 60).map(this.coupon).filter(Boolean), d: n(o?.d), got: n(o?.got), used: (Array.isArray(o?.used) ? o.used : []).slice(-200).filter(u => Array.isArray(u) && /^q\w{6,12}$/.test(u[0]) && +u[1] > 0).map(u => [u[0], +u[1]]) }; },
   async open1(k, x, tag) { try { return this.slot(JSON.parse(new TextDecoder().decode(await Acc.unlock(k, x.d, tag)))); } catch { return null; } },
   // Моя ячейка: имя, мои купоны для второго, что из его купонов я получил и использовал
-  mine() { const p = S.pair, has = new Set(p.list.map(c => c.id)); return { n: p.my, g: p.g, d: p.d, got: Object.fromEntries(Object.entries(S.got).filter(([i]) => has.has(i))), used: S.used.filter(u => has.has(u.id)).slice(-200).map(u => [u.id, u.at]) }; },
+  mine() { const p = S.pair, has = new Set(p.list.map(c => c.id)); return { n: p.my, ...(p.my_pid ? { pid: p.my_pid } : {}), g: p.g, d: p.d, got: Object.fromEntries(Object.entries(S.got).filter(([i]) => has.has(i))), used: S.used.filter(u => has.has(u.id)).slice(-200).map(u => [u.id, u.at]) }; },
   merge(o) { const p = S.pair, m = new Map(p.g.map(c => [c.id, c])); for (const c of o.g) if (!m.has(c.id) || m.get(c.id).e < c.e) m.set(c.id, c); p.g = [...m.values()]; p.d = { ...o.d, ...p.d }; },
   async sync() {
     const p = S?.pair; if (!this.on || !p || p.gone || Keep.off || !S.char) return ''; if (this.busy) { this.more = 1; return ''; } this.busy = 1; let e = '';
@@ -24,7 +24,7 @@ const Pair = {
         if (y) {
           const fresh1 = y.g.filter(c => !c.off && !p.list.some(o => o.id === c.id)).length, old = new Set((p.st?.used || []).map(u => u[1])), nu = p.st ? y.used.filter(u => !old.has(u[1])) : [];
           const keep = p.list.filter(c => S.got[c.id] && !y.g.some(q => q.id === c.id)).map(c => ({ ...c, off: 1 })); if (!p.n) UI.toast(`Теперь вы вдвоём: ${y.n}`); else if (nu.length) UI.toast(`${y.n} использует купон «${p.g.find(c => c.id === nu.at(-1)[0])?.t || ''}»`); else if (fresh1) UI.toast(`Новые купоны от игрока ${y.n} спрятаны в мини-играх`);
-          p.n = y.n; p.list = [...y.g, ...keep]; p.st = { got: y.got, used: y.used }; p.yd = y.d;
+          p.n = y.n; if (y.pid) p.pid = y.pid; p.list = [...y.g, ...keep]; p.st = { got: y.got, used: y.used }; p.yd = y.d;
         }
         const s = r.o[p.me]; if (s && s.v !== p.v) { const o = await this.open1(k, s, id + p.me); if (o) this.merge(o); p.v = s.v; }
         const m = JSON.stringify(this.mine()); if (!s || m !== p.sent) { const w = await Acc.call('PUT', `/p/${id}/${p.me}`, { v: (s?.v || 0) + 1, t: { '.sv': 'timestamp' }, d: await Acc.lock(k, Acc.raw(m), id + p.me) }); if (w.st === 200) { p.v = w.o.v; p.sent = m; } else { e = w.st; this.more = this.more || (w.st ? 2 : 0); } }
