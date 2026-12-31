@@ -3,7 +3,7 @@ let S = null;
 const FOODS = [['🍊', 'Tangerine', 6, 12], ['🍪', 'Cookies', 8, 15], ['☕', 'Cocoa', 10, 18], ['🥞', 'Pancakes', 16, 30], ['🍓', 'Strawberry', 12, 22], ['🧀', 'Cheese', 9, 16], ['🍲', 'Soup', 20, 38], ['🎂', 'Cake', 35, 65]];
 const fresh = () => ({ v: 1, char: null, name: '', coins: 80, inv: { bench: 1, lantern: 1 }, placed: [
   { u: 1, id: 'tent', x: 1240, y: 830, s: 1, f: 0 }, { u: 2, id: 'fir', x: 1480, y: 800, s: 1, f: 0 }, { u: 3, id: 'campfire', x: 1450, y: 990, s: 1, f: 0 }, { u: 4, id: 'firgreen', x: 1000, y: 770, s: 1.1, f: 0 }, { u: 5, id: 'fir', x: 1690, y: 900, s: .9, f: 0 }, { u: 6, id: 'stump', x: 1560, y: 1040, s: 1, f: 0 }, { u: 7, id: 'bush', x: 1080, y: 950, s: 1, f: 0 }, { u: 8, id: 'mailbox', x: 1120, y: 1090, s: 1, f: 0 }, { u: 9, id: 'path', x: 1240, y: 910, s: 1, f: 0 }, { u: 10, id: 'ice', x: 1700, y: 1250, s: 1, f: 0 }, { u: 11, id: 'lantern', x: 1380, y: 830, s: 1, f: 0 }, { u: 12, id: 'lantern', x: 1490, y: 1290, s: 1, f: 0 }, { u: 13, id: 'snowman', x: 940, y: 1130, s: 1, f: 0 }],
-  closet: ['scarfred'], wear: {}, wins: {}, lossRow: {}, best: {}, total: 0, since: 0, got: {}, used: [], big: 0, last: null, sat: 80, joy: 80, t: Date.now(), season: 'winter', night: 0, letter: 0, sound: 1, music: 1, uid: 14, x: 1330, y: 1000 });
+  closet: ['scarfred'], wear: {}, wins: {}, lossRow: {}, best: {}, top: {}, total: 0, since: 0, got: {}, used: [], big: 0, last: null, sat: 80, joy: 80, t: Date.now(), season: 'winter', night: 0, letter: 0, sound: 1, music: 1, uid: 14, x: 1330, y: 1000 });
 const save = () => { S.t = Date.now(); Keep.write(); };
 const trial = () => /^test-/.test(G?.id || ''), purse = () => trial() ? '∞' : S.coins;
 async function loadAll() {

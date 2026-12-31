@@ -72,7 +72,7 @@ const UI = {
   },
   games() {
     const nb = nextBig(), w = wonGames(), list = [...GAME_LIST, ...(G?.quiz?.length ? [['quiz', 'About us', '💞']] : [])];
-    const b = this.sheet('Mini-games', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Weekends for two</b><small>${Duo.open1 ? 'Open today: nine games for two' : 'Open on Friday: nine games for two'}</small></button>${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Grand prize: win in ${nb} ${plural(nb, 'different game', 'different games', 'different games')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Level ${level(id)}` : 'Items: ' + POOL_NAMES[POOLS[id]]}${S.best[id] ? ` · record ${S.best[id]}` : ''}</small></button>`).join('')}</div>`);
+    const b = this.sheet('Mini-games', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Weekends for two</b><small>${Duo.open1 ? 'Open today: nine games for two' : 'Open on Friday: nine games for two'}</small></button>${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Grand prize: win in ${nb} ${plural(nb, 'different game', 'different games', 'different games')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Level ${level(id)}` : 'Items: ' + POOL_NAMES[POOLS[id]]}${Games.rec(id) || Games.old(id) ? ` · record ${Games.rec(id) || Games.old(id)}` : ''}</small></button>`).join('')}</div>`);
     $('.duob', b).onclick = () => Duo.show(); $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
   },
   prizes() {
@@ -93,25 +93,25 @@ const UI = {
     };
   },
   async copy(t, ok) { try { await navigator.clipboard.writeText(t); this.toast(ok); } catch { prompt('Copy the text:', t); } },
-  reward(game, coins, done) {
+  reward(game, coins, done, next) {
     const first = !S.wins[game]; S.wins[game] = (S.wins[game] || 0) + 1; S.total++; S.joy = clamp(S.joy + 10, 0, 100);
     const r = rollReward(game, first, coins), id = r.id; save(); this.nav();
     const cols = shuffle([['#ef4f68', '#fff'], ['#4fc9ae', '#ffd34d'], ['#9a82f0', '#fff'], ['#5fb0f0', '#ff9db6']]).slice(0, 3);
-    Sound.play('win'); this.confetti(50); const fin = () => { this.close(); done(); };
+    Sound.play('win'); this.confetti(50); const fin = () => { this.close(); done(); }, up = next ? '<button class="btn up">Next level</button>' : '', g = next ? ' g' : '', wire = c => { const e = $('.up', c); if (e) e.onclick = () => { this.close(); next(); }; };
     const b = this.sheet('You won! Pick a box', `<p class="center">Inside: coins, an item for the island or a rare coupon</p><div class="boxes"></div>`, { size: 'm', lock: 1 });
     Show3.boxes($('.boxes', b), cols, () => {
-      this.hud(); if (r.p) return this.personal(r.p, fin);
-      if (!id) { const c = this.sheet('Coins!', `<div class="center"><div class="reveal"></div><h2><i class="coin"></i> +${r.n}</h2><p class="mt soft">The shop is waiting: houses, wonders and workshops.</p><div class="row mt" style="justify-content:center"><button class="btn nx">Next</button><button class="btn g sh">To the shop</button></div></div>`, { size: 's', lock: 1 }); Show3.item($('.reveal', c), 'c_gold'); Sound.play('coin'); $('.nx', c).onclick = fin; $('.sh', c).onclick = () => { this.close(); Games.quit(); this.shop('big'); }; return; }
+      this.hud(); if (r.p) return this.personal(r.p, fin, up, wire);
+      if (!id) { const c = this.sheet('Coins!', `<div class="center"><div class="reveal"></div><h2><i class="coin"></i> +${r.n}</h2><p class="mt soft">The shop is waiting: houses, wonders and workshops.</p><div class="row mt" style="justify-content:center">${up}<button class="btn${g} nx">${next ? 'To games' : 'Next'}</button><button class="btn g sh">To the shop</button></div></div>`, { size: 's', lock: 1 }); Show3.item($('.reveal', c), 'c_gold'); Sound.play('coin'); $('.nx', c).onclick = fin; wire(c); $('.sh', c).onclick = () => { this.close(); Games.quit(); this.shop('big'); }; return; }
       const t = thing(id), cl = !!CLOTHES[id];
-      const c = this.sheet(cl ? 'New in the wardrobe' : ITEMS[id].pet ? 'A new friend on the island' : 'A new item for the island', `<div class="center"><div class="reveal"></div><h2>${t.n}${r.n > 1 ? ' × ' + r.n : ''}</h2><div class="row mt" style="justify-content:center"><button class="btn go">${cl ? 'Put on' : 'Place on the island'}</button><button class="btn g nx">Next</button></div></div>`, { size: 's', lock: 1 }); Show3.item($('.reveal', c), id);
-      $('.nx', c).onclick = fin;
+      const c = this.sheet(cl ? 'New in the wardrobe' : ITEMS[id].pet ? 'A new friend on the island' : 'A new item for the island', `<div class="center"><div class="reveal"></div><h2>${t.n}${r.n > 1 ? ' × ' + r.n : ''}</h2><div class="row mt" style="justify-content:center">${up}<button class="btn${g} go">${cl ? 'Put on' : 'Place on the island'}</button><button class="btn g nx">${next ? 'To games' : 'Next'}</button></div></div>`, { size: 's', lock: 1 }); Show3.item($('.reveal', c), id);
+      $('.nx', c).onclick = fin; wire(c);
       $('.go', c).onclick = () => { this.close(); Games.quit(); if (cl) { S.wear[CLOTHES[id].s] = id; save(); World.drawChar(); this.hud(); World.cheer(); World.say('How do I look?'); } else { this.cat = ITEMS[id].cat; this.editMode(true); World.place(id); this.tray(); } };
     });
   },
-  personal(p, fin) {
+  personal(p, fin, up = '', wire) {
     Sound.play('win'); this.confetti(110);
-    const b = this.sheet(p.g === 'big' ? 'It\'s the grand prize!' : `Coupon${this.by(p) ? ' from: ' + esc(this.by(p)) : ''}`, `<div class="reveal shine">${couponHTML(p, { from: this.by(p) })}</div><p class="center mt">It's saved under “My coupons”. Use it whenever you like.</p><div class="center mt"><button class="btn">Hooray!</button></div>`, { size: 'm', lock: 1 });
-    $('.btn', b).onclick = fin;
+    const b = this.sheet(p.g === 'big' ? 'It\'s the grand prize!' : `Coupon${this.by(p) ? ' from: ' + esc(this.by(p)) : ''}`, `<div class="reveal shine">${couponHTML(p, { from: this.by(p) })}</div><p class="center mt">It's saved under “My coupons”. Use it whenever you like.</p><div class="row mt" style="justify-content:center">${up}<button class="btn${up ? ' g' : ''} ok">Hooray!</button></div>`, { size: 'm', lock: 1 });
+    $('.ok', b).onclick = fin; wire?.(b);
   },
   confetti(n = 80) { for (let i = 0; i < n; i++) { const d = el('<i class="conf"></i>'); d.style.cssText = `left:${rnd(0, 100)}vw;background:${pick(['#e0505f', '#f7c948', '#8fd0c0', '#a99be0', '#8ec5ea'])};--dx:${rnd(-90, 90)}px;animation-duration:${rnd(1.8, 3.6)}s;animation-delay:${rnd(0, .5)}s`; document.body.append(d); setTimeout(() => d.remove(), 4300); } },
   settings() {

@@ -235,3 +235,4 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 .btn.gg{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#3c4043}.acc .or{text-align:center;opacity:.6;margin:0}
 .law{margin:14px 0 0;font-size:13px;color:var(--soft)}p.law a,.title p.law a{color:inherit}.title .law{position:fixed;left:0;right:0;bottom:12px;margin:0;font-size:13px;font-weight:600;color:#fff;opacity:.75;text-align:center}
 #autask small{display:block;font-size:14px;font-weight:600;color:#a8562f;margin-top:1px}#autask small.ok{color:#3f8a56}#autask button{border:0;border-radius:14px;background:#ffb43a;color:#5b2f1a;font:inherit;font-size:14px;padding:7px 13px;cursor:pointer;box-shadow:0 3px 0 #d98a1f;white-space:nowrap;margin-bottom:3px}#autask button:active{transform:translateY(2px);box-shadow:0 1px 0 #d98a1f}
+.tmr.low{color:#e0405a;animation:tmr .5s infinite alternate}@keyframes tmr{to{transform:scale(1.06)}}
