@@ -96,7 +96,7 @@ export function instance(m, shadow = true) {
 }
 // Дальние вещи переключаются на лёгкую модель, за один проход строится не больше одной новой
 export function lod(L, eye, far) {
-  let made = 0; for (const g of L) { const m = g.userData.m; if (!m?.lite || !g.visible) continue; const e = g.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), s = Math.max(1, m.geo ? m.geo.boundingSphere.radius * Math.hypot(e[0], e[1], e[2]) / 2.5 : 1), on = d > far * s * (g.userData.lo ? .94 : 1); if (!!g.userData.lo === on) continue; if (on && !m.lo) { if (made) continue; made = 1; }
+  let made = 0; for (const g of L) { const m = g.userData.m; if (!m?.lite || !g.visible || g.userData.own) continue; const e = g.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), s = Math.max(1, m.geo ? m.geo.boundingSphere.radius * Math.hypot(e[0], e[1], e[2]) / 2.5 : 1), on = d > far * s * (g.userData.lo ? .94 : 1); if (!!g.userData.lo === on) continue; if (on && !m.lo) { if (made) continue; made = 1; }
     const q = on ? m.lite() : m; g.userData.lo = on; if (m.geo) g.children[0].geometry = q.geo; g.userData.anim.forEach((p, i) => p.a.geometry = q.parts[i].geo); }
 }
 export function animate(g, t) {
