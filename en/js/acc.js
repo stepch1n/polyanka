@@ -27,7 +27,7 @@ const Acc = {
   mark(g, o) { const m = this.me; if (!m) return; m.s = { ...m.s, [g]: { ...m.s?.[g], ...o } }; this.me = m; },
   async call(m, path, body, ms = 15000) {
     const a = new AbortController(), t = setTimeout(() => a.abort(), ms), j = body === undefined ? undefined : JSON.stringify(body), [b, q = ''] = this.db.split('?');
-    try { const r = await fetch(`${b}/${path[0] === '/' ? path.slice(1) : 'u/' + path}.json?${q}${m === 'GET' ? '' : '&x-http-method-override=' + m}`, { method: m === 'GET' ? 'GET' : 'POST', body: j, signal: a.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: !!j && j.length < 60000 }); return { st: r.status, o: await r.json() }; }
+    try { const r = await fetch(`${b}/${path[0] === '/' ? path.slice(1) : 'u/' + path}.json?${q}${m === 'GET' ? '' : '&x-http-method-override=' + m}`, { keepalive: m === 'DELETE', method: m === 'GET' ? 'GET' : 'POST', body: j, signal: a.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: !!j && j.length < 60000 }); return { st: r.status, o: await r.json() }; }
     catch { return { st: 0 }; } finally { clearTimeout(t); }
   },
   list: o => Object.entries(o?.s || {}).map(([g, c]) => ({ g, ...c })).sort((a, b) => b.t - a.t),
