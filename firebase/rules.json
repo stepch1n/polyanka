@@ -61,6 +61,10 @@
         "pid": {
           ".write": "$id.length == 64 && data.parent().child('w').exists() && !data.exists()",
           ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]+$/) && newData.val().length == 32"
+        },
+        "n": {
+          ".write": "$id.length == 64 && newData.isString() && newData.parent().child('w').exists() && newData.parent().parent().parent().child('na').child(newData.val()).val() === $id && (!data.exists() || data.val() === newData.val())",
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 24"
         }
       },
       ".read": "auth != null && auth.uid === 'ADMIN_UID'"
@@ -183,7 +187,7 @@
         ".write": "(newData.parent().parent().child('v').child($pid).child('p').child('t').val() === now) || (auth != null && auth.uid === 'ADMIN_UID' && !newData.exists())",
         ".validate": "newData.hasChildren(['n','t'])",
         "n": {
-          ".validate": "newData.isString() && newData.val().length <= 20"
+          ".validate": "newData.isString() && newData.val().length <= 24 && (!newData.parent().parent().parent().child('u').child(newData.parent().parent().parent().child('v').child($pid).child('p').child('a').val()).child('n').exists() || newData.val() === newData.parent().parent().parent().child('u').child(newData.parent().parent().parent().child('v').child($pid).child('p').child('a').val()).child('n').val())"
         },
         "t": {
           ".validate": "newData.val() === now"
@@ -254,6 +258,46 @@
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "na": {
+      "$n": {
+        ".write": "$n.length >= 3 && $n.length <= 24 && (!data.exists() || newData.parent().parent().child('u').child(data.val()).child('n').val() !== $n) && (!newData.exists() || (newData.isString() && newData.val().length == 64 && newData.parent().parent().child('u').child(newData.val()).child('n').val() === $n))",
+        ".validate": "newData.isString()"
+      }
+    },
+    "lb": {
+      "$m": {
+        "$g": {
+          ".read": "$m.length == 7",
+          ".indexOn": [
+            "s"
+          ],
+          "$pid": {
+            ".write": "(auth != null && auth.uid === 'ADMIN_UID' && !newData.exists()) || (newData.parent().parent().parent().parent().child('v').child($pid).child('p').child('t').val() === now && (!newData.exists() || ((($m === '2026-12' && now >= 1796083200000 && now < 1798761600000) || ($m === '2027-01' && now >= 1798761600000 && now < 1801440000000) || ($m === '2027-02' && now >= 1801440000000 && now < 1803859200000) || ($m === '2027-03' && now >= 1803859200000 && now < 1806537600000) || ($m === '2027-04' && now >= 1806537600000 && now < 1809129600000) || ($m === '2027-05' && now >= 1809129600000 && now < 1811808000000) || ($m === '2027-06' && now >= 1811808000000 && now < 1814400000000) || ($m === '2027-07' && now >= 1814400000000 && now < 1817078400000) || ($m === '2027-08' && now >= 1817078400000 && now < 1819756800000) || ($m === '2027-09' && now >= 1819756800000 && now < 1822348800000) || ($m === '2027-10' && now >= 1822348800000 && now < 1825027200000) || ($m === '2027-11' && now >= 1825027200000 && now < 1827619200000) || ($m === '2027-12' && now >= 1827619200000 && now < 1830297600000) || ($m === '2028-01' && now >= 1830297600000 && now < 1832976000000) || ($m === '2028-02' && now >= 1832976000000 && now < 1835481600000) || ($m === '2028-03' && now >= 1835481600000 && now < 1838160000000) || ($m === '2028-04' && now >= 1838160000000 && now < 1840752000000) || ($m === '2028-05' && now >= 1840752000000 && now < 1843430400000) || ($m === '2028-06' && now >= 1843430400000 && now < 1846022400000) || ($m === '2028-07' && now >= 1846022400000 && now < 1848700800000) || ($m === '2028-08' && now >= 1848700800000 && now < 1851379200000) || ($m === '2028-09' && now >= 1851379200000 && now < 1853971200000) || ($m === '2028-10' && now >= 1853971200000 && now < 1856649600000) || ($m === '2028-11' && now >= 1856649600000 && now < 1859241600000) || ($m === '2028-12' && now >= 1859241600000 && now < 1861920000000) || ($m === '2029-01' && now >= 1861920000000 && now < 1864598400000) || ($m === '2029-02' && now >= 1864598400000 && now < 1867017600000) || ($m === '2029-03' && now >= 1867017600000 && now < 1869696000000) || ($m === '2029-04' && now >= 1869696000000 && now < 1872288000000) || ($m === '2029-05' && now >= 1872288000000 && now < 1874966400000) || ($m === '2029-06' && now >= 1874966400000 && now < 1877558400000) || ($m === '2029-07' && now >= 1877558400000 && now < 1880236800000) || ($m === '2029-08' && now >= 1880236800000 && now < 1882915200000) || ($m === '2029-09' && now >= 1882915200000 && now < 1885507200000) || ($m === '2029-10' && now >= 1885507200000 && now < 1888185600000) || ($m === '2029-11' && now >= 1888185600000 && now < 1890777600000) || ($m === '2029-12' && now >= 1890777600000 && now < 1893456000000) || ($m === '2030-01' && now >= 1893456000000 && now < 1896134400000) || ($m === '2030-02' && now >= 1896134400000 && now < 1898553600000) || ($m === '2030-03' && now >= 1898553600000 && now < 1901232000000) || ($m === '2030-04' && now >= 1901232000000 && now < 1903824000000) || ($m === '2030-05' && now >= 1903824000000 && now < 1906502400000) || ($m === '2030-06' && now >= 1906502400000 && now < 1909094400000) || ($m === '2030-07' && now >= 1909094400000 && now < 1911772800000) || ($m === '2030-08' && now >= 1911772800000 && now < 1914451200000) || ($m === '2030-09' && now >= 1914451200000 && now < 1917043200000) || ($m === '2030-10' && now >= 1917043200000 && now < 1919721600000) || ($m === '2030-11' && now >= 1919721600000 && now < 1922313600000) || ($m === '2030-12' && now >= 1922313600000 && now < 1924992000000)) && (!data.exists() || newData.child('s').val() > data.child('s').val()) && root.child('ls').child($pid).child($g).val() > now - 21600000 && !newData.parent().parent().parent().parent().child('ls').child($pid).child($g).exists() && newData.parent().parent().parent().parent().child('u').child(newData.parent().parent().parent().parent().child('v').child($pid).child('p').child('a').val()).child('n').val() === newData.child('n').val() && (($g === 'match3' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.06 + 300) || ($g === 'catch' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.004 + 10) || ($g === 'snake' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.003 + 5) || ($g === 'jump' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.026 + 40) || ($g === 'run' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.032 + 60) || ($g === 'balloons' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.01 + 10) || ($g === 'fishing' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.005 + 5) || ($g === 'tower' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.0025 + 3) || ($g === 'bubbles' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.02 + 80) || ($g === 'snowballs' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.005 + 5) || ($g === 'sweet' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.2 + 4096) || ($g === 'simon' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.0015 + 3) || ($g === 'odd' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.003 + 3) || ($g === 'cake' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.0012 + 1) || ($g === 'organizer' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.005 + 8) || ($g === 'memory' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.003 + 4) || ($g === 'garland' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.008 + 40) || ($g === 'words' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.004 + 8) || ($g === 'dance' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.006 + 5) || ($g === 'sort' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.0015 + 8) || ($g === 'clean' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.005 + 10) || ($g === 'cafe' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.003 + 3) || ($g === 'golf' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.001 + 1) || ($g === 'bricks' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.016 + 20) || ($g === 'flight' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.02 + 60) || ($g === 'store' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.001 + 4) || ($g === 'glow' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.01 + 15) || ($g === 'pack' && newData.child('s').val() <= (now - root.child('ls').child($pid).child($g).val()) * 0.0006 + 1)))))",
+            ".validate": "newData.hasChildren(['s','n','t'])",
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0"
+            },
+            "n": {
+              ".validate": "newData.isString()"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "ls": {
+      "$pid": {
+        "$g": {
+          ".write": "$g.length < 12 && newData.parent().parent().parent().child('v').child($pid).child('p').child('t').val() === now",
+          ".validate": "newData.val() === now"
         }
       }
     }
