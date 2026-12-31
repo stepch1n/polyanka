@@ -7,7 +7,13 @@ const h2 = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263)
 export const n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g; };
 const EX = 88, EZ = 72, CZ = -10, P = 2.6;
 const wob = t => 1 + .05 * Math.sin(t * 3 + 1) + .035 * Math.sin(t * 5 + 2.3) + .018 * Math.sin(t * 9);
-export const edge = (x, z) => { const a = x / EX, b = (z - CZ) / EZ; return (Math.abs(a) ** P + Math.abs(b) ** P) ** (1 / P) / wob(Math.atan2(b, a)); };
+export const edge0 = (x, z) => { const a = x / EX, b = (z - CZ) / EZ; return (Math.abs(a) ** P + Math.abs(b) ** P) ** (1 / P) / wob(Math.atan2(b, a)); };
+export const VAL = { x: -120, z: 8, a: 48, b: 40, r: 25, y: .6 };
+const wobV = t => 1 + .045 * Math.sin(t * 3 + 2.2) + .03 * Math.sin(t * 5 + .4) + .016 * Math.sin(t * 9 + 1);
+const edgeV = (x, z) => { const a = (x - VAL.x) / VAL.a, b = (z - VAL.z) / VAL.b; return (Math.abs(a) ** P + Math.abs(b) ** P) ** (1 / P) / wobV(Math.atan2(b, a)); };
+export const edge = (x, z) => x > -66 ? edge0(x, z) : Math.min(edge0(x, z), edgeV(x, z));
+export const inland = p => { const e = edge(p.x, p.z); if (e <= .97) return; const v = edgeV(p.x, p.z) < edge0(p.x, p.z), cx = v ? VAL.x : 0, cz = v ? VAL.z : CZ; p.x = cx + (p.x - cx) * .97 / e; p.z = cz + (p.z - cz) * .97 / e; };
+const rimV = a => { const c = Math.cos(a), s = Math.sin(a), t = Math.atan2(s / VAL.b, c / VAL.a); return wobV(t) / ((Math.abs(c / VAL.a) ** P + Math.abs(s / VAL.b) ** P) ** (1 / P)); };
 const rim = a => { const c = Math.cos(a), s = Math.sin(a), t = Math.atan2(s / EZ, c / EX); return wob(t) / ((Math.abs(c / EX) ** P + Math.abs(s / EZ) ** P) ** (1 / P)); };
 export const shoreZ = x => { let z = 30; while (edge(x, z) < .985) z += .25; return z; };
 export const MT = { x: 4, z: -56, r: 32, h: 20 }, LAKE = { x: 57, z: -12, rx: 15.2, rz: 8.7, y: -.35 }, RUIN = { x: 61, z: -47, r: 13, h: 5 };
@@ -20,6 +26,7 @@ export const ground = (x, z) => {
   const e = edge(x, z), l = lv(x, z); let h = .2 * Math.sin(x * .21 + 1) * Math.cos(z * .26) + .1 * Math.sin(x * .4 + z * .35); if (l < 1.02) return h;
   const w = sm(l, 1.02, 1.7); h += w * ((n2(x * .055 + 3, z * .055) - .32) * 4.2 + (n2(x * .16 + 9, z * .16) - .5) * .9);
   for (const [a, b, r, y] of FLAT) { const d = Math.hypot(x - a, z - b); if (d < r + 7) h = lerp(y + (h - y) * .12, h, sm(d, r, r + 7)); }
+  if (x < -80) { const d = Math.hypot(x - VAL.x, z - VAL.z); if (d < VAL.r + 9) h = lerp(VAL.y, h, sm(d, VAL.r, VAL.r + 9)); }
   { const b = beach(x, z); if (b > 0) h = lerp(h, .5 - sm(z, 44, 64) * .9 + Math.sin(x * .3) * .08, b); }
   { const d = Math.hypot((x - LAKE.x) / (LAKE.rx + .6), (z - LAKE.z) / (LAKE.rz + .6)); if (d < 1.7) { h = lerp(.12, h, sm(d, 1.05, 1.7)); h = lerp(-1.5, h, sm(d, .8, 1.02)); } }
   { const dx = x - RUIN.x, dz = z - RUIN.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), k = Math.max(0, Math.cos(a - 2.55)) ** 6; if (d < 34) h = Math.max(h, h * .15 + RUIN.h * (1 - sm(d, RUIN.r, RUIN.r + 2 + k * 15))); }
@@ -31,10 +38,10 @@ export const zone = (x, z, sl) => {
   const bb = Math.min(1, beach(x, z) * 1.3), q = pd(x, z) + (n2(x * .7, z * .7) - .5) * 1.1, path = (1 - sm(q, .7, 1.5)) * sm(lv(x, z), .8, 1.05), r = 1 - sm(Math.hypot(x - RUIN.x, z - RUIN.z), RUIN.r - 2, RUIN.r + 1), f = (1 - sm(Math.hypot((x + 58) / 30, (z + 16) / 34), .75, 1)) * sm(lv(x, z), 1.05, 1.3), m = 1 - sm(Math.hypot(x - MT.x, z - MT.z), MT.r - 2, MT.r + 2), l = Math.hypot((x - LAKE.x) / (LAKE.rx + 1.2), (z - LAKE.z) / (LAKE.rz + 1.2));
   const stone = Math.max(path * .9, r * (.55 + .45 * n2(x * .4, z * .4)), m * .35 * n2(x * .3, z * .3)); let g = (1 - bb) * (1 - Math.min(1, stone * 1.5)) * sm(l, .98, 1.08) * (1 - f * .55) * (1 - m * .5) * (1 - sm(edge(x, z), .955, .975)); if (g > .002) g *= 1 - sm(sl ?? slope(x, z), .6, 1.1); return [bb, stone, f, g];
 };
-const BX = -96, BZ = -90, BW = 192, BH = 160, TW = 384, TH = 320;
+const BX = -180, BZ = -90, BW = 276, BH = 160, TW = 552, TH = 320; export const MW = BW * 8, MH = BH * 8;
 export const TR = [76, 56]; 
 export const UG = { tI: { value: null }, tR: { value: null }, tH: { value: null }, tZ: { value: null }, uC: { value: new T.Vector3() } };
-export const maskXY = (x, z, w, h) => [(x - BX) / BW * w, (z - BZ) / BH * h], MASKPX = 1536 / BW;
+export const maskXY = (x, z, w, h) => [(x - BX) / BW * w, (z - BZ) / BH * h], MASKPX = 8;
 function maps() {
   const h = new Uint16Array(TW * TH * 4), c = new Uint8Array(TW * TH * 4), hf = T.DataUtils.toHalfFloat, y = new Float32Array(TW * TH), X = i => BX + (i + .5) / TW * BW, Z = j => BZ + (j + .5) / TH * BH; for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) y[j * TW + i] = edge(X(i), Z(j)) < 1.03 ? ground(X(i), Z(j)) : -9; for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const x = X(i), z = Z(j), n = j * TW + i, k = n * 4, inn = edge(x, z) < 1.02, q = inn ? zone(x, z, Math.hypot(y[n + 1] - y[n - 1], y[n + TW] - y[n - TW])) : [0, 0, 0, 0]; h[k] = hf(inn ? y[n] : -9); h[k + 1] = hf(q[3]); h[k + 3] = hf(1); for (let a = 0; a < 3; a++) c[k + a] = q[a] * 255; c[k + 3] = 255; }
   const a = new T.DataTexture(h, TW, TH, T.RGBAFormat, T.HalfFloatType), b = new T.DataTexture(c, TW, TH); for (const t of [a, b]) { t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; } UG.tH.value = a; UG.tZ.value = b;
@@ -58,8 +65,11 @@ export function island(scene) {
         float ly=vWP.y*1.1+a1*.8+a0*1.2;vec3 rk=mix(vec3(.55,.45,.58),vec3(.76,.62,.62),fract(ly)*.55+.45*h12(vec2(floor(ly),2.)));rk*=.78+.3*vn(vec3(w*2.2,vWP.y*2.2))+.12*a2;diffuseColor.rgb=mix(diffuseColor.rgb,rk,wall);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n{vec2 e=vec2(.07,0.);float k=mix(.5,1.5,gSn);vec2 d=vec2(hg(vWP.xz+e)-hg(vWP.xz-e),hg(vWP.xz+e.yx)-hg(vWP.xz-e.yx))/.14;normal=normalize(normal+(viewMatrix*vec4(d.x*k*.55,0.,d.y*k*.55,0.)).xyz*(tr>.02?1.:.6));}`)
       .replace('#include <emissivemap_fragment>', `{vec3 e=normalize(vViewPosition);vec2 c=floor(vWP.xz*17.);float s=h12(c),b=fract(s*37.+dot(e,vec3(5.,3.,4.))*1.7);vec2 f=fract(vWP.xz*17.)-.5;float gl=step(.975,h12(c+9.))*smoothstep(.86,1.,b)*smoothstep(.36,.05,length(f));totalEmissiveRadiance+=gl*max(gSn,zn.r*.5)*vec3(1.5,1.7,2.2)*mix(1.6,.7,uN);totalEmissiveRadiance+=gSn*vec3(.03,.05,.11)*mix(1.,.35,uN);}`);
-  }; const top = new T.Mesh(g, m); top.receiveShadow = true; scene.add(top); const mnt = new T.Mesh(mg, m); mnt.receiveShadow = mnt.castShadow = true; scene.add(mnt);
-  { const p = [], c = [], ax = [], ix = [], nK = 24, k3 = new T.Color(), cs = ['#c79a72', '#a88f94', '#9d92bd', '#7a78a8', '#6a6ba0'].map(x => new T.Color(x)), nB = 200; for (let j = 0; j <= nK; j++) { const k = j / nK; for (let i = 0; i <= nB; i++) { const a = (i % nB) / nB * Math.PI * 2, R = rim(a) * 1.012, wb = 1 + .05 * Math.sin(a * 9 + k * 5) + .04 * Math.sin(a * 21 - k * 9) + (h2(i % nB, j) - .5) * .04, r = R * (1 - k ** 1.7) * (j ? wb : 1) * (1 - .04 * Math.min(1, k * 8)), gy = ground(Math.cos(a) * R, CZ + Math.sin(a) * R); p.push(Math.cos(a) * r, gy * (1 - Math.min(1, k * 5)) - k * 30 - (h2(i % nB, j + 50) - .5) * .9 * Math.min(1, k * 5), CZ + Math.sin(a) * r); const q = Math.min(3.999, k * 7 + h2(i % nB, j) * .35), f = Math.floor(q); k3.copy(cs[f]).lerp(cs[f + 1], q - f); c.push(k3.r, k3.g, k3.b); ax.push(0, .9, 0, .7); if (j && i) { const q2 = j * (nB + 1) + i, w = q2 - nB - 1; ix.push(w - 1, w, q2, w - 1, q2, q2 - 1); } } }
+  }; const top = new T.Mesh(g, m); top.receiveShadow = true; scene.add(top);
+  { 
+    const p = [], ix = [], A = 260, R = 96, o = []; for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const a = i / A * Math.PI * 2, r = rimV(a) * 1.012 * (j / R) ** .82, x = VAL.x + Math.cos(a) * r, z = VAL.z + Math.sin(a) * r, e = edge0(x, z); o.push(e); p.push(x, ground(x, z) - (e < 1.01 ? .04 : 0), z); if (j && i) { const k = j * (A + 1) + i, q = k - A - 1; for (const t of [[q - 1, q, k], [q - 1, k, k - 1]]) if (t.some(n => o[n] > .985)) ix.push(...t); } }
+    const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g2.setIndex(ix); g2.computeVertexNormals(); const v = new T.Mesh(g2, m); v.receiveShadow = true; top.add(v); } const mnt = new T.Mesh(mg, m); mnt.receiveShadow = mnt.castShadow = true; scene.add(mnt);
+  for (const [RM, X0, Z0, other] of [[rim, 0, CZ, edgeV], [rimV, VAL.x, VAL.z, edge0]]) { const p = [], c = [], ax = [], ix = [], nK = 24, k3 = new T.Color(), cs = ['#c79a72', '#a88f94', '#9d92bd', '#7a78a8', '#6a6ba0'].map(x => new T.Color(x)), nB = 200; for (let j = 0; j <= nK; j++) { const k = j / nK; for (let i = 0; i <= nB; i++) { const a = (i % nB) / nB * Math.PI * 2, R = RM(a) * 1.012, wb = 1 + .05 * Math.sin(a * 9 + k * 5) + .04 * Math.sin(a * 21 - k * 9) + (h2(i % nB, j) - .5) * .04, r = R * (1 - k ** 1.7) * (j ? wb : 1) * (1 - .04 * Math.min(1, k * 8)), gy = ground(X0 + Math.cos(a) * R, Z0 + Math.sin(a) * R) - (other(X0 + Math.cos(a) * R, Z0 + Math.sin(a) * R) < .985 ? .5 : 0); p.push(X0 + Math.cos(a) * r, gy * (1 - Math.min(1, k * 5)) - k * 30 - (h2(i % nB, j + 50) - .5) * .9 * Math.min(1, k * 5), Z0 + Math.sin(a) * r); const q = Math.min(3.999, k * 7 + h2(i % nB, j) * .35), f = Math.floor(q); k3.copy(cs[f]).lerp(cs[f + 1], q - f); c.push(k3.r, k3.g, k3.b); ax.push(0, .9, 0, .7); if (j && i) { const q2 = j * (nB + 1) + i, w = q2 - nB - 1; ix.push(w - 1, w, q2, w - 1, q2, q2 - 1); } } }
     const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('color', new T.Float32BufferAttribute(c, 3)); b.setAttribute('aux', new T.Float32BufferAttribute(ax, 4)); b.setIndex(ix); b.computeVertexNormals(); scene.add(new T.Mesh(b, CLAY)); }
   return top;
 }

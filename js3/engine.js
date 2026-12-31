@@ -100,7 +100,7 @@ export function lod(L, eye, far) {
     const q = on ? m.lite() : m; g.userData.lo = on; if (m.geo) g.children[0].geometry = q.geo; g.userData.anim.forEach((p, i) => p.a.geometry = q.parts[i].geo); }
 }
 export function animate(g, t) {
-  for (const p of g.userData.anim) { const a = p.a, s = p.sp || 1, k = p.amp ?? 1, q = t * s + p.ph;
+  if (g.userData.off) return; for (const p of g.userData.anim) { const a = p.a, s = p.sp || 1, k = p.amp ?? 1, q = t * s + p.ph;
     switch (p.type) { case 'spinY': a.rotation.y = t * s; break; case 'spinZ': a.rotation.z = t * s; break; case 'swingX': a.rotation.x = Math.sin(q) * .25 * k; break; case 'swingZ': a.rotation.z = Math.sin(q) * .12 * k; break; case 'bob': a.position.y = p.pos[1] + Math.sin(q) * .1 * k; break; case 'gallop': a.rotation.y = t * s + p.a0; a.position.y = p.pos[1] + Math.sin(t * 2.4 + p.a0 * 2) * .14; break;
       case 'flame': a.scale.set(1 + Math.sin(q * 9) * .07, 1 + Math.sin(q * 11) * .13 + Math.sin(q * 5) * .08, 1 + Math.cos(q * 8) * .07); a.rotation.y = q; break; case 'drop': { const c = (t * s + p.ph) % 1; a.position.y = p.pos[1] + Math.sin(c * Math.PI) * .55 * k; const o = (p.a0 || 0); a.position.x = p.pos[0] + Math.cos(o) * c * .75 * k; a.position.z = p.pos[2] + Math.sin(o) * c * .75 * k; a.scale.setScalar(1 - c * .5); break; } } }
 }

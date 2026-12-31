@@ -4,6 +4,7 @@ import { Hero, Pet, wearGroup } from './actor.js';
 import { Parts } from './fx.js';
 import { Thumbs } from './thumbs.js';
 import './world3d.js';
+import './auto.js';
 import './edit.js';
 import './stage.js';
 import './models4.js';
