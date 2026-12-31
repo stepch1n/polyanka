@@ -22,6 +22,7 @@ import './place-isles.js';
 import './place-reef.js';
 import './intro.js';
 import './crowd.js';
+import { globe } from './globe.js';
 window.Engine3 = Engine; Engine.lazy = () => { const m = $('#modal'); return !m.hidden && m.className !== 'bare'; }; // за открытым окном остров размыт, ему хватает двадцати кадров
 const V = (...a) => new T.Vector3(...a);
 const thing3 = id => { const I = window.eval('ITEMS')[id]; if (I?.pet) { const p = new Pet(id, { n: 12 }); return { g: p.g, tick: dt => p.pose(dt, 0) }; } if (I) { const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; } if (window.eval('CLOTHES')[id]) return { g: wearGroup(id), tick() {} }; const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; };
@@ -29,6 +30,7 @@ const fitTo = (g, s) => { const b = new T.Box3().setFromObject(g), z = b.getSize
 const rnd3 = k => (Math.random() - .5) * k * 2;
 const cam = (m, x, y, z, ty = 0) => { m.cam.position.set(x, y, z); m.cam.lookAt(0, ty, 0); };
 window.Show3 = {
+  globe,
   close: () => Show.close(),
   // Предмет на витрине: крутится, вокруг искорки
   item(box, id, w = 460, h = 300) { Show.open(box, w, h, (root, m) => { const t3 = thing3(id), o = fitTo(t3.g, 2.7), fx = new Parts(120); root.add(o, fx.m); cam(m, 0, .9, 9); let p = 0; fx.sparkle(0, 0, .5, 40, '#ffe08a', 1.5); return (dt, t) => { p += (1 - p) * Math.min(1, dt * 5); t3.tick(dt, t); const s = p * (1 + Math.sin(t * 9) * Math.exp(-t * 3) * .25); o.scale.setScalar(s); o.rotation.y = Math.sin(t * .8) * .7 + (1 - p) * 8; o.position.y = Math.sin(t * 1.8) * .08; if (Math.random() < dt * 7) fx.emit({ x: (Math.random() - .5) * 5, y: (Math.random() - .5) * 3, z: -.5 + Math.random(), life: 1, s0: .08, s1: .45, sp: 'glint', c: '#ffdf8a', k: 1.6, add: .3, r: 0 }); fx.tick(dt); }; }); },

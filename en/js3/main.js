@@ -21,6 +21,7 @@ import './place-isles.js';
 import './place-reef.js';
 import './intro.js';
 import './crowd.js';
+import { globe } from './globe.js';
 window.Engine3 = Engine; Engine.lazy = () => { const m = $('#modal'); return !m.hidden && m.className !== 'bare'; }; 
 const V = (...a) => new T.Vector3(...a);
 const thing3 = id => { const I = window.eval('ITEMS')[id]; if (I?.pet) { const p = new Pet(id, { n: 12 }); return { g: p.g, tick: dt => p.pose(dt, 0) }; } if (I) { const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; } if (window.eval('CLOTHES')[id]) return { g: wearGroup(id), tick() {} }; const g = instance(model(id)); return { g, tick: (dt, t) => animate(g, t) }; };
@@ -28,6 +29,7 @@ const fitTo = (g, s) => { const b = new T.Box3().setFromObject(g), z = b.getSize
 const rnd3 = k => (Math.random() - .5) * k * 2;
 const cam = (m, x, y, z, ty = 0) => { m.cam.position.set(x, y, z); m.cam.lookAt(0, ty, 0); };
 window.Show3 = {
+  globe,
   close: () => Show.close(),
   item(box, id, w = 460, h = 300) { Show.open(box, w, h, (root, m) => { const t3 = thing3(id), o = fitTo(t3.g, 2.7), fx = new Parts(120); root.add(o, fx.m); cam(m, 0, .9, 9); let p = 0; fx.sparkle(0, 0, .5, 40, '#ffe08a', 1.5); return (dt, t) => { p += (1 - p) * Math.min(1, dt * 5); t3.tick(dt, t); const s = p * (1 + Math.sin(t * 9) * Math.exp(-t * 3) * .25); o.scale.setScalar(s); o.rotation.y = Math.sin(t * .8) * .7 + (1 - p) * 8; o.position.y = Math.sin(t * 1.8) * .08; if (Math.random() < dt * 7) fx.emit({ x: (Math.random() - .5) * 5, y: (Math.random() - .5) * 3, z: -.5 + Math.random(), life: 1, s0: .08, s1: .45, sp: 'glint', c: '#ffdf8a', k: 1.6, add: .3, r: 0 }); fx.tick(dt); }; }); },
   hero(box, w = 270, h = 340) { const S = () => window.eval('S'); let a, key, y = .25, drag = null; Show.open(box, w, h, (root, m) => { const fx = new Parts(100); root.add(fx.m); cam(m, 0, 1.9, 8.6, 1.42); const c = m.r.domElement; c.style.cursor = 'grab'; c.style.touchAction = 'none'; c.onpointerdown = e => { drag = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (drag != null) { y += (e.clientX - drag) * .012; drag = e.clientX; } }; c.onpointerup = () => drag = null; let hap = 0; return (dt, t) => { const k = S().char + JSON.stringify(S().wear); if (k !== key) { if (a) { root.remove(a.g); a.free(); fx.sparkle(0, 1.6, .8, 30, '#ffb3cc', 2); hap = .9; } key = k; a = new Hero(S().char, S().wear, { n: 16 }); a.squash(); root.add(a.g); } hap -= dt; a.pose(dt, { mood: hap > 0 ? 'happy' : 'ok', look: [0, 0], wave: t < 1.6 }); a.g.rotation.y = y; if (drag == null) y += (Math.sin(t * .5) * .35 - y) * dt * .6; fx.tick(dt); }; }); },

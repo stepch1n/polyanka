@@ -31,7 +31,7 @@ export class Isle {
   act(o) { const a = { r: 2.4, rad: 1.2, ...o }; this.acts.push(a); return a; }
   many(id, list, a = [], mat = SCN) { // одинаковые предметы одной сеткой, кусками по местности
     const md = model(id, ...a), g = md.geo, cell = {}, sk = GHOST.has(id); list.forEach(q => (cell[Math.floor(q[0] / 34) + ',' + Math.floor(q[1] / 34)] ||= []).push(q)); const m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0);
-    for (const k in cell) { const L = cell[k], im = new T.InstancedMesh(g, mat, L.length); L.forEach(([x, z, s, r = x * 7.3, dy = 0], i) => { m4.compose(V(x, ground(x, z) - .06 + dy, z), q.setFromAxisAngle(up, r), V(s, s * (.94 + (i % 5) * .04), s)); im.setMatrixAt(i, m4); if (!sk) this.hash.add({ m: md, ry: r, g: { position: V(x, ground(x, z) - .06 + dy, z), scale: V(s, s, s), rotation: { y: r }, visible: true } }); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.root.add(im); if (mat === SCN) (this.veil ||= []).push(im); }
+    for (const k in cell) { const L = cell[k], im = new T.InstancedMesh(g, mat, L.length); L.forEach(([x, z, s, r = x * 7.3, dy = 0], i) => { m4.compose(V(x, ground(x, z) - .06 + dy, z), q.setFromAxisAngle(up, r), V(s, s * (.94 + (i % 5) * .04), s)); im.setMatrixAt(i, m4); if (!sk) this.hash.add({ m: md, ry: r, g: { position: V(x, ground(x, z) - .06 + dy, z), scale: V(s, s, s), rotation: { y: r }, visible: true } }); }); im.castShadow = im.receiveShadow = true; im.userData.md = md; im.computeBoundingSphere(); this.root.add(im); if (mat === SCN) (this.veil ||= []).push(im); }
   }
   // ---------- Природа ----------
   trees() {
