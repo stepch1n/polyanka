@@ -65,6 +65,13 @@
       },
       ".read": "auth != null && auth.uid === 'ADMIN_UID'"
     },
+    "g": {
+      "$g": {
+        ".read": "$g.matches(/^[0-9a-f]+$/) && $g.length == 64",
+        ".write": "$g.matches(/^[0-9a-f]+$/) && $g.length == 64",
+        ".validate": "newData.isString() && newData.val().length > 40 && newData.val().length < 400"
+      }
+    },
     "p": {
       "$p": {
         ".read": "$p.matches(/^[0-9a-f]+$/) && $p.length == 64",
