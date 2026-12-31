@@ -7,7 +7,7 @@ const COB = `vec2 cw=w*.8+vec2(a1,a0)*.6,ci=floor(cw),cf=fract(cw)-.5;float cob=
 const FLOOR = {
   cave: COB + `float ms=smoothstep(.44,.64,a0*.7+a1*.3)*(1.-pt);g=mix(g*(.72+.5*a1),vec3(.05,.33,.25)*(.55+.9*a2),ms*.88);g=mix(g,mix(vec3(.36,.25,.40),vec3(.70,.52,.62),h12(ci+3.))*(.75+.4*a2),cob*pt*.92);
     float pu=smoothstep(.64,.70,vt(w*.17+3.))*(1.-pt)*(1.-wall);g*=1.-pu*.55;rg=mix(.93,.1,pu);ht=a1*.22+a2*.07+cob*pt*.14-pu*.05;ht*=1.-pu*.8;
-    float vv=1.-abs(vt(w*.42+vt(w*.8+4.)*1.5)*2.-1.),vq=pow(vv,30.)*(1.-pt)*(1.-wall)*smoothstep(.35,.6,a0);em+=mix(vec3(.10,.85,1.),vec3(1.,.35,.85),smoothstep(.35,.65,vt(w*.09+20.)))*vq*(.42+.25*sin(uT*1.1+a0*14.+w.x*.3));`,
+    float vv=1.-abs(vt(w*.42+vt(w*.8+4.)*1.5)*2.-1.),vq=pow(max(0.,vv),30.)*(1.-pt)*(1.-wall)*smoothstep(.35,.6,a0);em+=mix(vec3(.10,.85,1.),vec3(1.,.35,.85),smoothstep(.35,.65,vt(w*.09+20.)))*vq*(.42+.25*sin(uT*1.1+a0*14.+w.x*.3));`,
   wood: COB + `g*=.62+.55*a1+.25*a2;g=mix(g,vec3(.05,.24,.20)*(.6+.8*a2),smoothstep(.42,.66,a0)*(1.-pt)*.75);g=mix(g,mix(vec3(.28,.25,.50),vec3(.55,.50,.80),h12(ci+3.))*(.75+.4*a2),cob*pt*.85);ht=a1*.2+a2*.08+cob*pt*.12;
     vec2 lc=floor(w*2.6),lf=fract(w*2.6)-.5;float lr=h12(lc+5.);vec2 lq=lf+(vec2(h12(lc+1.),h12(lc+3.))-.5)*.5;lq=mat2(cos(lr*40.),sin(lr*40.),-sin(lr*40.),cos(lr*40.))*lq;float lv=smoothstep(.2,.14,length(lq*vec2(1.,2.1)))*step(.80,lr)*(1.-wall);g=mix(g,mix(vec3(.42,.32,.72),vec3(.20,.55,.58),step(.9,lr)),lv);ht+=lv*.05;`,
   snow: `float rp=sin(dot(w,vec2(.8,.6))*2.6+a0*9.+a1*2.)*.5+.5;g=mix(g*vec3(.80,.86,.98),g,smoothstep(.1,.8,rp*.45+a1*.4+a0*.25));g*=.955+.08*a2;ht=rp*.08*(1.-pt*.6)+a0*.22+a1*.07+a2*.035;
@@ -31,7 +31,7 @@ export function soil(kind) {
             g=mix(g,rk,wall);ht=mix(ht,bd*.22+q1*.24+q2*.06+ck*.1,wall);rg=mix(rg,.82,wall);}
           diffuseColor.rgb=g;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;')
-        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gd=sign(dt)*(dFdx(ht)*r1+dFdy(ht)*r2);normal=normalize(abs(dt)*normal-gd*1.25*(1.-smoothstep(22.,65.,vViewPosition.z)));}`)
+        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gd=sign(dt)*(dFdx(ht)*r1+dFdy(ht)*r2);normal=normalize((abs(dt)+1e-12)*normal-gd*1.25*(1.-smoothstep(22.,65.,vViewPosition.z)));}`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=em;');
     }; m.customProgramCacheKey = () => 'soil' + kind; return m;
   })();
@@ -55,9 +55,9 @@ export function beam(t, x, y, z, o = {}) {
 }
 export function pool(t, o) {
   const m = new T.Mesh(new T.CircleGeometry(o.r, 72).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, uniforms: { ...Mirror.u, tN: { value: noiseTex() }, uA: { value: C3(o.a) }, uB: { value: C3(o.b) }, uK: { value: o.k ?? 1 }, uM: { value: 0 }, uR: { value: o.r } }, vertexShader: 'uniform mat4 uTM;varying vec4 q;varying vec3 w,l;void main(){l=position;w=(modelMatrix*vec4(position,1.)).xyz;q=uTM*vec4(w,1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D tR;uniform float uT,uK,uM,uR;uniform vec3 uA,uB;varying vec4 q;varying vec3 w,l;${VT}
-    void main(){vec2 p=w.xz;vec3 e=normalize(cameraPosition-w);vec2 n=vec2(vt(p*1.5+vec2(uT*.5,0.))+vt(p*3.7-vec2(uT*.7,uT*.2))*.5-.75,vt(p*1.5+vec2(40.,uT*.45))+vt(p*3.7+vec2(9.,uT*.6))*.5-.75);float f=pow(1.-max(e.y,0.),3.);
+    void main(){vec2 p=w.xz;vec3 e=normalize(cameraPosition-w);vec2 n=vec2(vt(p*1.5+vec2(uT*.5,0.))+vt(p*3.7-vec2(uT*.7,uT*.2))*.5-.75,vt(p*1.5+vec2(40.,uT*.45))+vt(p*3.7+vec2(9.,uT*.6))*.5-.75);float f=pow(1.-clamp(e.y,0.,1.),3.);
     float a=sin(p.x*1.1+sin(p.y*.9+uT*.7)*1.4+uT*.5),b=sin(p.y*1.3+sin(p.x*.8-uT*.6)*1.5),c=pow(max(0.,1.-abs(a+b)*.9),6.);vec3 k=mix(uA,uB,c*.55*uK+smoothstep(uR-2.4,uR,length(l))*.35);
-    vec3 r=texture2D(tR,clamp(q.xy/q.w+n*.045,.002,.998)).rgb;k=mix(k,r*1.15,uM*clamp(.34+.6*f,0.,.92));k+=pow(max(0.,1.-length(n+vec2(.18,.1))*2.6),7.)*uB*.6;gl_FragColor=vec4(k,.94);}` })); m.position.set(o.x, o.y, o.z); t.scene.add(m);
+    vec3 r=min(vec3(64.),max(vec3(0.),texture2D(tR,clamp(q.xy/q.w+n*.045,.002,.998)).rgb));k=mix(k,r*1.15,uM*clamp(.34+.6*f,0.,.92));k+=pow(max(0.,1.-length(n+vec2(.18,.1))*2.6),7.)*uB*.6;gl_FragColor=vec4(k,.94);}` })); m.position.set(o.x, o.y, o.z); t.scene.add(m);
   t.tk.push(() => { const d = Math.hypot(t.h.x - o.x, t.h.z - o.z) - o.r, on = d < (o.near || 24) && !t.cut; m.material.uniforms.uM.value += ((on ? 1 : 0) - m.material.uniforms.uM.value) * .08; m.wet = on; }); return m;
 }
 export const reflect = (t, m, hide = []) => { if (m.wet && m.visible) Mirror.render(t.scene, t.camera, m.position.y, [m, ...hide], .4); };

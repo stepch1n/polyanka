@@ -61,10 +61,10 @@ export function sky(scene, r = 220) {
       gl_FragColor=vec4(mix(day,nt,uN),1.);}` })); m.renderOrder = -10; m.frustumCulled = false; scene.add(m); return m;
 }
 export const horizon = n => HZ[0].clone().lerp(HZ[1], n);
-const cloudShade = `vec3 shade(vec3 n,float hh,float fr){float l=dot(n,uS)*.5+.5;vec3 dl=mix(vec3(.46,.58,.92),vec3(1.,.93,.90),smoothstep(.3,.82,l));dl=mix(dl*vec3(.66,.76,1.),dl+.04,hh);dl+=vec3(1.,.62,.45)*pow(fr,3.)*.28;vec3 nl=mix(vec3(.075,.07,.2),vec3(.24,.22,.46),smoothstep(.3,.95,dot(n,normalize(vec3(-.5,.7,-.5)))*.5+.5))*(.7+.5*hh);nl+=vec3(.25,.3,.6)*pow(fr,3.)*.4;return mix(dl,nl,uN);}`;
+const cloudShade = `vec3 shade(vec3 n,float hh,float fr){float l=dot(n,uS)*.5+.5;vec3 dl=mix(vec3(.46,.58,.92),vec3(1.,.93,.90),smoothstep(.3,.82,l));dl=mix(dl*vec3(.66,.76,1.),dl+.04,hh);dl+=vec3(1.,.62,.45)*pow(max(fr,0.),3.)*.28;vec3 nl=mix(vec3(.075,.07,.2),vec3(.24,.22,.46),smoothstep(.3,.95,dot(n,normalize(vec3(-.5,.7,-.5)))*.5+.5))*(.7+.5*hh);nl+=vec3(.25,.3,.6)*pow(max(fr,0.),3.)*.4;return mix(dl,nl,uN);}`;
 export function cloudSea(scene, y = -11, size = 420) {
-  const m = new T.Mesh(new T.PlaneGeometry(size, size, 190, 190).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { uT: U.time, uN: N.n, uS: N.sun, uF: { value: new T.Color() } }, vertexShader: `uniform float uT;varying vec3 vP;varying float vH;${NOISE}float bl(vec3 p){float a=1.-abs(vn(p)*2.-1.);return a*a;}float hh(vec2 p){vec3 q=vec3(p*.075,uT*.03);return (1.-pow(1.-vn(q),2.))*4.2+vn(q*2.3+4.)*2.2+(1.-bl(q*4.1))*1.3;}void main(){vec3 p=position;vec2 w=p.xz+vec2(uT*.5,0.);vH=hh(w);p.y+=vH-4.;vP=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-    fragmentShader: `varying vec3 vP;varying float vH;uniform float uN;uniform vec3 uS,uF;${cloudShade}void main(){vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));if(n.y<0.)n=-n;n=normalize(n+vec3(0.,.9,0.));vec3 e=normalize(cameraPosition-vP);float fr=1.-max(0.,dot(n,e));vec3 c=shade(n,smoothstep(2.,7.,vH),fr);float d=length(vP.xz-cameraPosition.xz);gl_FragColor=vec4(mix(c,uF,smoothstep(110.,205.,d)*.9),1.);}` })); m.position.y = y; scene.add(m); m.tick = () => m.material.uniforms.uF.value.copy(horizon(N.n.value)); return m;
+  const m = new T.Mesh(new T.PlaneGeometry(size, size, 190, 190).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { uT: U.time, uN: N.n, uS: N.sun, uF: { value: new T.Color() } }, vertexShader: `uniform float uT;varying vec3 vP;varying float vH;${NOISE}float bl(vec3 p){float a=1.-abs(vn(p)*2.-1.);return a*a;}float hh(vec2 p){vec3 q=vec3(p*.075,uT*.03);return (1.-pow(max(0.,1.-vn(q)),2.))*4.2+vn(q*2.3+4.)*2.2+(1.-bl(q*4.1))*1.3;}void main(){vec3 p=position;vec2 w=p.xz+vec2(uT*.5,0.);vH=hh(w);p.y+=vH-4.;vP=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+    fragmentShader: `varying vec3 vP;varying float vH;uniform float uN;uniform vec3 uS,uF;${cloudShade}void main(){vec3 n=cross(dFdx(vP),dFdy(vP));n=dot(n,n)>0.?normalize(n):vec3(0.,1.,0.);if(n.y<0.)n=-n;n=normalize(n+vec3(0.,.9,0.));vec3 e=normalize(cameraPosition-vP);float fr=1.-max(0.,dot(n,e));vec3 c=shade(n,smoothstep(2.,7.,vH),fr);float d=length(vP.xz-cameraPosition.xz);gl_FragColor=vec4(mix(c,uF,smoothstep(110.,205.,d)*.9),1.);}` })); m.position.y = y; scene.add(m); m.tick = () => m.material.uniforms.uF.value.copy(horizon(N.n.value)); return m;
 }
 export function puffs(scene, list, spd = .5) {
   const base = new T.IcosahedronGeometry(1, 4), gs = []; const mk = seed => { const r = i => { const s = Math.sin(seed * 91.7 + i * 47.3) * 43758.5; return s - Math.floor(s); }, a = []; for (let i = 0; i < 9; i++) { const g = base.clone(), t = i / 8 * 2 - 1, k = (1.25 - t * t * .75) * (.75 + r(i) * .45); g.scale(k * 1.15, k * .85, k); g.translate(t * 2.9, k * .4 + r(i + 20) * .25, (r(i + 9) - .5) * 1.5); g.deleteAttribute('uv'); a.push(g); } return T.mergeGeometries(a); };
@@ -89,14 +89,14 @@ export const Mirror = {
     void main(){vec3 e=normalize(cameraPosition-vP);vec2 p=vP.xz;vec3 n=vec3(0.,1.,0.);
     #ifdef WATER
       float t=uT;n.x=(vn(vec3(p*2.6,t*.9))-.5)*.16+(vn(vec3(p*6.,t*1.4))-.5)*.1;n.z=(vn(vec3(p*2.6+9.,t*.9))-.5)*.16+(vn(vec3(p*6.+5.,t*1.4))-.5)*.1;n=normalize(n);
-      vec3 b=mix(vec3(.1,.52,.72),vec3(.32,.78,.82),smoothstep(.55,1.,length(vL.xz/vec2(2.35,1.38))));float ca=pow(1.-abs(vn(vec3(p*3.,t*.5))*2.-1.),6.);b+=ca*.25;
+      vec3 b=mix(vec3(.1,.52,.72),vec3(.32,.78,.82),smoothstep(.55,1.,length(vL.xz/vec2(2.35,1.38))));float ca=pow(max(0.,1.-abs(vn(vec3(p*3.,t*.5))*2.-1.)),6.);b+=ca*.25;
     #elif defined(ICE)
-      n.x=(vn(vec3(p*1.7,1.))-.5)*.05;n.z=(vn(vec3(p*1.7,4.))-.5)*.05;n=normalize(n);float cr=pow(1.-abs(vn(vec3(p*1.3,2.))*2.-1.),26.)+pow(1.-abs(vn(vec3(p*2.9,7.))*2.-1.),40.)*.6;vec3 b=mix(vec3(.38,.68,.88),vec3(.75,.9,.98),vn(vec3(p*.9,0.))*.8);b=mix(b,vec3(.95,.98,1.),clamp(cr,0.,1.)*.6);
+      n.x=(vn(vec3(p*1.7,1.))-.5)*.05;n.z=(vn(vec3(p*1.7,4.))-.5)*.05;n=normalize(n);float cr=pow(max(0.,1.-abs(vn(vec3(p*1.3,2.))*2.-1.)),26.)+pow(max(0.,1.-abs(vn(vec3(p*2.9,7.))*2.-1.)),40.)*.6;vec3 b=mix(vec3(.38,.68,.88),vec3(.75,.9,.98),vn(vec3(p*.9,0.))*.8);b=mix(b,vec3(.95,.98,1.),clamp(cr,0.,1.)*.6);
       float fz=smoothstep(.72,1.,length(vL.xz/vec2(2.65,1.52))+(vn(vec3(p*4.,0.))-.5)*.12);b=mix(b,vec3(.93,.97,1.),fz);
     #else
       vec3 b=uCol;n.x=(vn(vec3(p*3.,1.))-.5)*.02;
     #endif
-      b*=mix(1.,.3,uN);float f=pow(1.-max(0.,dot(n,e)),3.);vec2 uv=q.xy/q.w+n.xz*.35;vec3 r=texture2D(tR,uv).rgb;
+      b*=mix(1.,.3,uN);float f=pow(1.-clamp(dot(n,e),0.,1.),3.);vec2 uv=q.xy/q.w+n.xz*.35;vec3 r=min(vec3(64.),max(vec3(0.),texture2D(tR,uv).rgb));
     #ifndef WATER
       r=(r*2.+texture2D(tR,uv+vec2(.004,.003)).rgb+texture2D(tR,uv-vec2(.004,.003)).rgb+texture2D(tR,uv+vec2(-.003,.004)).rgb+texture2D(tR,uv+vec2(.003,-.004)).rgb)/6.;
     #endif
