@@ -31,7 +31,7 @@ const Visit = {
   home() { sessionStorage.removeItem('polyanka-visit'); this.R?.leave(); UI.fade ? UI.fade(() => location.reload()) : location.reload(); },
   async load() {
     const id = sessionStorage.getItem('polyanka-visit'); if (!id) return; if (!this.can || !S.char || G && trial()) return sessionStorage.removeItem('polyanka-visit');
-    try { const r = await Acc.call('GET', `/v/${id}/d`); if (r.st !== 200 || typeof r.o !== 'string') throw 0; const o = this.open1(await Codec.unpack(r.o)); Keep.off = true; clearTimeout(Keep._w); this.on = { id, n: o.n, t0: Date.now(), pr: S.pair?.pid }; const me = S; S = { ...fresh(), char: me.char, name: me.name, wear: me.wear, closet: me.closet, coins: me.coins, sound: me.sound, music: me.music, hk: me.hk, placed: o.pl, season: o.se, night: o.ni, isl: { won: o.won }, uid: o.pl.length + 5, inv: {} }; G = null; document.body.classList.add('visit'); }
+    try { const r = await Acc.call('GET', `/v/${id}/d`); if (r.st !== 200 || typeof r.o !== 'string') throw 0; const o = this.open1(await Codec.unpack(r.o)); Keep.off = true; clearTimeout(Keep._w); this.on = { id, n: o.n, t0: Date.now(), pr: S.pair?.pid }; const me = S; S = { ...fresh(), char: me.char, name: me.name, wear: me.wear, closet: me.closet, coins: me.coins, sound: me.sound, music: me.music, hk: me.hk, placed: o.pl, season: o.se, night: o.ni, isl: { won: o.won, br: 1 }, uid: o.pl.length + 5, inv: {} }; G = null; document.body.classList.add('visit'); }
     catch { sessionStorage.removeItem('polyanka-visit'); sessionStorage.setItem('polyanka-hi', 'This island is closed to guests right now'); }
   },
   start() {

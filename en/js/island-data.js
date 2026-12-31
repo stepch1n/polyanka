@@ -17,7 +17,7 @@ const I = () => S.isl ||= {}; const isl = k => I()[k] ||= {}; const cnt = (k, re
 function found(title, ids, coins, text, done) {
   ids = [].concat(ids || []).filter(Boolean); ids.forEach(gain); S.coins += coins || 0; save(); UI.hud(); UI.nav(); Sound.play('win'); UI.confetti(40); UI.found(title, ids, coins, text, done);
 }
-function secret(id) { const s = isl('sec'); if (s[id]) return false; s[id] = 1; S.coins += 30; save(); UI.hud(); const n = cnt('sec'), q = SECRETS.find(a => a[0] === id); Sound.play('magic'); UI.banner('Secret discovered', q[1], `${n} of ${SECRETS.length} · +30 coins`); if (n === SECRETS.length) setTimeout(() => found('All the island\'s secrets discovered!', ['castle', 'crown'], 300, 'The island is hiding nothing from you anymore. Almost.'), 3200); return true; }
+function secret(id) { const s = isl('sec'); if (s[id] || Visit.on) return false; s[id] = 1; S.coins += 30; save(); UI.hud(); const n = cnt('sec'), q = SECRETS.find(a => a[0] === id); Sound.play('magic'); UI.banner('Secret discovered', q[1], `${n} of ${SECRETS.length} · +30 coins`); if (n === SECRETS.length) setTimeout(() => found('All the island\'s secrets discovered!', ['castle', 'crown'], 300, 'The island is hiding nothing from you anymore. Almost.'), 3200); return true; }
 const trek = (id, t) => window.Trips?.defs[id] ? Trips.has(id) ? [['Continue the trip', () => Trips.start(id)], ['Start the trip over', () => Trips.start(id, 1)]] : [[t, () => Trips.start(id)]] : [];
 const ALBUM_FIND = id => { const k = id.replace(/\d+/, ''), i = +id.replace(/\D+/, '') - 1; return FINDS[k][i]; };
 const FINDS = {
