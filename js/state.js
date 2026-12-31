@@ -23,7 +23,8 @@ async function loadAll() {
   Sound.on = !!S.sound; Sound.music = !!S.music;
   return { broken, linked: !!m };
 }
-const level = id => Math.min(S.wins[id] || 0, 9) + 1;
+// Уровней тридцать. Сколько пройдено, помнит S.lv; у старых островов счёт начинается с прежних побед, но не дальше десятого
+const LVN = 30, lvDone = id => Math.min(LVN, S.lv?.[id] ?? Math.min(S.wins[id] || 0, 9)), level = id => Math.min(LVN, lvDone(id) + 1);
 const wonGames = () => GAME_LIST.filter(g => S.wins[g[0]]).length;
 const placedCount = id => S.placed.filter(p => p.id === id).length;
 const freeCount = id => (S.inv[id] || 0);
@@ -32,7 +33,7 @@ function gain(id) { if (CLOTHES[id]) { if (!S.closet.includes(id)) S.closet.push
 const packOf = id => ITEMS[id]?.cat === 'tile' && ITEMS[id].p < 30 ? 4 : /^(fence|path|stones|bush|daisy|rose|violet|hedge)$/.test(id) ? 3 : 1; // мелочь выпадает стопкой
 
 // Какие вещи прячутся в коробках у каждой игры
-const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house', garland: 'decor', words: 'house', dance: 'cloth', sort: 'nature', clean: 'furn', cafe: 'pet', golf: 'nature', bricks: 'decor', flight: 'cloth', store: 'house', glow: 'pet', pack: 'decor' };
+const POOLS = { organizer: 'furn', memory: 'pet', match3: 'cloth', catch: 'decor', snake: 'pet', jump: 'cloth', run: 'nature', sweet: 'furn', balloons: 'decor', simon: 'pet', odd: 'cloth', cake: 'furn', fishing: 'pet', tower: 'house', bubbles: 'decor', snowballs: 'nature', quiz: 'house', garland: 'decor', words: 'house', dance: 'cloth', sort: 'nature', clean: 'furn', cafe: 'pet', golf: 'nature', bricks: 'decor', flight: 'cloth', store: 'house', glow: 'pet', pack: 'decor', nono: 'furn', beam: 'nature', stars: 'house' };
 const POOL_NAMES = { furn: 'мебель', pet: 'питомцы', cloth: 'одежда', decor: 'декор', nature: 'природа', house: 'домики' };
 const EXTRA = { catch: ['tile', 'big'], balloons: ['big'], snowballs: ['tile'], tower: ['big'], sweet: ['big'], garland: ['tile'] };
 const poolIds = p => p === 'cloth' ? Object.keys(CLOTHES).filter(i => !CLOTHES[i].uq) : Object.keys(ITEMS).filter(i => ITEMS[i].cat === p && !ITEMS[i].uq);

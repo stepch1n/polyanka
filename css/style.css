@@ -249,3 +249,5 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 .emob{position:fixed;left:26px;top:96px;z-index:61;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffdf8;border-radius:24px;padding:10px 18px;box-shadow:0 6px 18px rgba(60,30,80,.3);pointer-events:none;animation:emob .28s cubic-bezier(.2,1.6,.5,1)}.emob.me{left:auto;right:26px}.emob i{font-style:normal;font-size:52px;line-height:1.1}.emob b{font-size:14px;color:#5a3a52}@keyframes emob{from{transform:scale(.4)}}
 #pad [data-a=emo]{font-size:32px;margin-top:12px}.photo #emo,.photo .emoh,.cine .emoh{display:none}
 @media(prefers-reduced-motion:reduce){#emo button,.nick i.in,.emob{animation:none}}
+.lvp{display:flex;justify-content:center;align-items:center;gap:14px}.lvp .ico{width:40px;height:40px;font-size:22px}.lvp .ico:disabled{opacity:.35;cursor:default;transform:none}
+.lab.nn{font-size:clamp(12px,1.5vw,19px);color:#fff3dc;margin-top:-76px;transition:opacity .3s;letter-spacing:.02em}.lab.nn.v{white-space:pre;line-height:1.12;text-align:center}.lab.nn.hv{color:#ffe08a}.lab.nn.ok{opacity:.32}.gbar .btn.on{background:#ff8fae;color:#fff}
