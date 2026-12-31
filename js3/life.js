@@ -11,6 +11,8 @@ export const Life = {
     const W = I.W;
     // доска заказов на краю полянки
     const bx = 22.6, bz = 5.2; I.on('board', bx, bz, { r: -.5 }); I.solid(bx, bz, 1); I.act({ x: bx, y: ground(bx, bz), z: bz, r: 3, label: 'Заказы жителей', name: 'Доска заказов', fn: () => UI.map('ord') });
+    // доска с жетонами: видна и гостям
+    { const x = 22.4, z = -4.6, r = -1.1; I.solid(x, z, 1.2); I.act({ x, y: ground(x, z), z, r: 3.2, vis: 1, label: 'Посмотреть', name: 'Доска с жетонами', fn: () => D('Medal').open() }); let g = null, was; I.tokens = () => { const k = D('Medal').look; if (k === was) return; was = k; const old = g; if (old) I.root.remove(old); g = I.put('tokens', x, ground(x, z), z, { r, a: [k], body: old ? 0 : 1 }); }; I.tokens(); }
     // рыбалка
     const F = this.fisher = new Fisher({ root: I.root, fx: W.fx, pos: () => W.pos(), turn: a => W.hero.a = a, squash: () => W.act3.squash(.6), cheer: () => W.cheer(), night: () => W.n > .5 });
     I.fishAt = o => { if (o.hole) { const m = new T.Mesh(new T.CircleGeometry(.85, 30).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#2f6fa8', roughness: .1 })); m.position.set(o.fx, o.fy + .02, o.fz); I.root.add(m); I.hole = m; } const q = I.act({ x: o.x, y: o.y, z: o.z, r: o.r || 2.6, name: D('WATERS')[o.at], label: () => F.label(), fn: () => F.cast(o) }); if (o.at === 'ice') I.iceAct = q; };

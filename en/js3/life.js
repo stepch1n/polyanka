@@ -9,6 +9,7 @@ export const Life = {
   init(I) {
     const W = I.W;
     const bx = 22.6, bz = 5.2; I.on('board', bx, bz, { r: -.5 }); I.solid(bx, bz, 1); I.act({ x: bx, y: ground(bx, bz), z: bz, r: 3, label: 'Neighbours\' orders', name: 'Order board', fn: () => UI.map('ord') });
+    { const x = 22.4, z = -4.6, r = -1.1; I.solid(x, z, 1.2); I.act({ x, y: ground(x, z), z, r: 3.2, vis: 1, label: 'Look', name: 'Badge board', fn: () => D('Medal').open() }); let g = null, was; I.tokens = () => { const k = D('Medal').look; if (k === was) return; was = k; const old = g; if (old) I.root.remove(old); g = I.put('tokens', x, ground(x, z), z, { r, a: [k], body: old ? 0 : 1 }); }; I.tokens(); }
     const F = this.fisher = new Fisher({ root: I.root, fx: W.fx, pos: () => W.pos(), turn: a => W.hero.a = a, squash: () => W.act3.squash(.6), cheer: () => W.cheer(), night: () => W.n > .5 });
     I.fishAt = o => { if (o.hole) { const m = new T.Mesh(new T.CircleGeometry(.85, 30).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#2f6fa8', roughness: .1 })); m.position.set(o.fx, o.fy + .02, o.fz); I.root.add(m); I.hole = m; } const q = I.act({ x: o.x, y: o.y, z: o.z, r: o.r || 2.6, name: D('WATERS')[o.at], label: () => F.label(), fn: () => F.cast(o) }); if (o.at === 'ice') I.iceAct = q; };
     I.fishAt({ x: 14, z: 72.4, y: I.surf(14, 72.4, 50).h, fx: 14, fz: 77.4, fy: I.surf(14, 72.4, 50).h - 2.6, at: 'sky' }); I.fishAt({ x: LAKE.x - 5, z: LAKE.z + 2, y: I.surf(LAKE.x - 5, LAKE.z + 2, 50).h, fx: LAKE.x - 5, fz: LAKE.z + 4, fy: LAKE.y + .02, at: 'ice', wide: 0, hole: 1 });
