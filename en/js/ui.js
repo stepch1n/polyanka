@@ -72,8 +72,8 @@ const UI = {
   },
   games() {
     const nb = nextBig(), w = wonGames(), list = [...GAME_LIST, ...(G?.quiz?.length ? [['quiz', 'About us', '💞']] : [])];
-    const b = this.sheet('Mini-games', `${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Grand prize: win in ${nb} ${plural(nb, 'different game', 'different games', 'different games')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Level ${level(id)}` : 'Items: ' + POOL_NAMES[POOLS[id]]}${S.best[id] ? ` · record ${S.best[id]}` : ''}</small></button>`).join('')}</div>`);
-    $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
+    const b = this.sheet('Mini-games', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Weekends for two</b><small>${Duo.open1 ? 'Open today: nine games for two' : 'Open on Friday: nine games for two'}</small></button>${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Grand prize: win in ${nb} ${plural(nb, 'different game', 'different games', 'different games')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Level ${level(id)}` : 'Items: ' + POOL_NAMES[POOLS[id]]}${S.best[id] ? ` · record ${S.best[id]}` : ''}</small></button>`).join('')}</div>`);
+    $('.duob', b).onclick = () => Duo.show(); $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
   },
   prizes() {
     const all = allPrizes(), mine = all.filter(p => S.got[p.id]), hidden = all.some(p => !p.off && left(p) > 0), nb = nextBig();
