@@ -5,7 +5,7 @@ import { World as W } from './world3d.js';
 import { JO, Joints } from './joint.js';
 const D = n => window.eval(n), $ = (s, r = document) => r.querySelector(s), S = () => D('S'), px = x => (x - 1400) / 50, pz = y => (y - 950) / 50, TAU = Math.PI * 2;
 const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const BTN = [['undo', I('M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6v1'), 'Отменить', '⌘Z'], ['redo', I('M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6v1'), 'Вернуть', '⇧⌘Z'], ['multi', I('M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z'), 'Выбрать несколько', 'V'], ['brush', I('M14 4l6 6-8 8-6-6zM6 12l-2 8 8-2'), 'Кисточка: веди и расставляй', 'B'], ['grid', I('M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16'), 'Ровно по сетке', 'G'], ['top', I('M12 3l8 4-8 4-8-4zM4 12l8 4 8-4M4 16.5l8 4 8-4'), 'Вид сверху', 'T']];
+const BTN = [['undo', I('M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6v1'), 'Отменить', '⌘Z'], ['redo', I('M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6v1'), 'Вернуть', '⇧⌘Z'], ['multi', I('M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z'), 'Выбрать несколько', 'V'], ['brush', I('M14 4l6 6-8 8-6-6zM6 12l-2 8 8-2'), 'Кисточка: веди и расставляй', 'B'], ['grid', I('M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16'), 'Ровно по сетке', 'G'], ['top', I('M12 3l8 4-8 4-8-4zM4 12l8 4 8-4M4 16.5l8 4 8-4'), 'Вид сверху', 'T'], ['lay', I('M6 3h12v18l-6-5-6 5zM9.5 8h5'), 'Раскладки острова', 'L']];
 
 const Edit = window.Edit = {
   un: [], re: [], set: new Set(), rings: [], q: '',
@@ -24,7 +24,7 @@ const Edit = window.Edit = {
     b.querySelectorAll('button').forEach(x => { const k = x.dataset.k; if (k === 'undo') x.disabled = !this.un.length; else if (k === 'redo') x.disabled = !this.re.length; else { x.classList.toggle('on', !!this[k]); x.setAttribute('aria-pressed', !!this[k]); } });
   },
   key(k) {
-    if (k === 'undo' || k === 'redo') return this[k](); D('Sound').play('tap'); this[k] = !this[k]; if (k === 'multi') { this.brush = 0; if (!this.multi) this.clear(); else { if (W.sel != null) { this.set.add(W.sel); W.select(null); } D('UI').toast('Нажимай на вещи или обведи их рамкой'); } }
+    if (k === 'undo' || k === 'redo') return this[k](); if (k === 'lay') { this.clear(); W.select(null); return window.Lay.open(); } D('Sound').play('tap'); this[k] = !this[k]; if (k === 'multi') { this.brush = 0; if (!this.multi) this.clear(); else { if (W.sel != null) { this.set.add(W.sel); W.select(null); } D('UI').toast('Нажимай на вещи или обведи их рамкой'); } }
     if (k === 'brush') { this.multi = 0; this.clear(); W.select(null); if (this.brush) D('UI').toast(this.bid && D('freeCount')(this.bid) ? 'Веди по земле, вещи встанут рядком' : 'Выбери вещь в ленте и веди по земле'); } this.mark2(); this.bar();
   },
   clear() { this.set.clear(); this.mark2(); },
@@ -94,6 +94,6 @@ W.tools = function () {
   document.addEventListener('dragstart', e => { if (e.target.closest?.('#tray')) e.preventDefault(); });
   addEventListener('keydown', e => {
     if (!W.edit || D('UI').open || /INPUT|TEXTAREA/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ') { stop(e); e.shiftKey ? Edit.redo() : Edit.undo(); return; } if ((e.metaKey || e.ctrlKey) && e.code === 'KeyY') { stop(e); return Edit.redo(); } if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-    const k = { KeyV: 'multi', KeyB: 'brush', KeyG: 'grid', KeyT: 'top' }[e.code]; if (k) { stop(e); return Edit.key(k); } if (Edit.set.size) { const q = { KeyR: 'right', KeyC: 'copy', Backspace: 'store', Delete: 'store', Escape: 'ok' }[e.code]; if (q) { stop(e); Edit.many(q); } } else if (e.code === 'Escape' && (Edit.multi || Edit.brush)) { stop(e); Edit.multi = Edit.brush = 0; Edit.bar(); }
+    const k = { KeyV: 'multi', KeyB: 'brush', KeyG: 'grid', KeyT: 'top', KeyL: 'lay' }[e.code]; if (k) { stop(e); return Edit.key(k); } if (Edit.set.size) { const q = { KeyR: 'right', KeyC: 'copy', Backspace: 'store', Delete: 'store', Escape: 'ok' }[e.code]; if (q) { stop(e); Edit.many(q); } } else if (e.code === 'Escape' && (Edit.multi || Edit.brush)) { stop(e); Edit.multi = Edit.brush = 0; Edit.bar(); }
   }, H);
 }
