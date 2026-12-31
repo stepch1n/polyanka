@@ -43,15 +43,15 @@ function rollThing(game) {
 }
 const left = p => p.n > 0 ? p.n - (S.got[p.id] || 0) : Infinity;
 const MILE = 16; 
-const bigTotal = () => (G?.prizes || []).filter(p => p.g === 'big').reduce((a, p) => a + (p.n || 1), 0);
+const bigTotal = () => giftPrizes().filter(p => p.g === 'big' && !p.off).reduce((a, p) => a + (p.n || 1), 0);
 const bigAt = i => Math.max(1, Math.round(MILE * (i + 1) / bigTotal()));
 const nextBig = () => S.big < bigTotal() ? bigAt(S.big) : null;
 function rollPersonal(game, first) {
   if (!allPrizes().length) return null;
   const give = p => { S.got[p.id] = (S.got[p.id] || 0) + 1; S.last = p.id; return p; };
   const nb = nextBig();
-  if (nb && wonGames() >= nb) { const p = G.prizes.find(p => p.g === 'big' && (p.n || 1) > (S.got[p.id] || 0)); if (p) { S.big++; return give(p); } }
-  const own = G?.prizes?.find(p => p.g === game && left(p) > 0 && (p.n > 0 || first));
+  if (nb && wonGames() >= nb) { const p = giftPrizes().find(p => p.g === 'big' && !p.off && (p.n || 1) > (S.got[p.id] || 0)); if (p) { S.big++; return give(p); } }
+  const own = giftPrizes().find(p => p.g === game && !p.off && left(p) > 0 && (p.n > 0 || first));
   if (own) return give(own);
   S.since++;
   let pool = allPrizes().filter(p => p.g === 'pool' && !p.off && left(p) > 0); const [, , ch, lim] = CHANCE[Math.max(0, ...pool.map(p => p.w || 2))] || CHANCE[2];
