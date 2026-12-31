@@ -14,7 +14,7 @@ const Games = {
     $('.pl', o).onclick = go; if (d.endless) $('.en', o).onclick = () => { this.active.endless = true; go(); }; addEventListener('keydown', key); this.active.off.push(() => removeEventListener('keydown', key));
   },
   run(id, d, lvl, goal, st) {
-    const a = this.active, off = a.off, root = $('#game'), self = this, E = a.endless ? d.endless : null, old = this.rec(id); let sc = 0, tm = null, row = 0; if (E) { goal = 0; a.n = 0; a.bank = () => { if (sc > this.rec(id)) { (S.top ||= {})[id] = sc; save(); } }; }
+    const a = this.active, off = a.off, root = $('#game'), self = this, E = a.endless ? d.endless : null, old = this.rec(id); let sc = 0, tm = null, row = 0; if (E) { goal = 0; a.n = 0; a.bank = () => { if (Board.cur) Board.end(id, sc); if (sc > this.rec(id)) { (S.top ||= {})[id] = sc; save(); } }; }
     const ctx = {
       get lvl() { return E ? Math.min(14, 1 + (E.board ? a.n : Math.floor(sc / E.step))) : lvl; }, goal, st, endless: !!E, get over() { return a.over || self.active !== a; }, get score() { return sc; },
       on(t, n, f, o) { t.addEventListener(n, f, o); off.push(() => t.removeEventListener(n, f, o)); },
@@ -40,8 +40,8 @@ const Games = {
       win(bonus = 0, pts = 1) { if (ctx.over) return; if (E) return ctx.board(pts); a.over = true; a.won = performance.now() + 700; S.lossRow[id] = 0; Stage.party(); Sound.play('good'); setTimeout(() => { if (self.active === a) UI.reward(id, 15 + lvl * 3 + bonus, () => self.quit(true), id !== 'quiz' && (() => self.start(id, false, true))); }, 1000); },
       // Конец бесконечной игры: рекорд и монеты по счёту
       fin(why) {
-        a.over = true; const rec = sc > old, c = sc ? clamp(Math.round(sc * E.c), 1, 60) : 0; a.bank(); S.coins += c; save(); UI.hud(); Sound.play(rec ? 'good' : 'lose'); if (rec) Stage.party(); else Stage.shake = 1;
-        const o = el(`<div class="gover"><div class="gcard"><img class="gart" alt="" data-t="me:happy"><h3>${rec ? 'Новый рекорд!' : why}</h3><p class="bigsc">${sc}</p><p>${rec ? old ? `Прошлый рекорд: ${old}` : 'Первый рекорд есть' : `Рекорд: ${old}`}</p><p>Монеты за игру: <i class="coin"></i> +${c}</p><div class="row mt" style="justify-content:center"><button class="btn a">Ещё раз</button><button class="btn g b">На полянку</button></div></div></div>`); st.append(o); $('.a', o).onclick = () => self.start(id, true, true); $('.b', o).onclick = () => self.quit();
+        const lb = Board.cur; a.over = true; const rec = sc > old, c = sc ? clamp(Math.round(sc * E.c), 1, 60) : 0; Board.cur = null; a.bank(); Board.cur = lb; S.coins += c; save(); UI.hud(); Sound.play(rec ? 'good' : 'lose'); if (rec) Stage.party(); else Stage.shake = 1;
+        const o = el(`<div class="gover"><div class="gcard"><img class="gart" alt="" data-t="me:happy"><h3>${rec ? 'Новый рекорд!' : why}</h3><p class="bigsc">${sc}</p><p>${rec ? old ? `Прошлый рекорд: ${old}` : 'Первый рекорд есть' : `Рекорд: ${old}`}</p><p>Монеты за игру: <i class="coin"></i> +${c}</p><p class="soft lbp"></p><div class="row mt" style="justify-content:center"><button class="btn a">Ещё раз</button>${Board.can ? '<button class="btn g lb">Таблица</button>' : ''}<button class="btn g b">На полянку</button></div></div></div>`); st.append(o); Board.after($('.lbp', o), id, sc); $('.lb', o)?.addEventListener('click', () => { self.quit(); Board.open(id); }); $('.a', o).onclick = () => self.start(id, true, true); $('.b', o).onclick = () => self.quit();
       },
       lose(why = 'Почти получилось!') {
         if (ctx.over) return; if (E) return ctx.fin(why); a.over = true; S.lossRow[id] = (S.lossRow[id] || 0) + 1; const c = Math.min(8, 2 + Math.floor(sc / Math.max(1, goal) * 6)); S.coins += c; save(); UI.hud(); Sound.play('lose'); Stage.shake = 1;
@@ -49,7 +49,7 @@ const Games = {
         const o = el(`<div class="gover"><div class="gcard"><img class="gart" alt="" data-t="me:happy"><h3>${why}</h3><p>Утешительные монеты: <i class="coin"></i> +${c}</p>${soft}<div class="row mt" style="justify-content:center"><button class="btn a">Ещё раз</button><button class="btn g b">На полянку</button></div></div></div>`); st.append(o); $('.a', o).onclick = () => self.start(id); $('.b', o).onclick = () => self.quit();
       }
     };
-    this.ctx = ctx; if (goal || E) ctx.set(0); if (E?.board && E.sec) ctx.clock(); d.run(ctx);
+    this.ctx = ctx; if (goal || E) ctx.set(0); if (E?.board && E.sec) ctx.clock(); if (E) Board.begin(id); d.run(ctx);
   },
   clean() { this.active?.bank?.(); this.active?.stop?.(); this.active?.off.forEach(f => f()); this.active = null; this.ctx = null; document.body.classList.remove('gaming'); },
   quit(list) { this.clean(); window.Music?.game(null); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games(); }

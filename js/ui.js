@@ -32,10 +32,10 @@ const UI = {
   letter(first) { const tx = (G.letter || 'С Новым годом! Эта полянка только для тебя.') + (G.from ? `\n\n${G.from}` : ''); return this.sheet('Письмо для тебя', `<div class="letter${first ? ' slow' : ''}">${first ? tx.split('\n').map((l, i, L) => `<span style="--d:${Math.min(.45, 4 / L.length) * i + .4}s">${esc(l)}\n</span>`).join('') : esc(tx)}</div><div class="center mt"><button class="btn">${first ? 'Дальше' : 'Закрыть'}</button></div>`, { size: 'm', lock: first }); },
   choose() {
     let c = S.char || 'bear';
-    const b = this.sheet('Кто будет жить на полянке?', `<div class="chars">${Object.entries(CHARS).map(([k, v]) => `<button class="ch" data-c="${k}"><img alt="" data-t="hero:${k}">${v.n}</button>`).join('')}</div><div class="row mt" style="flex-wrap:nowrap"><input class="field" maxlength="16" placeholder="Имя, например Пончик" value="${esc(S.name)}" aria-label="Имя персонажа"><button class="btn">Готово</button></div>`, { size: 'm', lock: !S.char });
+    const b = this.sheet('Кто будет жить на полянке?', `<div class="chars">${Object.entries(CHARS).map(([k, v]) => `<button class="ch" data-c="${k}"><img alt="" data-t="hero:${k}">${v.n}</button>`).join('')}</div><div class="center mt"><button class="btn">Готово</button></div>`, { size: 'm', lock: !S.char });
     const mark = () => $$('.ch', b).forEach(e => e.classList.toggle('on', e.dataset.c === c)); mark();
     $$('.ch', b).forEach(e => e.onclick = () => { c = e.dataset.c; Sound.wake(); Sound.play('pop'); mark(); });
-    $('.btn', b).onclick = () => { const first = !S.char; S.char = c; S.name = $('.field', b).value.trim() || CHARS[c].n; save(); this.close(); this.show(true); this.hud(); World.drawChar(); if (first) return Guide.arrive(); World.cheer(); World.say('Это я!', 3500); };
+    $('.btn', b).onclick = () => { const first = !S.char; S.char = c; S.name = Acc.me?.n || S.name || CHARS[c].n; save(); this.close(); this.show(true); this.hud(); World.drawChar(); if (first) return Guide.arrive(); World.cheer(); World.say('Это я!', 3500); };
   },
   // ---------- верх и низ ----------
   hud() {
@@ -79,8 +79,8 @@ const UI = {
   // ---------- список игр ----------
   games() {
     const nb = nextBig(), w = wonGames(), list = [...GAME_LIST, ...(G?.quiz?.length ? [['quiz', 'Про нас', '💞']] : [])];
-    const b = this.sheet('Мини-игры', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Вдвоём по выходным</b><small>${Duo.open1 ? 'Сегодня открыто: девять игр для двоих' : 'Откроются в пятницу: девять игр для двоих'}</small></button>${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Главный приз: победи в ${nb} ${plural(nb, 'разной игре', 'разных играх', 'разных играх')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Уровень ${level(id)}` : 'Вещи: ' + POOL_NAMES[POOLS[id]]}${Games.rec(id) || Games.old(id) ? ` · рекорд ${Games.rec(id) || Games.old(id)}` : ''}</small></button>`).join('')}</div>`);
-    $('.duob', b).onclick = () => Duo.show(); $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
+    const b = this.sheet('Мини-игры', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Вдвоём по выходным</b><small>${Duo.open1 ? 'Сегодня открыто: девять игр для двоих' : 'Откроются в пятницу: девять игр для двоих'}</small></button>${Board.can ? '<button class="duob lb"><img alt="" data-t="m:p_crown"><b>Таблица лидеров</b><small>Лучшие забеги месяца в бесконечном режиме</small></button>' : ''}${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Главный приз: победи в ${nb} ${plural(nb, 'разной игре', 'разных играх', 'разных играх')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Уровень ${level(id)}` : 'Вещи: ' + POOL_NAMES[POOLS[id]]}${Games.rec(id) || Games.old(id) ? ` · рекорд ${Games.rec(id) || Games.old(id)}` : ''}</small></button>`).join('')}</div>`);
+    $('.duob', b).onclick = () => Duo.show(); $('.lb', b)?.addEventListener('click', () => Board.open()); $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
   },
   // ---------- купоны ----------
   prizes() {

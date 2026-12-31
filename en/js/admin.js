@@ -21,7 +21,7 @@ const Admin = {
   async look(id, x) { const [pk, d] = x.split('.'), sk = await crypto.subtle.importKey('jwk', S.adm.sk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); return JSON.parse(new TextDecoder().decode(await Acc.unlock(await this.shared(sk, pk), d, id))); },
   async unlist(id) { const p = (await this.db('GET', `u/${id}/pid`)).o; if (typeof p === 'string') { await this.db('DELETE', 'i/' + p); await this.db('DELETE', 'v/' + p); } },
   async list(ids) {
-    const A = [], q = [...ids]; await Promise.all(Array.from({ length: 6 }, async () => { for (let id; id = q.pop();) { const [i, b, x] = await Promise.all(['i', 'b', 'x'].map(k => this.db('GET', `u/${id}/${k}`))); const a = { id, l: i.o?.l, t: i.o?.t || 0, b: !!b.o, x: typeof x.o === 'string' ? x.o : null }; if (!a.t) { const s = await this.db('GET', `u/${id}/s`, undefined, '&shallow=true'); for (const g of Object.keys(s.o || {})) a.t = Math.max(a.t, (await this.db('GET', `u/${id}/s/${g}/t`)).o || 0); } A.push(a); } }));
+    const A = [], q = [...ids]; await Promise.all(Array.from({ length: 6 }, async () => { for (let id; id = q.pop();) { const [i, b, x, n] = await Promise.all(['i', 'b', 'x', 'n'].map(k => this.db('GET', `u/${id}/${k}`))); const a = { id, l: typeof n.o === 'string' ? Acc.un(n.o) : i.o?.l, t: i.o?.t || 0, b: !!b.o, x: typeof x.o === 'string' ? x.o : null }; if (!a.t) { const s = await this.db('GET', `u/${id}/s`, undefined, '&shallow=true'); for (const g of Object.keys(s.o || {})) a.t = Math.max(a.t, (await this.db('GET', `u/${id}/s/${g}/t`)).o || 0); } A.push(a); } }));
     A.sort((a, b) => b.t - a.t); this.A = A; this.draw();
   },
   draw() {
