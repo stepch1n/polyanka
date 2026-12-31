@@ -16,9 +16,9 @@ const Days = {
   ask(back) { const t = new Date(), mx = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, b = UI.sheet('Дни вместе', `<label>С какого дня считать<input class="field" type="date" min="1950-01-01" max="${mx}" value="${this.d || ''}"></label><div class="row mt"><button class="btn">Сохранить</button><button class="btn g no">Отмена</button></div>`, { size: 's' }); $('.btn', b).onclick = () => { if (!this.set($('input', b).value)) return UI.toast('Выбери день, который уже был'); Sound.play('heart'); back(); }; $('.no', b).onclick = back; }
 };
 setInterval(() => Days.check(), 6000);
-// ---------- Полянка+ : цены в одном месте. Оплаты пока нет, деньги не списываются ----------
+// ---------- Twisle+ : цены в одном месте. Оплаты пока нет, деньги не списываются ----------
 const PLUS = {
-  sub: { n: 'Подписка «Полянка+»', d: 'Всё из этого списка, пока подписка действует', me: 3.99, mo: 1 },
+  sub: { n: 'Подписка «Twisle+»', d: 'Всё из этого списка, пока подписка действует', me: 3.99, mo: 1 },
   globe: { n: 'Мастерская шаров', d: 'Подставки, погода внутри, гравировка и видео', me: 2.99, gift: 1.99 }
 };
 const Plus = window.Plus = {

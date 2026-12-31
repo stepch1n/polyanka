@@ -69,7 +69,23 @@
       "$g": {
         ".read": "$g.matches(/^[0-9a-f]+$/) && $g.length == 64",
         ".write": "$g.matches(/^[0-9a-f]+$/) && $g.length == 64",
-        ".validate": "newData.isString() && newData.val().length > 40 && newData.val().length < 400"
+        ".validate": "newData.isString() && newData.val().length > 40 && newData.val().length < 4000"
+      }
+    },
+    "gk": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['k', 'l'])",
+        "k": {
+          ".validate": "newData.isString() && newData.val().length > 40 && newData.val().length < 60"
+        },
+        "l": {
+          ".validate": "newData.isString() && newData.val().length < 40"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "p": {

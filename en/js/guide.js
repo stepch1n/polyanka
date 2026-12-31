@@ -12,7 +12,7 @@ const Guide = {
   arrive() {
     S.gd = 0; save(); const land = () => { UI.show(true); UI.hud(); UI.nav(); World.cheer(); World.say('Hi! This is our meadow now!', 3500); this.t0 = performance.now() + 3800; };
     if (!window.Fly || matchMedia('(prefers-reduced-motion:reduce)').matches) { World.intro(); return land(); }
-    const b = UI.box('skip'); b.innerHTML = '<button>Skip</button>'; b.hidden = false; const key = e => { if (/Escape|Space|Enter/.test(e.code) && !e.repeat) { e.preventDefault(); e.stopPropagation(); Fly.stop(); } }; const t = [setTimeout(() => UI.banner('Far above the clouds', 'there is an island'), 900), setTimeout(() => UI.banner('It was waiting just for you', G?.to || 'My Meadow'), 9500)];
+    const b = UI.box('skip'); b.innerHTML = '<button>Skip</button>'; b.hidden = false; const key = e => { if (/Escape|Space|Enter/.test(e.code) && !e.repeat) { e.preventDefault(); e.stopPropagation(); Fly.stop(); } }; const t = [setTimeout(() => UI.banner('Far above the clouds', 'there is an island'), 900), setTimeout(() => UI.banner('It was waiting just for you', G?.to || 'Twisle'), 9500)];
     Fly.start(World, () => { t.forEach(clearTimeout); removeEventListener('keydown', key, true); b.hidden = true; UI.box('banner').hidden = true; land(); }); setTimeout(() => { if (Fly.on) addEventListener('keydown', key, true); }, 600); $('button', b).onclick = () => Fly.stop();
   },
   busy() { return performance.now() < (this.t0 || 0) || UI.open || Games.active || UI.ph || window.Trips?.cur || window.Fly?.on || window.Party?.cam || window.Party?.st || World.hero.room || document.body.classList.contains('photo') || $('#hud').hidden; },

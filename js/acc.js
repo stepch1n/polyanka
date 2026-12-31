@@ -45,7 +45,7 @@ const Acc = {
     const r = await this.call('PUT', `${m.id}/s/${id}`, { v: v + 1, t: { '.sv': 'timestamp' }, d }); if (r.st === 200) return { v: r.o.v, t: r.o.t }; if (r.st !== 401 && r.st !== 403) return { e: 'net' };
     const c = await this.call('GET', m.id); if (c.st !== 200) return { e: 'net' }; if (!c.o?.w) return { e: 'lost' }; if (c.o.b) return { e: 'ban' }; const x = c.o.s?.[id]; return x && x.v !== v ? { e: 'newer', c: { g: id, ...x } } : !x && v ? { e: 'gone' } : { e: 'oops' };
   },
-  say: e => ({ net: 'Нет связи. Попробуй ещё раз чуть позже', taken: 'Такой аккаунт уже есть, просто войди в него', wrong: 'Логин или пароль не подошёл', ban: 'Этот аккаунт заблокирован', gclose: 'Окно Google закрылось, вход не завершён', gpop: 'Браузер не дал открыть окно Google. Разреши всплывающие окна и нажми ещё раз', gdeny: 'Нужно разрешить игре хранить свои данные на Google Диске: там лежит ключ от острова', gbusy: 'К этому Google уже привязан другой аккаунт', gother: 'Это другой Google. Выбери тот, который привязан к аккаунту' }[e] || 'Что-то пошло не так. Попробуй ещё раз'),
+  say: e => ({ net: 'Нет связи. Попробуй ещё раз чуть позже', taken: 'Такой аккаунт уже есть, просто войди в него', wrong: 'Логин или пароль не подошёл', ban: 'Этот аккаунт заблокирован', gclose: 'Окно Google закрылось, вход не завершён', gpop: 'Браузер не дал открыть окно Google. Разреши всплывающие окна и нажми ещё раз', gbusy: 'К этому Google уже привязан другой аккаунт', gother: 'Это другой Google. Выбери тот, который привязан к аккаунту' }[e] || 'Что-то пошло не так. Попробуй ещё раз'),
   // ---------- Запуск игры: берём с сервера остров поновее ----------
   async boot() {
     const m = this.me; if (!m || trial()) return; const r = await this.call('GET', m.id, undefined, 5000);
@@ -136,16 +136,16 @@ const Acc = {
     const m = this.me, np = m.np && Goog.on, b = UI.sheet(del ? 'Удалить аккаунт?' : 'Новый пароль', `<form class="acc"><p>${del ? 'Аккаунт и его острова удалятся навсегда, и на сервере, и в этом браузере. Если остров нужен, сначала сохрани его в файл.' : 'На других устройствах нужно будет войти заново.'}${np ? ' Чтобы подтвердить, что это ты, откроется окно Google.' : ''}</p><input name="username" autocomplete="username" value="${esc(m.l)}" hidden>${np ? '' : '<label>Нынешний пароль<input class="field" type="password" name="old" autocomplete="current-password" required></label>'}${del ? '' : '<label>Новый пароль<input class="field" type="password" name="nw" autocomplete="new-password" maxlength="100" required></label>'}<p class="er" role="alert"></p><div class="row"><button class="btn">${del ? 'Удалить' : 'Сменить'}</button><button type="button" class="btn g c">Отмена</button></div></form>`, { size: 's' }), f = $('form', b), er = t => $('.er', f).textContent = t; (f.old || f.nw)?.focus(); if (np) Goog.load().catch(() => {}); $('.c', f).onclick = () => this.open();
     f.onsubmit = async e => {
       e.preventDefault(); if (!del && f.nw.value.length < 8) return er('Пароль: хотя бы 8 символов'); const q = $('.btn', f); q.disabled = true; er('Секунду…');
-      const no = t => { q.disabled = false; er(t); }, key = Codec.un64(m.k); let w; if (np) { try { w = await Goog.same(); } catch (e) { return no(this.say(Goog.code(e))); } } else if ((await this.keys(m.l, f.old.value)).a !== m.id) return no('Нынешний пароль не подошёл');
+      const no = t => { q.disabled = false; er(t); }, key = Codec.un64(m.k); if (np) { try { await Goog.same(); } catch (e) { return no(this.say(Goog.code(e))); } } else if ((await this.keys(m.l, f.old.value)).a !== m.id) return no('Нынешний пароль не подошёл');
       if (!del) { // новый пароль это новый адрес: сначала копия туда, потом удаление старого
         await this.push(); const n = await this.keys(m.l, f.nw.value), c = await this.call('GET', m.id); if (n.a === m.id) return no('Это тот же самый пароль'); if (c.st !== 200) return no(this.say('net')); if (!c.o?.w) return no('Нужно войти ещё раз');
         if ((await this.call('PUT', n.a + '/w', await this.lock(n.k, Codec.un64(m.k), 'ключ'))).st !== 200) return no(this.say());
         const s = { ...this.me.s }; for (const x of this.list(c.o)) { const r = await this.put({ id: n.a }, x.g, 0, x.d); if (!r.v) { await this.call('DELETE', n.a); return no(this.say(r.e)); } for (const g in s) if (await this.slot(Codec.un64(m.k), g) === x.g) s[g] = { ...s[g], v: r.v }; }
-        const g = await Goog.at(key).catch(() => 'net'); if (g === 'net' || g && !await Goog.set(key, n.a, 0)) { await this.call('DELETE', n.a); return no(this.say('net')); } // вход через Google ведёт на новый адрес
+        const g = await Goog.at(key).catch(() => 'net'); if (g === 'net' || g && !await Goog.set(key, n.a, 0, g)) { await this.call('DELETE', n.a); return no(this.say('net')); } // вход через Google ведёт на новый адрес
         this.me = { ...this.me, id: n.a, s, np: undefined };
       }
       const r = await this.call('DELETE', m.id); if (r.st !== 200 && del) return no(this.say('net'));
-      if (del) { await Goog.del(key); if (w) await Goog.api(w.t, 'DELETE', 'drive/v3/files/' + w.f).catch(() => {}); await this.wipe(); this.leave('Аккаунт удалён'); } else { UI.toast(r.st === 200 ? 'Пароль изменён' : 'Пароль изменён, но прежний пока тоже подходит: связь прервалась'); this.open(); }
+      if (del) { const g = await Goog.at(key).catch(() => null); if (g?.a) { await Goog.drop(g); await Goog.del(key); } await this.wipe(); this.leave('Аккаунт удалён'); } else { UI.toast(r.st === 200 ? 'Пароль изменён' : 'Пароль изменён, но прежний пока тоже подходит: связь прервалась'); this.open(); }
     };
   }
 };

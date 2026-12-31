@@ -35,7 +35,7 @@ const Acc = {
     const r = await this.call('PUT', `${m.id}/s/${id}`, { v: v + 1, t: { '.sv': 'timestamp' }, d }); if (r.st === 200) return { v: r.o.v, t: r.o.t }; if (r.st !== 401 && r.st !== 403) return { e: 'net' };
     const c = await this.call('GET', m.id); if (c.st !== 200) return { e: 'net' }; if (!c.o?.w) return { e: 'lost' }; if (c.o.b) return { e: 'ban' }; const x = c.o.s?.[id]; return x && x.v !== v ? { e: 'newer', c: { g: id, ...x } } : !x && v ? { e: 'gone' } : { e: 'oops' };
   },
-  say: e => ({ net: 'No connection. Try again a little later', taken: 'This account already exists, just sign in', wrong: 'Wrong login or password', ban: 'This account is blocked', gclose: 'The Google window was closed, so sign-in did not finish', gpop: 'The browser blocked the Google window. Allow pop-ups and click again', gdeny: 'Please let the game keep its own data in Google Drive: the key to your island is stored there', gbusy: 'This Google account is already linked to another game account', gother: 'This is a different Google account. Choose the one linked to your game account' }[e] || 'Something went wrong. Please try again'),
+  say: e => ({ net: 'No connection. Try again a little later', taken: 'This account already exists, just sign in', wrong: 'Wrong login or password', ban: 'This account is blocked', gclose: 'The Google window was closed, so sign-in did not finish', gpop: 'The browser blocked the Google window. Allow pop-ups and click again', gbusy: 'This Google account is already linked to another game account', gother: 'This is a different Google account. Choose the one linked to your game account' }[e] || 'Something went wrong. Please try again'),
   async boot() {
     const m = this.me; if (!m || trial()) return; const r = await this.call('GET', m.id, undefined, 5000);
     if (r.st !== 200) { this.state = 'net'; return; } if (!r.o?.w) { this.state = 'lost'; return; } if (r.o.b) { this.state = 'ban'; return; } this.gifts = r.o.c;
@@ -119,16 +119,16 @@ const Acc = {
     const m = this.me, np = m.np && Goog.on, b = UI.sheet(del ? 'Delete account?' : 'New password', `<form class="acc"><p>${del ? 'The account and its islands will be deleted for good, both on the server and in this browser. If you need the island, save it to a file first.' : 'You\'ll need to sign in again on other devices.'}${np ? ' A Google window will open to confirm it is you.' : ''}</p><input name="username" autocomplete="username" value="${esc(m.l)}" hidden>${np ? '' : '<label>Current password<input class="field" type="password" name="old" autocomplete="current-password" required></label>'}${del ? '' : '<label>New password<input class="field" type="password" name="nw" autocomplete="new-password" maxlength="100" required></label>'}<p class="er" role="alert"></p><div class="row"><button class="btn">${del ? 'Delete' : 'Change'}</button><button type="button" class="btn g c">Cancel</button></div></form>`, { size: 's' }), f = $('form', b), er = t => $('.er', f).textContent = t; (f.old || f.nw)?.focus(); if (np) Goog.load().catch(() => {}); $('.c', f).onclick = () => this.open();
     f.onsubmit = async e => {
       e.preventDefault(); if (!del && f.nw.value.length < 8) return er('Password: at least 8 characters'); const q = $('.btn', f); q.disabled = true; er('One second…');
-      const no = t => { q.disabled = false; er(t); }, key = Codec.un64(m.k); let w; if (np) { try { w = await Goog.same(); } catch (e) { return no(this.say(Goog.code(e))); } } else if ((await this.keys(m.l, f.old.value)).a !== m.id) return no('The current password is wrong');
+      const no = t => { q.disabled = false; er(t); }, key = Codec.un64(m.k); if (np) { try { await Goog.same(); } catch (e) { return no(this.say(Goog.code(e))); } } else if ((await this.keys(m.l, f.old.value)).a !== m.id) return no('The current password is wrong');
       if (!del) { 
         await this.push(); const n = await this.keys(m.l, f.nw.value), c = await this.call('GET', m.id); if (n.a === m.id) return no('That\'s the same password'); if (c.st !== 200) return no(this.say('net')); if (!c.o?.w) return no('You need to sign in again');
         if ((await this.call('PUT', n.a + '/w', await this.lock(n.k, Codec.un64(m.k), 'ключ'))).st !== 200) return no(this.say());
         const s = { ...this.me.s }; for (const x of this.list(c.o)) { const r = await this.put({ id: n.a }, x.g, 0, x.d); if (!r.v) { await this.call('DELETE', n.a); return no(this.say(r.e)); } for (const g in s) if (await this.slot(Codec.un64(m.k), g) === x.g) s[g] = { ...s[g], v: r.v }; }
-        const g = await Goog.at(key).catch(() => 'net'); if (g === 'net' || g && !await Goog.set(key, n.a, 0)) { await this.call('DELETE', n.a); return no(this.say('net')); } 
+        const g = await Goog.at(key).catch(() => 'net'); if (g === 'net' || g && !await Goog.set(key, n.a, 0, g)) { await this.call('DELETE', n.a); return no(this.say('net')); } 
         this.me = { ...this.me, id: n.a, s, np: undefined };
       }
       const r = await this.call('DELETE', m.id); if (r.st !== 200 && del) return no(this.say('net'));
-      if (del) { await Goog.del(key); if (w) await Goog.api(w.t, 'DELETE', 'drive/v3/files/' + w.f).catch(() => {}); await this.wipe(); this.leave('Account deleted'); } else { UI.toast(r.st === 200 ? 'Password changed' : 'Password changed, but the old one still works for now: the connection dropped'); this.open(); }
+      if (del) { const g = await Goog.at(key).catch(() => null); if (g?.a) { await Goog.drop(g); await Goog.del(key); } await this.wipe(); this.leave('Account deleted'); } else { UI.toast(r.st === 200 ? 'Password changed' : 'Password changed, but the old one still works for now: the connection dropped'); this.open(); }
     };
   }
 };

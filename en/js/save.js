@@ -24,7 +24,7 @@ const Keep = {
   async file() {
     if (S.char) save();
     const d = new Date(), txt = 'polyanka1:' + await Codec.pack({ g: G?.id || 'solo', s: S, gift: G || null, t: Date.now() }), a = document.createElement('a'), u = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' }));
-    a.href = u; a.download = `My Meadow ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.polyanka`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    a.href = u; a.download = `Twisle ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.polyanka`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
     S.bk = { t: Date.now(), n: S.total }; save(); $('#keep')?.remove(); UI.toast('The file went to Downloads. Keep it safe');
   },
   async parse(txt) { const m = String(txt).trim().match(/^(?:polyanka1:)?([zr][\w-]+)$/); if (!m) throw 0; const d = await Codec.unpack(m[1]); if (!this.good(d?.s) || typeof d.g !== 'string') throw 0; if (d.gift && (!Array.isArray(d.gift.prizes) || d.gift.id !== d.g)) throw 0; return d; },

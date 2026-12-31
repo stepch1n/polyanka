@@ -13,7 +13,7 @@ const Days = {
 };
 setInterval(() => Days.check(), 6000);
 const PLUS = {
-  sub: { n: 'Meadow+ subscription', d: 'Everything on this list while the subscription lasts', me: 3.99, mo: 1 },
+  sub: { n: 'Twisle+ subscription', d: 'Everything on this list while the subscription lasts', me: 3.99, mo: 1 },
   globe: { n: 'Globe workshop', d: 'Stands, weather inside, engraving and video', me: 2.99, gift: 1.99 }
 };
 const Plus = window.Plus = {
