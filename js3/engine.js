@@ -12,6 +12,8 @@ export { T };
 // У острых верхушек моделей бывает нулевая нормаль: её длина ноль, и деление на неё портит точку
 T.ShaderChunk.beginnormal_vertex += '\nif(dot(objectNormal,objectNormal)<1e-9)objectNormal=vec3(0.,1.,0.);\n';
 T.ShaderChunk.opaque_fragment = 'if(any(isnan(outgoingLight)))outgoingLight=diffuseColor.rgb*.5;outgoingLight=min(vec3(64.),max(vec3(0.),outgoingLight));if(any(isnan(outgoingLight)))outgoingLight=vec3(.2);\n' + T.ShaderChunk.opaque_fragment;
+// Упрощённая графика: выбор хранится на этом устройстве и действует с перезапуска. Обычная графика от него не меняется
+export const EZ = window.EZ = (() => { try { return localStorage.getItem('twisle-ez') === '1' ? 1 : 0; } catch { return 0; } })();
 export const SAFE = 'vec3 safe(vec3 c){return any(isnan(c))||any(isinf(c))?vec3(0.):min(vec3(64.),max(vec3(0.),c));}';
 export const PAL = { wood: '#cf935f', woodD: '#8e5a3e', cream: '#fff0dc', berry: '#ea4f72', pink: '#ffa4ba', mint: '#86dcc2', sky: '#82c4f4', lav: '#ad9bf0', gold: '#ffc542', leaf: '#6cc282', pine: '#35957a', stone: '#c8c0d6', snow: '#f4f8ff', choc: '#7a4832', ink: '#3a2a34', orange: '#ff9a42', red: '#e8454f', night: '#4d4a8c' };
 export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) } };
@@ -44,7 +46,7 @@ export function clay(opt = {}, fur = null, tint = null) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       if(uTint.a>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(.22+dot(diffuseColor.rgb,vec3(.3,.6,.1))*1.15),uTint.a);float sn=0.;
       ${fur ? `{vec3 q=vOP*uD;vec3 c=floor(q);float r0=h13(c+7.);vec3 f=fract(q)-.5+(vec3(h13(c+1.),h13(c+2.),h13(c+3.))-.5)*.35;if(r0<vH*.82||length(f)>.64*(1.-vH*.55))discard;diffuseColor.rgb*=mix(.7,1.1,vH)*(.93+.14*r0);}`
-        : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y+(vn(vWP*2.4)-.5)*.5)*vAux.w*uSnow;float gk=smoothstep(62.,44.,vViewPosition.z),gn=gk>0.?mix(.5,vn(vOP*9.),gk):.5;diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*gn),vec3(.86,.9,.97),sn);`}`)
+        : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y${EZ ? '' : '+(vn(vWP*2.4)-.5)*.5'})*vAux.w*uSnow;${EZ ? 'float gn=.5;' : 'float gk=smoothstep(62.,44.,vViewPosition.z),gn=gk>0.?mix(.5,vn(vOP*9.),gk):.5;'}diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*gn),vec3(.86,.9,.97),sn);`}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vAux.y,.92,sn);`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*vAux.x*uGlow;`)
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);outgoingLight+=fr*uRim*uRimK*(.3+.7*clamp(vWN.y*.6+.5,0.,1.))*(diffuseColor.rgb*.75+.12);
@@ -61,7 +63,7 @@ const FURS = {}; export const furMat = (len, n, d) => FURS[[len, n, d]] ||= clay
 // ---------- Конструктор моделей ----------
 const col = new T.Color(), mt = new T.Matrix4(), q0 = new T.Quaternion(), eu = new T.Euler();
 // LITE: та же модель из меньшего числа граней. Ею рисуются вещи вдалеке и отражения
-export const LITE = { on: 0 };
+export const LITE = { on: EZ };
 const cache = {}, geo = (k, f) => cache[LITE.on ? 'L' + k : k] ||= (() => { let g = f(); g.deleteAttribute('uv'); if (!g.index) g = T.mergeVertices(g, 1e-3); return g; })();
 export class Build {
   constructor(o = {}) { this.g = []; this.parts = []; this.o = { g: 0, q: .72, w: 0, n: 0, ...o }; this.m = new T.Matrix4(); this.lights = []; this.ao = o.ao ?? 1; }
@@ -116,8 +118,8 @@ export const Engine = {
   low: 0,
   init(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02; r.info.autoReset = false;
-    this.pr = Math.min(devicePixelRatio || 1, 1.3); this.env = envFor(r);
-    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+    this.top = Math.min(devicePixelRatio || 1, EZ ? 1 : 1.3); this.pr = this.top; this.low = EZ ? 2 : 0; this.env = envFor(r);
+    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: EZ ? 2 : 4 });
     // Сглаживается только сама сцена; свечение считается в маленьких буферах и подмешивается сразу в последнем проходе
     this.bloom = { strength: .32, radius: .75, threshold: .82 }; const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', sm = (fragmentShader, uniforms, o = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false, ...o });
     this.brt = rt(); this.bl = [0, 1, 2, 3, 4].map(() => [rt(), rt()]); this.bright = sm(SAFE + 'uniform sampler2D t;uniform float th;varying vec2 v;void main(){vec3 c=safe(texture2D(t,v).rgb);gl_FragColor=vec4(c*smoothstep(th,th+.01,dot(c,vec3(.2126,.7152,.0722))),1.);}', { t: { value: null }, th: { value: 1 } }, { toneMapped: false });
@@ -134,7 +136,7 @@ export const Engine = {
     this.size(); addEventListener('resize', () => { this.size(); if (this.view) this.draw(); }); this.last = performance.now(); this.view = null;
     const loop = now => { requestAnimationFrame(loop); if (document.hidden || !this.view) { this.last = now; return; } const lazy = this.lazy?.(); if (lazy && (this.fk = (this.fk || 0) + 1) % 3) return; const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; U.time.value += dt; this.view.tick(dt, U.time.value); this.draw(); if (lazy) this.n = 0; else this.tune(raw); }; requestAnimationFrame(loop);
   },
-  size() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); const W = this.r.domElement.width, H = this.r.domElement.height; this.rt.setSize(W, H); this.brt.setSize(Math.round(W / 2), Math.round(H / 2)); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, Math.round(W / 2 ** (i + 1))), Math.max(2, Math.round(H / 2 ** (i + 1)))))); this.lens.uniforms.uPx.value.set(1 / w, 1 / h); this.view?.fit?.(); },
+  size() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); let W = this.r.domElement.width, H = this.r.domElement.height; this.rt.setSize(W, H); if (EZ) { W /= 2; H /= 2; } this.brt.setSize(Math.round(W / 2), Math.round(H / 2)); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, Math.round(W / 2 ** (i + 1))), Math.max(2, Math.round(H / 2 ** (i + 1)))))); this.lens.uniforms.uPx.value.set(1 / w, 1 / h); this.view?.fit?.(); },
   // Чёткий снимок: один кадр в повышенном разрешении
   shot() { const pr = this.pr, c = document.createElement('canvas'); this.pr = Math.min(2, 2600 / innerWidth); this.size(); this.draw(); c.width = this.r.domElement.width; c.height = this.r.domElement.height; c.getContext('2d').drawImage(this.r.domElement, 0, 0); this.pr = pr; this.n = 0; this.size(); this.draw(); return c; },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
@@ -142,14 +144,14 @@ export const Engine = {
     const r = this.r, B = this.bloom, L = this.lens.uniforms; r.info.reset(); r.setRenderTarget(this.rt); if (this.low > 1) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     this.bright.uniforms.t.value = this.rt.texture; this.bright.uniforms.th.value = B.threshold; this.pass(this.bright, this.brt); let src = this.brt.texture;
     this.bl.forEach(([a, b], i) => { const m = this.blur[i], u = m.uniforms; u.t.value = src; u.d.value.set(1 / a.width, 0); this.pass(m, a); u.t.value = a.texture; u.d.value.set(0, 1 / a.height); this.pass(m, b); src = b.texture; });
-    L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
+    if (EZ) L.uTilt.value = 0; L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   },
   // Если компьютеру тяжело, картинка чуть уменьшает чёткость, а плавность остаётся
   tune(raw) {
-    if (raw > .7) return; raw = Math.min(raw, .12); this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw; const top = Math.min(devicePixelRatio || 1, 1.3);
-    const c30 = this.avg > .0322 && this.avg < .0345; if (this.cap) return; if (this.n > 150 && this.was && c30) { this.cap = 1; this.pr = top; this.low = 0; this.rt.dispose(); this.rt.samples = 4; this.n = 0; this.size(); this.draw(); return; } // ровно 30 кадров держит сам браузер (экономия заряда): качество ни при чём
-    if (this.n > 150 && this.avg > .0195 && this.pr > .8) { this.was = c30; if (this.up) this.lock = this.pr; this.pr = Math.max(.8, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
-    else if (this.n > 150 && this.avg > .024 && this.low < 2) { this.n = 0; if (++this.low === 1) { this.rt.dispose(); this.rt.samples = 2; } this.lock = this.pr; } // совсем тяжело: проще сглаживание, потом тени через кадр
+    if (raw > .7) return; raw = Math.min(raw, .12); this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw; const top = this.top;
+    const c30 = this.avg > .0322 && this.avg < .0345; if (this.cap) return; if (this.n > 150 && this.was && c30) { this.cap = 1; this.pr = top; this.low = EZ ? 2 : 0; this.rt.dispose(); this.rt.samples = EZ ? 2 : 4; this.n = 0; this.size(); this.draw(); return; } // ровно 30 кадров держит сам браузер (экономия заряда): качество ни при чём
+    if (this.n > 150 && this.avg > .0195 && this.pr > (EZ ? .65 : .8)) { this.was = c30; if (this.up) this.lock = this.pr; this.pr = Math.max(EZ ? .65 : .8, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
+    else if (this.n > 150 && this.avg > .024 && this.low < 2) { this.n = 0; if (++this.low === 1) { this.rt.dispose(); this.rt.samples = 2; } else window.UI?.heavy?.(); this.lock = this.pr; } // совсем тяжело: проще сглаживание, потом тени через кадр
     else if (this.n > 900 && this.avg < .0172 && this.pr < top && !(this.pr / .9 >= (this.lock || 9) - .01)) { this.pr = Math.min(top, this.pr / .9); this.n = 0; this.up = 1; this.size(); this.draw(); } // холст после смены размера пустой, поэтому кадр рисуем сразу
   }
 };
@@ -157,7 +159,7 @@ export function envFor(r) { const s = new T.Scene(); s.add(new T.Mesh(new T.Sphe
 // Солнце едет за камерой ровно по точкам карты теней, иначе края теней дрожат
 const sx = new T.Vector3(), sy = new T.Vector3(), sz = new T.Vector3(); export function follow(L, x, y, z, dir, far, k) { sz.copy(dir).normalize(); sx.set(0, 1, 0).cross(sz).normalize(); sy.crossVectors(sz, sx); const p = L.target.position.set(x, y, z), t = 2 * k / L.shadow.mapSize.x, a = Math.round(p.dot(sx) / t) * t, b = Math.round(p.dot(sy) / t) * t, c = Math.round(p.dot(sz)); p.set(0, 0, 0).addScaledVector(sx, a).addScaledVector(sy, b).addScaledVector(sz, c); L.position.copy(p).addScaledVector(sz, far); L.target.updateMatrixWorld(); }
 export function lights(scene, o = {}) {
-  const sun = new T.DirectionalLight('#ffe3c2', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera, k = o.k || 16; c.left = c.bottom = -k; c.right = c.top = k; c.near = 1; c.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 5; sun.position.set(12, 22, 12);
+  const sun = new T.DirectionalLight('#ffe3c2', 2.6); sun.castShadow = true; sun.shadow.mapSize.setScalar(EZ ? 1024 : 2048); const c = sun.shadow.camera, k = o.k || 16; c.left = c.bottom = -k; c.right = c.top = k; c.near = 1; c.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 5; sun.position.set(12, 22, 12);
   const sky = new T.HemisphereLight('#cfe6ff', '#e8b9a6', 1.15), fill = new T.DirectionalLight('#a9c6ff', .55); fill.position.set(-10, 7, -8); scene.add(sun, sun.target, sky, fill); return { sun, sky, fill };
 }
 

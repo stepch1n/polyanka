@@ -1,4 +1,4 @@
-import { T, U, CLAY, Build, instance, animate, Engine, lights, follow } from './engine.js';
+import { T, U, CLAY, Build, instance, animate, Engine, lights, follow, EZ } from './engine.js';
 import { model } from './models.js';
 import './models2.js';
 import { Hero, Pet } from './actor.js';
@@ -14,7 +14,7 @@ const HEAD = 1.95;
 export class Trip {
   constructor(id, def) {
     this.id = id; this.def = def; const all = D('isl')('tr'), o = this.o = all[id] ||= {}; o.f ||= {}; this.f = o.f; const s = this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(def.fov || 38, innerWidth / innerHeight, .3, 700);
-    s.environment = Engine.env; s.environmentIntensity = .3; s.fog = new T.Fog('#cfe0f5', 60, 420); this.L = lights(s, { k: 24 }); this.fx = new Parts(900); this.root = new T.Group(); s.add(this.fx.m, this.root); this.gt = glowTex(); this.pl = Array.from({ length: 4 }, () => { const l = new T.PointLight('#ffb765', 0, 13, 1.5); s.add(l); return l; });
+    s.environment = Engine.env; s.environmentIntensity = .3; s.fog = new T.Fog('#cfe0f5', 60, 420); this.L = lights(s, { k: 24 }); this.fx = new Parts(900); this.root = new T.Group(); s.add(this.fx.m, this.root); this.gt = glowTex(); this.pl = Array.from({ length: EZ ? 2 : 4 }, () => { const l = new T.PointLight('#ffb765', 0, 13, 1.5); s.add(l); return l; });
     Object.assign(this, { plats: [], solids: [], mobs: [], acts: [], anims: [], lamps: [], tk: [], tm: [], zones: [], hash: new Hash(), keys: {}, t: 0, yaw: 0, yo: 0, pit: .32, po: 0, dist: 13, zoom: 1, mode: 'walk', lock: 0, trail: [], shake: 0, wind: [0, 0], alive: 1, tint: null, n: 0 });
     this.h = { x: 0, y: 0, z: 0, a: 0, vy: 0, air: 0, dj: 0, coy: 0, jb: 0, pl: null, sp: 1 }; this.blob = new T.Mesh(new T.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: this.gt, color: '#2a1f4a', transparent: true, depthWrite: false, opacity: .5 })); this.blob.renderOrder = 5; s.add(this.blob);
     this.env(def.env || {}); this.act3 = new Hero(S.char || 'bear', S.wear, { n: 13 }); s.add(this.act3.g); if (def.pal) { const n = D('NPCS')[def.pal]; this.pal = { id: def.pal, n, s: n.s || 1, g: new T.Group(), a: 0, x: 0, y: 0, z: 0, b: n.pet ? new Pet(n.pet, { n: 7 }) : new Hero(n.ch, n.wear || {}, { n: 10 }), on: 1, w: 0 }; this.pal.g.add(this.pal.b.g); this.pal.b.g.scale.setScalar(this.pal.s); s.add(this.pal.g); }

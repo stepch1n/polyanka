@@ -1,7 +1,7 @@
 import { Helpers } from './helpers.js';
 import { shove, rest } from './solid.js';
 import { Joints, JO } from './joint.js';
-import { T, U, NOISE, CLAY, clay, Build, PAL as C, instance, animate, Engine, lights, tintMat, follow, lod } from './engine.js';
+import { T, U, NOISE, CLAY, clay, Build, PAL as C, instance, animate, Engine, lights, tintMat, follow, lod, EZ } from './engine.js';
 import { model } from './models.js';
 import { Hero, Pet } from './actor.js';
 import { ground, slope, edge, lv, sm, lerp, mulberry, UG, TR, maskXY, MASKPX, MW, MH, inland, island, grass, zone } from './terrain.js';
@@ -27,7 +27,7 @@ const World = window.World = {
     const c = $('#view'); Engine.init(c); const s = this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(30, innerWidth / innerHeight, .5, 460); s.environment = Engine.env; s.environmentIntensity = .4; s.fog = new T.Fog('#fff', 85, 420);
     this.L = lights(s, { k: 22 }); this.sky = sky(s); this.sea = cloudSea(s, -12, 520); this.clouds(s);
     this.mi = canvasTex(MW, MH); this.mt = canvasTex(TR[0] * 14, TR[1] * 14); this.mt.t.wrapS = this.mt.t.wrapT = T.RepeatWrapping; UG.tI.value = this.mi.t; UG.tR.value = this.mt.t; this.top = island(s); this.grass = grass(s); this.far = scenery(s); this.ray = rays(s); this.fall = new Fall(); s.add(this.fall.m); this.fx = new Parts(800); s.add(this.fx.m); Mirror.init(Engine.r);
-    this.gt = glowTex(); this.pl = Array.from({ length: 4 }, () => { const l = new T.PointLight('#ffb765', 0, 11, 1.5); s.add(l); return l; });
+    this.gt = glowTex(); this.pl = Array.from({ length: EZ ? 2 : 4 }, () => { const l = new T.PointLight('#ffb765', 0, 11, 1.5); s.add(l); return l; });
     this.ring = new T.Mesh(new T.RingGeometry(.9, 1, 64).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { uT: U.time }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;uniform float uT;void main(){float a=atan(p.z,p.x)*3.8197+uT*2.;gl_FragColor=vec4(vec3(1.6,1.25,.7),smoothstep(.1,.2,abs(fract(a)-.5)));}' })); this.ring.visible = false; this.ring.renderOrder = 12; s.add(this.ring);
     this.root = new T.Group(); s.add(this.root); this.blob = new T.Mesh(new T.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: this.gt, color: '#2a1f4a', transparent: true, depthWrite: false, opacity: .5 })); this.blob.renderOrder = 5; s.add(this.blob); this.n = S.night; this.wn = S.season === 'winter' ? 1 : 0; this.renderAll(); this.makeChar(); this.isle = new Isle(this); this.bind(); this.fit(); this.center(S.x, S.y); this.tgt.copy(this.ttgt); if (!S.char) { this.idle = 1; this.n = 1; this.dist = this.tdist = 33; } else this.intro(); Engine.view = this; Engine.lens.uniforms.uFade.value = 1; this.fadeIn = 1;
   },

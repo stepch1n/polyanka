@@ -1,5 +1,5 @@
 // Большой остров: рельеф, берега, гора с уступами, тропинки, земля, трава и каменное дно
-import { T, U, NOISE, NOISE2, noiseTex, CLAY, Build } from './engine.js';
+import { T, U, NOISE, NOISE2, noiseTex, CLAY, Build, EZ as SIMPLE } from './engine.js';
 import { N } from './fx.js';
 export const sm = T.MathUtils.smoothstep, lerp = T.MathUtils.lerp;
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -82,8 +82,8 @@ export function island(scene) {
   return top;
 }
 // Трава живёт вокруг камеры и бесшовно переезжает вместе с ней. Вдали травинка тоньше точки экрана и рябит, поэтому там она шире, ниже и ровнее по цвету (vD)
-export function grass(scene, n = 58000) {
-  const g = new T.InstancedBufferGeometry(), v = [], y = [0, .4, .75, 1], w = [.075, .062, .038, 0]; for (let i = 0; i < 3; i++) v.push(-w[i], y[i], 0, w[i], y[i], 0); v.push(0, 1, 0); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
+export function grass(scene, n = SIMPLE ? 22000 : 58000) {
+  const g = new T.InstancedBufferGeometry(), v = [], y = [0, .4, .75, 1], w = [.075, .062, .038, 0].map(q => q * (SIMPLE ? 1.5 : 1)); for (let i = 0; i < 3; i++) v.push(-w[i], y[i], 0, w[i], y[i], 0); v.push(0, 1, 0); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
   const r = mulberry(5), [W, H] = TR, a = new Float32Array(n * 4), b = new Float32Array(n * 4); let k = 0; while (k < n) { const cx = r() * W, cz = r() * H; for (let q = 0; q < 4 && k < n; q++) { a.set([cx + (r() - .5) * .5, r(), cz + (r() - .5) * .5, .34 + r() * .42], k * 4); b.set([r() * 6.28, r(), r(), r()], k * 4); k++; } }
   const m = new T.MeshStandardMaterial({ roughness: .9, side: T.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, UG, { uSnow: U.snow, uT: U.time, uHero: U.hero, uN: N.n }); s.vertexShader = `attribute vec4 iA,iB;uniform float uT,uSnow;uniform vec3 uHero;varying float vY,vR,vS,vF,vD;${NOISE}${SNOWF}\n` + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(vec3(sin(iB.x)*.25,1.,cos(iB.x)*.25));').replace('#include <begin_vertex>', `vec2 bx=vec2(${F(W)},${F(H)});vec2 w0=mod(iA.xz-uC.xz+bx*.5,bx)-bx*.5+uC.xz;vec2 fb=abs(w0-uC.xz)/bx*2.;vec4 hh=texture2D(tH,muv(w0));vF=texture2D(tZ,muv(w0)).b;float it=texture2D(tI,muv(w0)).r,tr=trk(w0),sn=max(snowAt(w0),smoothstep(12.,14.,hh.r))*max(uSnow,smoothstep(12.,14.,hh.r));float sc=iA.w*(1.-smoothstep(.12,.5,it))*(1.-.65*smoothstep(.1,.7,tr))*smoothstep(iB.w*.8,iB.w*.8+.25,hh.g)*(1.-smoothstep(.8,1.,max(fb.x,fb.y)));sc*=mix(1.,iB.y>.982?1.:0.,smoothstep(.25,.8,sn));sc*=mix(1.,.8,uSnow);
       vD=smoothstep(26.,46.,distance(cameraPosition,vec3(w0.x,hh.r,w0.y)));

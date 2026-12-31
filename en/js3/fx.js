@@ -1,4 +1,4 @@
-import { T, U, NOISE } from './engine.js';
+import { T, U, NOISE, EZ } from './engine.js';
 const cell = 128, SP = { dot: 0, glint: 1, heart: 2, flake: 3, petal: 4, puff: 5, note: 6, zed: 7, spark: 8, ring: 9, leaf: 10, conf: 11, bubble: 12, drop: 13 };
 let atlasT; function atlas() {
   if (atlasT) return atlasT; const c = document.createElement('canvas'); c.width = c.height = cell * 4; const g = c.getContext('2d');
@@ -40,6 +40,7 @@ export class Parts {
 export const glowTex = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.15, 'rgba(255,255,255,.5)'); q.addColorStop(.45, 'rgba(255,255,255,.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); return t; };
 export class Fall {
   constructor(n = 1300, box = [46, 24, 40]) {
+    if (EZ) n = Math.round(n * .45);
     const g = quad(), a = new Float32Array(n * 4), b = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a.set([Math.random() * box[0], Math.random() * box[1], Math.random() * box[2], Math.random()], i * 4); const big = i < n * .02; b.set([big ? .5 + Math.random() * .5 : .05 + Math.random() ** 2 * .15, .5 + Math.random() * .9, Math.random() * 6.28, big ? 0 : Math.random() > .82 ? 3 : 0], i * 4); } g.setAttribute('iA', new T.InstancedBufferAttribute(a, 4)); g.setAttribute('iB', new T.InstancedBufferAttribute(b, 4)); g.instanceCount = n;
     this.u = { tA: { value: atlas() }, uT: U.time, uC: { value: new T.Vector3() }, uBox: { value: new T.Vector3(...box) }, uW: { value: 1 }, uTint: { value: new T.Color('#fff') }, uK: { value: 1 } };
     this.m = new T.Mesh(g, pm({ uniforms: this.u, vertexShader: `attribute vec4 iA,iB;uniform float uT,uW,uK;uniform vec3 uC,uBox,uTint;varying vec2 v;varying vec4 vC;varying float vS,vD;void main(){v=position.xy+.5;float s=mix(1.,iB.y,uW);vec3 p=iA.xyz;p.y-=uT*mix(-.12,1.5,uW)*iB.y;p.x+=uT*.5*uW+sin(uT*.8+iB.z)*.6;p.z+=cos(uT*.6+iB.z*2.)*.6;p=mod(p-uC+uBox*.5,uBox)-uBox*.5+uC;vec3 e=abs(p-uC)/uBox*2.;float f=(1.-smoothstep(.75,1.,max(e.x,max(e.y,e.z))));bool big=iB.x>.45;float r=uT*(iB.y-.9)*1.5+iB.z;float sz=iB.x*mix(big?0.:1.,1.,uW);vec4 q=modelViewMatrix*vec4(p,1.);float near=smoothstep(1.5,5.,-q.z);q.xy+=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy*sz;gl_Position=projectionMatrix*q;vC=vec4(uTint*uK,(big?.16:.9)*f*near*mix(.5+.5*sin(uT*2.+iB.z*9.),1.,uW));vS=iB.w*step(.5,uW);vD=mix(.9,.25,uW);}`, fragmentShader: FRAG })); this.m.frustumCulled = false; this.m.renderOrder = 21;
@@ -79,6 +80,7 @@ export function rays(scene, n = 7, at = [0, 0, 0]) {
 export const Mirror = {
   init(r) { this.r = r; this.rt = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 2 }); this.cam = new T.PerspectiveCamera(); this.tm = new T.Matrix4(); this.u = { tR: { value: this.rt.texture }, uTM: { value: this.tm }, uT: U.time, uN: N.n, uS: N.sun }; },
   render(scene, cam, h, hide = [], q = .5, ev = 2) {
+    if (EZ) { q *= .6; ev = 4; }
     if (this.ls === scene && this.lh === h && (this.k = ((this.k || 0) + 1) % ev)) return; this.ls = scene; this.lh = h; 
     const w = Math.round(innerWidth * q), hh = Math.round(innerHeight * q); if (this.rt.width !== w || this.rt.height !== hh) this.rt.setSize(w, hh); const v = this.cam, p = cam.position, d = new T.Vector3(); cam.getWorldDirection(d); v.position.set(p.x, 2 * h - p.y, p.z); v.up.set(0, 1, 0).applyQuaternion(cam.quaternion); v.up.y *= -1; v.lookAt(v.position.x + d.x, v.position.y - d.y, v.position.z + d.z); v.near = cam.near; v.far = cam.far; v.projectionMatrix.copy(cam.projectionMatrix); v.updateMatrixWorld(); v.matrixWorldInverse.copy(v.matrixWorld).invert();
     this.tm.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
