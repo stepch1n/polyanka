@@ -38,7 +38,7 @@ export function clay(opt = {}, fur = null, tint = null) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       if(uTint.a>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(.22+dot(diffuseColor.rgb,vec3(.3,.6,.1))*1.15),uTint.a);float sn=0.;
       ${fur ? `{vec3 q=vOP*uD;vec3 c=floor(q);float r0=h13(c+7.);vec3 f=fract(q)-.5+(vec3(h13(c+1.),h13(c+2.),h13(c+3.))-.5)*.35;if(r0<vH*.82||length(f)>.64*(1.-vH*.55))discard;diffuseColor.rgb*=mix(.7,1.1,vH)*(.93+.14*r0);}`
-        : `float nz=vn(vWP*2.4);sn=smoothstep(.34,.6,vWN.y+(nz-.5)*.5)*vAux.w*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*vn(vOP*9.)),vec3(.86,.9,.97),sn);`}`)
+        : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y+(vn(vWP*2.4)-.5)*.5)*vAux.w*uSnow;float gk=smoothstep(62.,44.,vViewPosition.z),gn=gk>0.?mix(.5,vn(vOP*9.),gk):.5;diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*gn),vec3(.86,.9,.97),sn);`}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vAux.y,.92,sn);`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*vAux.x*uGlow;`)
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);outgoingLight+=fr*uRim*uRimK*(.3+.7*clamp(vWN.y*.6+.5,0.,1.))*(diffuseColor.rgb*.75+.12);
@@ -54,7 +54,9 @@ const FURS = {}; export const furMat = (len, n, d) => FURS[[len, n, d]] ||= clay
 
 // ---------- Конструктор моделей ----------
 const col = new T.Color(), mt = new T.Matrix4(), q0 = new T.Quaternion(), eu = new T.Euler();
-const cache = {}, geo = (k, f) => cache[k] ||= (() => { let g = f(); g.deleteAttribute('uv'); if (!g.index) g = T.mergeVertices(g, 1e-3); return g; })();
+// LITE: та же модель из меньшего числа граней. Ею рисуются вещи вдалеке и отражения
+export const LITE = { on: 0 };
+const cache = {}, geo = (k, f) => cache[LITE.on ? 'L' + k : k] ||= (() => { let g = f(); g.deleteAttribute('uv'); if (!g.index) g = T.mergeVertices(g, 1e-3); return g; })();
 export class Build {
   constructor(o = {}) { this.g = []; this.parts = []; this.o = { g: 0, q: .72, w: 0, n: 0, ...o }; this.m = new T.Matrix4(); this.lights = []; this.ao = o.ao ?? 1; }
   put(g, c, x = 0, y = 0, z = 0, o = {}) {
@@ -65,16 +67,16 @@ export class Build {
     for (let i = 0; i < n; i++) { col.copy(c1); if (c2) col.lerp(c2, 1 - (e.attributes.position.getY(i) - lo) / (hi - lo + 1e-5)); col.toArray(a, i * 3); b[i * 4] = f('g'); b[i * 4 + 1] = f('q'); b[i * 4 + 2] = f('w'); b[i * 4 + 3] = f('n'); }
     e.setAttribute('color', new T.BufferAttribute(a, 3)); e.setAttribute('aux', new T.BufferAttribute(b, 4)); this.g.push(e); return this;
   }
-  ball(c, r, x, y, z, o = {}) { const s = o.s || [1, 1, 1], d = o.hi || o.lo ? o.hi || 10 : r > .5 ? 28 : r > .16 ? 18 : 10; return this.put(geo('b' + d, () => new T.SphereGeometry(1, d, Math.ceil(d * .7))), c, x, y, z, { ...o, s: s.map(v => v * r) }); }
-  box(c, w, h, d, x, y, z, o = {}) { const r = Math.min(o.b ?? .08, w / 2 - .001, h / 2 - .001, d / 2 - .001); return this.put(geo(`x${w},${h},${d},${r}`, () => new T.RoundedBoxGeometry(w, h, d, Math.min(w, h, d) > .5 ? 3 : r < .03 ? 1 : 2, r)), c, x, y, z, o); }
-  cyl(c, r1, r2, h, x, y, z, o = {}) { const b = Math.min(o.b ?? .05, h / 2.2, Math.max(r1, r2) / 2), sg = o.sg || 24; return this.put(geo(`c${r1},${r2},${h},${b},${sg}`, () => { const p = [[0, 0], [Math.max(.001, r2 - b), 0], [r2, b], [r1, h - b], [Math.max(.001, r1 - b), h], [0, h]]; const pts = [new T.Vector2(0, 0)]; pts.push(new T.Vector2(Math.max(0, r2 - b), 0)); for (let i = 1; i <= 3; i++) { const a = i / 4 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0, r2 - b) + Math.min(b, r2) * Math.sin(a), b - b * Math.cos(a))); } pts.push(new T.Vector2(r2, b), new T.Vector2(r1, h - b)); for (let i = 1; i <= 3; i++) { const a = i / 4 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0, r1 - b) + Math.min(b, r1) * Math.cos(a), h - b + b * Math.sin(a))); } pts.push(new T.Vector2(Math.max(0, r1 - b), h), new T.Vector2(0, h)); return new T.LatheGeometry(pts, sg); }), c, x, y, z, o); }
+  ball(c, r, x, y, z, o = {}) { const s = o.s || [1, 1, 1], d = o.hi || o.lo ? o.hi || 10 : LITE.on ? r > .5 ? 16 : r > .16 ? 10 : 6 : r > .5 ? 28 : r > .16 ? 18 : 10; return this.put(geo('b' + d, () => new T.SphereGeometry(1, d, Math.ceil(d * .7))), c, x, y, z, { ...o, s: s.map(v => v * r) }); }
+  box(c, w, h, d, x, y, z, o = {}) { const r = Math.min(o.b ?? .08, w / 2 - .001, h / 2 - .001, d / 2 - .001); return this.put(geo(`x${w},${h},${d},${r}`, () => new T.RoundedBoxGeometry(w, h, d, LITE.on ? 1 : Math.min(w, h, d) > .5 ? 3 : r < .03 ? 1 : 2, r)), c, x, y, z, o); }
+  cyl(c, r1, r2, h, x, y, z, o = {}) { const b = Math.min(o.b ?? .05, h / 2.2, Math.max(r1, r2) / 2), sg = LITE.on ? Math.min(o.sg || 24, Math.max(r1, r2) > .5 ? 16 : 10) : o.sg || 24, cn = LITE.on ? 1 : 3; return this.put(geo(`c${r1},${r2},${h},${b},${sg}`, () => { const p = [[0, 0], [Math.max(.001, r2 - b), 0], [r2, b], [r1, h - b], [Math.max(.001, r1 - b), h], [0, h]]; const pts = [new T.Vector2(0, 0)]; pts.push(new T.Vector2(Math.max(0, r2 - b), 0)); for (let i = 1; i <= cn; i++) { const a = i / (cn + 1) * Math.PI / 2; pts.push(new T.Vector2(Math.max(0, r2 - b) + Math.min(b, r2) * Math.sin(a), b - b * Math.cos(a))); } pts.push(new T.Vector2(r2, b), new T.Vector2(r1, h - b)); for (let i = 1; i <= cn; i++) { const a = i / (cn + 1) * Math.PI / 2; pts.push(new T.Vector2(Math.max(0, r1 - b) + Math.min(b, r1) * Math.cos(a), h - b + b * Math.sin(a))); } pts.push(new T.Vector2(Math.max(0, r1 - b), h), new T.Vector2(0, h)); return new T.LatheGeometry(pts, sg); }), c, x, y, z, o); }
   cone(c, r, h, x, y, z, o = {}) { return this.cyl(c, o.t ?? .04, r, h, x, y, z, { b: .06, ...o }); }
-  tor(c, R, r, x, y, z, o = {}) { const a = o.arc || Math.PI * 2; return this.put(geo(`t${R},${r},${a}`, () => new T.TorusGeometry(R, r, 10, 32, a)), c, x, y, z, o); }
-  cap(c, r, l, x, y, z, o = {}) { return this.put(geo(`p${r},${l}`, () => new T.CapsuleGeometry(r, l, 6, 14)), c, x, y, z, o); }
-  lathe(c, pts, x, y, z, o = {}) { let A = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A < 0) pts = [...pts].reverse(); return this.put(geo('l' + pts + (o.ld || '') + (o.sg || ''), () => { const g = new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(pts.length * (o.ld || 4)).map(v => (v.x = Math.max(0, v.x), v)), o.sg || 30); return g; }), c, x, y, z, o); }
-  tube(c, pts, r, o = {}) { return this.put(geo('u' + pts + r, () => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), !!o.closed), pts.length * 6, r, 8, !!o.closed)), c, 0, 0, 0, o).ends(c, pts, r, o); }
+  tor(c, R, r, x, y, z, o = {}) { const a = o.arc || Math.PI * 2; return this.put(geo(`t${R},${r},${a}`, () => new T.TorusGeometry(R, r, LITE.on ? 6 : 10, LITE.on ? 18 : 32, a)), c, x, y, z, o); }
+  cap(c, r, l, x, y, z, o = {}) { return this.put(geo(`p${r},${l}`, () => new T.CapsuleGeometry(r, l, LITE.on ? 3 : 6, LITE.on ? 8 : 14)), c, x, y, z, o); }
+  lathe(c, pts, x, y, z, o = {}) { let A = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A < 0) pts = [...pts].reverse(); return this.put(geo('l' + pts + (o.ld || '') + (o.sg || ''), () => { const g = new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(pts.length * (LITE.on ? 2 : o.ld || 4)).map(v => (v.x = Math.max(0, v.x), v)), LITE.on ? Math.min(o.sg || 30, 18) : o.sg || 30); return g; }), c, x, y, z, o); }
+  tube(c, pts, r, o = {}) { return this.put(geo('u' + pts + r, () => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), !!o.closed), pts.length * (LITE.on ? 3 : 6), r, LITE.on ? 5 : 8, !!o.closed)), c, 0, 0, 0, o).ends(c, pts, r, o); }
   ends(c, pts, r, o) { if (!o.closed) { this.ball(c, r, ...pts[0], { ...o, s: null, lo: 1 }); this.ball(c, r, ...pts.at(-1), { ...o, s: null, lo: 1 }); } return this; }
-  ext(c, key, shape, d, x, y, z, o = {}) { const b = o.b ?? .05; return this.put(geo(`e${key},${d},${b}`, () => new T.ExtrudeGeometry(shape(), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 16 }).translate(0, 0, -d / 2)), c, x, y, z, o); }
+  ext(c, key, shape, d, x, y, z, o = {}) { const b = o.b ?? .05; return this.put(geo(`e${key},${d},${b}`, () => new T.ExtrudeGeometry(shape(), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: LITE.on ? 1 : 4, curveSegments: LITE.on ? 6 : 16 }).translate(0, 0, -d / 2)), c, x, y, z, o); }
   // Пятно другого цвета на уже готовой форме
   paint(c, r, x, y, z, o = {}) { const s = o.s || [1, 1, 1], k = new T.Color(c); for (const g of this.g) { const p = g.attributes.position, a = g.attributes.color; for (let i = 0; i < p.count; i++) { const d = Math.hypot((p.getX(i) - x) / r / s[0], (p.getY(i) - y) / r / s[1], (p.getZ(i) - z) / r / s[2]), w = 1 - T.MathUtils.smoothstep(d, .93, 1.07); if (w) { col.fromBufferAttribute(a, i).lerp(k, w); a.setXYZ(i, col.r, col.g, col.b); } } } return this; }
   heart(c, s, x, y, z, o = {}) { return this.ext(c, 'heart', () => { const h = new T.Shape(); h.moveTo(0, -.9); h.bezierCurveTo(-1.5, .1, -.85, 1.1, 0, .4); h.bezierCurveTo(.85, 1.1, 1.5, .1, 0, -.9); return h; }, .35, x, y, z, { b: .16, ...o, s: typeof o.s === 'object' ? o.s : s }); }
@@ -89,8 +91,13 @@ export class Build {
 }
 // Экземпляр модели: одна сетка и живые детали
 export function instance(m, shadow = true) {
-  const g = new T.Group(); if (m.geo) { const a = new T.Mesh(m.geo, CLAY); a.castShadow = a.receiveShadow = shadow; g.add(a); }
+  const g = new T.Group(); g.userData.m = m; if (m.geo) { const a = new T.Mesh(m.geo, CLAY); a.castShadow = a.receiveShadow = shadow; g.add(a); }
   g.userData.anim = m.parts.map((p, i) => { const a = new T.Mesh(p.geo, CLAY); a.castShadow = shadow; a.position.set(...p.pos); g.add(a); return { a, ...p, ph: i * 1.7 + Math.random() * 6 }; }); return g;
+}
+// Дальние вещи переключаются на лёгкую модель, за один проход строится не больше одной новой
+export function lod(L, eye, far) {
+  let made = 0; for (const g of L) { const m = g.userData.m; if (!m?.lite || !g.visible) continue; const e = g.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), s = Math.max(1, m.geo ? m.geo.boundingSphere.radius * Math.hypot(e[0], e[1], e[2]) / 2.5 : 1), on = d > far * s * (g.userData.lo ? .94 : 1); if (!!g.userData.lo === on) continue; if (on && !m.lo) { if (made) continue; made = 1; }
+    const q = on ? m.lite() : m; g.userData.lo = on; if (m.geo) g.children[0].geometry = q.geo; g.userData.anim.forEach((p, i) => p.a.geometry = q.parts[i].geo); }
 }
 export function animate(g, t) {
   for (const p of g.userData.anim) { const a = p.a, s = p.sp || 1, k = p.amp ?? 1, q = t * s + p.ph;
@@ -134,7 +141,8 @@ export const Engine = {
   // Если компьютеру тяжело, картинка чуть уменьшает чёткость, а плавность остаётся
   tune(raw) {
     if (raw > .7) return; raw = Math.min(raw, .12); this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw; const top = Math.min(devicePixelRatio || 1, 1.3);
-    if (this.n > 150 && this.avg > .0195 && this.pr > .8) { if (this.up) this.lock = this.pr; this.pr = Math.max(.8, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
+    const c30 = this.avg > .0322 && this.avg < .0345; if (this.cap) return; if (this.n > 150 && this.was && c30) { this.cap = 1; this.pr = top; this.low = 0; this.rt.dispose(); this.rt.samples = 4; this.n = 0; this.size(); this.draw(); return; } // ровно 30 кадров держит сам браузер (экономия заряда): качество ни при чём
+    if (this.n > 150 && this.avg > .0195 && this.pr > .8) { this.was = c30; if (this.up) this.lock = this.pr; this.pr = Math.max(.8, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
     else if (this.n > 150 && this.avg > .024 && this.low < 2) { this.n = 0; if (++this.low === 1) { this.rt.dispose(); this.rt.samples = 2; } this.lock = this.pr; } // совсем тяжело: проще сглаживание, потом тени через кадр
     else if (this.n > 900 && this.avg < .0172 && this.pr < top && !(this.pr / .9 >= (this.lock || 9) - .01)) { this.pr = Math.min(top, this.pr / .9); this.n = 0; this.up = 1; this.size(); this.draw(); } // холст после смены размера пустой, поэтому кадр рисуем сразу
   }

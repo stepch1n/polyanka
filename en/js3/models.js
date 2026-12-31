@@ -1,4 +1,4 @@
-import { T, Build, PAL as C } from './engine.js';
+import { T, Build, PAL as C, LITE } from './engine.js';
 const GLASS = { g: 1.6, q: .3 }, GLOSS = { q: .28 }, SN = { n: 1 };
 export const M = {};
 const flag = () => { const s = new T.Shape(); s.moveTo(0, .15); s.lineTo(.6, 0); s.lineTo(0, -.18); return s; };
@@ -202,4 +202,4 @@ Object.assign(M, {
 M.c_flowers = at(b => { b.lathe('#ffd0dc', [[0, 0], [.18, .02], [.3, .5], [.6, .95], [0, .8]], 0, 0, 0); [['#ff8fae', 0, 1.25], ['#ffd34d', -.4, 1.1], ['#b9a0f5', .4, 1.1], ['#fff', -.18, 1], ['#ff6f8f', .2, .98]].forEach(([c, x, y], k) => { for (let i = 0; i < 6; i++) b.ball(c, .14, x + Math.cos(i * 1.047) * .17, y + Math.sin(i * 1.047) * .17, .2 + (k > 2) * .2, { s: [1, 1, .6] }); b.ball('#fff0b0', .1, x, y, .3 + (k > 2) * .2); }); M.p_bow(b, 0, .4, .35, .4); });
 const cacheM = {}, SNOWN = { house: 1, nature: 1, decor: .7, furn: .2 };
 export const has = id => !!M[id];
-export function model(id, ...a) { const k = id + a.join(); return cacheM[k] ||= (() => { const it = window.eval('typeof ITEMS!=="undefined"&&ITEMS')[id], b = new Build({ n: it ? 0 : 0 }); if (it && it.cat !== 'pet') { b.o.n = 0; b.snowTop = SNOWN[it.cat]; } if (!M[id]) throw Error('no model ' + id); M[id](b, ...(a.length || !it ? [0, 0, 0, 1, ...a] : [])); const m = b.done(); m.smoke = b.smoke; m.sparks = b.sparks; return m; })(); }
+export function model(id, ...a) { const k = id + a.join(); return cacheM[k] ||= (() => { const mk = () => { const it = window.eval('typeof ITEMS!=="undefined"&&ITEMS')[id], b = new Build({ n: it ? 0 : 0 }); if (it && it.cat !== 'pet') { b.o.n = 0; b.snowTop = SNOWN[it.cat]; } if (!M[id]) throw Error('no model ' + id); M[id](b, ...(a.length || !it ? [0, 0, 0, 1, ...a] : [])); const m = b.done(); m.smoke = b.smoke; m.sparks = b.sparks; return m; }, m = mk(); m.lite = () => m.lo ||= (() => { LITE.on = 1; try { const q = mk(); return !!q.geo === !!m.geo && q.parts.length === m.parts.length ? q : m; } finally { LITE.on = 0; } })(); return m; })(); }
