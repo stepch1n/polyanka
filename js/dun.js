@@ -1,11 +1,13 @@
 // Подземелье: окно сбора. Выбрать класс, позвать друга и войти. Само подземелье в js3/dungeon.js
 const Dun = window.Dun = {
+  // Пока подземелье доделывается, оно открыто только хозяину игры
+  get can() { return !!Acc.me && Acc.me.l === 'admin' && !trial(); },
   go: null, cls: '', rdy: 0, code: '',
   get bows() { return Object.keys(DunInfo.CLS); },
   // Ссылка-приглашение: #k=КОД
   link() { const m = location.hash.match(/^#k=([\w-]+)/); if (!m) return; sessionStorage.setItem('polyanka-dun', Pair.norm(m[1])); history.replaceState(null, '', location.pathname + location.search); },
   async open(code) {
-    if (Visit.on || Games.active || !window.DunInfo) return; const c0 = code || sessionStorage.getItem('polyanka-dun'); sessionStorage.removeItem('polyanka-dun'); this.cls ||= store.get('polyanka-cls') || 'bow'; if (!DunInfo.CLS[this.cls]) this.cls = 'bow'; this.rdy = 0;
+    if (!this.can) { sessionStorage.removeItem('polyanka-dun'); return; } if (Visit.on || Games.active || !window.DunInfo) return; const c0 = code || sessionStorage.getItem('polyanka-dun'); sessionStorage.removeItem('polyanka-dun'); this.cls ||= store.get('polyanka-cls') || 'bow'; if (!DunInfo.CLS[this.cls]) this.cls = 'bow'; this.rdy = 0;
     const b = this.view = UI.sheet('Корни под холмом', '<div></div>', { size: 'm', id: 'dun' }); UI.after = () => { if (!this.on) { this.rdy = 0; if (this.room) { this.room = 0; Duo.leave(); } } }; this._h = ''; if (c0?.length === 8) await this.enter(c0); this.draw(); clearInterval(this.iv); this.iv = setInterval(() => { if (!b.isConnected) return clearInterval(this.iv); this.draw(1); }, 400);
   },
   async enter(c) { this.code = c; this.room = 1; await Duo.enter(c, 0); this.put(); },
