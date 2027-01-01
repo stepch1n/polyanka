@@ -2,6 +2,7 @@
 import { T, U, CLAY, Build, instance } from './engine.js';
 import { model } from './models.js';
 import { Fisher } from './fishing.js';
+import { Rides } from './wonders.js';
 import { ground, edge, slope, lerp, LAKE } from './terrain.js';
 const D = n => window.eval(n), TAU = Math.PI * 2;
 const DIG = [[-70, 4], [20, 40], [70, 14], [-36, 44], [36, -44], [-76, -36], [14, 28], [64, -30], [-18, 40], [-52, -56], [30, 22], [-64, 48], [74, -36], [-38, 6]];
@@ -25,7 +26,7 @@ export const Life = {
     this.place(I);
     I.w_rainbow = () => { const g = new T.Group(), c = ['#ff7f9f', '#ffb35c', '#ffe27a', '#a3e59a', '#8fd0ff', '#c3a4ff']; c.forEach((q, i) => { const m = new T.Mesh(new T.TorusGeometry(92 - i * 2.2, 1.12, 8, 80, Math.PI), new T.MeshBasicMaterial({ color: q, transparent: true, opacity: .42, depthWrite: false, fog: false })); g.add(m); }); g.position.set(0, -14, -96); I.root.add(g); this.rb = g; return g; };
     I.w_fireflies = () => { this.ff = 1; return this; };
-    const old = ['balloons', 'ferris', 'bigtree', 'garlands', 'train', 'rainbow', 'fireflies']; I.syncWonders = () => { for (const k of old) if (D('isl')('won')[k] && !I.w[k]) I.w[k] = I['w_' + k](); }; I.syncWonders();
+    Rides.init(I); const old = ['balloons', 'ferris', 'bigtree', 'garlands', 'rainbow', 'fireflies', 'carousel', 'dance', 'aurora', 'dragon', 'train', 'rslide']; I.syncWonders = () => { for (const k of old) if (D('isl')('won')[k] && !I.w[k]) I.w[k] = I['w_' + k](); Rides.r.train?.replan(); }; I.syncWonders();
   },
   place(I) { const s = I.digSpot(); this.x.visible = !!s && !D('Visit').on; if (!s) return; this.x.position.set(s[0], ground(...s) + .05, s[1]); this.dig.x = s[0]; this.dig.z = s[1]; this.dig.y = ground(...s); },
   unearth(I) { const W = I.W, h = W.hero, s = I.digSpot(); if (!s || this.dg) return; this.dg = 1; h.a = Math.atan2(s[0] - W.pos().x, s[1] - W.pos().z); let n = 0; const y = ground(...s), iv = setInterval(() => { Sound.play('tap'); W.act3.squash(.6); W.fx.burst(12, () => ({ x: s[0], y: y + .2, z: s[1], vx: rnd(-2, 2), vy: rnd(3, 6), vz: rnd(-2, 2), g: 14, life: .8, s0: .35, s1: .2, sp: 'dot', c: pick(['#a5744f', '#8a5a3e', '#fff']) })); if (++n < 5) return; clearInterval(iv); this.dg = 0; const o = D('isl')('dig'); o.n = (o.n || 0) + 1; o.t = Date.now(); W.fx.sparkle(s[0], y + 1, s[1], 40, '#ffd34d', 1.4); D('found')('Клад!', o.n % 3 === 0 ? [D('rollThing')('catch')] : [], 40 + rint(0, 6) * 5, 'Следующий крестик появится на карте чуть позже.'); this.place(I); }, 260); },
