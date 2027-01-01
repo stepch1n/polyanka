@@ -109,11 +109,11 @@ export class Core {
   boom(p, x, z, r, d, o = {}) { let n = 0; for (const m of [...this.M]) if (m.hp > 0 && !m.hid && hy(m.x - x, m.z - z) < r + MOB[m.k].r) { this.hit(p, m, d, { ...o, cx: x, cz: z }); n++; } return n; }
   bolt(p, a, o) { this.B.push({ p, x: p.x + sin(a) * .7, z: p.z + cos(a) * .7, a, v: 20, life: .75, r: .5, hit: new Set(), ...o }); }
   attack(p, q, own) {
-    const D = this.dm(p), U = p.up, a = q.a; p.a = a; p.act = { i: 9, t: 0 }; p.cmb = (p.cmb || 0) + 1; this.ev('cast', { p, i: 9, ...q });
+    const D = this.dm(p), U = p.up, a = q.a; p.a = a; p.act = { i: 9, t: 0 }; p.cmb = (p.cmb || 0) + 1; const big = U.has('wide'), cr = p.cmb % 3 === 0, sw = p.sw = p.c === 'tank' ? [big ? 3.6 : 2.9, big ? 1.5 : 1.15] : [cr && big ? 3.8 : 2.8, cr ? 1.4 : 1]; this.ev('cast', { p, i: 9, ...q });
     if (p.c === 'bow') { const k = U.has('four') && p.cmb % 4 === 0, n = this.buff(p, 'dbl') ? 2 : 1; for (let i = 0; i < n; i++) this.bolt(p, a + (i - (n - 1) / 2) * .12, { own, d: 10.5 * D * (k ? 2.1 : 1), v: 24, life: .55, k: k ? 'arrow2' : 'arrow', pi: U.has('pi') }); }
     if (p.c === 'mage') { const e = p.bf.emp; if (e && --e.emp <= 0) delete p.bf.emp; this.bolt(p, a, { own, d: 14.5 * D * (e ? 1.7 : 1), v: 17, life: .65, k: e ? 'spark2' : 'spark', ex: U.has('wide') ? 2.1 : 1.3, ch: U.has('jump') ? 1 : 0, chk: .45, dot: U.has('burn') ? 4 : 0 }); }
-    if (p.c === 'tank' && own) { const w = U.has('wide'), n = this.arc(p, w ? 3.6 : 2.9, w ? 1.5 : 1.15, 12.5 * D, { push: .35, stun: U.has('ring') && p.cmb % 3 === 0 ? .7 : 0 }); if (n && U.has('leech')) this.give(p, 2.3, 0); }
-    if (p.c === 'war') { const k = p.cmb % 3 === 0, w = k && U.has('wide'); if (own) { const n = this.arc(p, w ? 3.8 : 2.8, k ? 1.4 : 1, (k ? w ? 22 : 15 : 9) * D, { push: k ? .5 : 0 }); if (n) this.give(p, .5 + (U.has('leech') ? 1.2 : 0), 0); } }
+    if (p.c === 'tank' && own) { const n = this.arc(p, sw[0], sw[1], 12.5 * D, { push: .35, stun: U.has('ring') && p.cmb % 3 === 0 ? .7 : 0 }); if (n && U.has('leech')) this.give(p, 2.3, 0); }
+    if (p.c === 'war') { const k = p.cmb % 3 === 0, w = k && U.has('wide'); if (own) { const n = this.arc(p, sw[0], sw[1], (k ? w ? 22 : 15 : 9) * D, { push: k ? .5 : 0 }); if (n) this.give(p, .5 + (U.has('leech') ? 1.2 : 0), 0); } }
     if (p.c === 'heal') this.bolt(p, a, { own, d: 10.5 * D * (U.has('four') ? 1.3 : 1), v: 14, life: .95, k: 'glow', home: 1, lh: U.has('leech') ? 3 : 1.5 });
   }
   // Умение: у хозяина с уроном (own), у второго только картинка
