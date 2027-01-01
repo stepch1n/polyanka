@@ -18,6 +18,7 @@ import './models8.js';
 import './models9.js';
 import './fantasy.js';
 import './fantasy2.js';
+import './fantasy3.js';
 import './badger.js';
 import './elder.js';
 import './paid.js';
