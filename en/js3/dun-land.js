@@ -1,15 +1,16 @@
 import { T, CLAY, K, EZ } from './engine.js';
 import { model } from './models.js';
-import { SCN } from './island.js';
-import { n2 } from './terrain.js';
+import { SCN, n2 } from './veil.js';
 import { AREA, BOX, sdf, gy } from './dun-map.js';
 import { TH, TK, mix } from './dun-art.js';
 import { COLR } from './fairy.js';
 const sm = T.MathUtils.smoothstep, hy = Math.hypot, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const yard = (x, z) => { let k = 0; for (const A of AREA) { const d = hy(x - A.x, z - A.z) - A.r; if (d < 5) k = Math.max(k, 1 - sm(d, 2.7, 5)); } return k; };
 export const edge = (x, z) => { const d = sdf(x, z); return d < -6 ? d : d + .95 + 1.65 * yard(x, z); };
-export function land(t) {
-  const S = EZ ? 1.2 : .8, nx = Math.ceil(BOX.nx * BOX.s / S), nz = Math.ceil(BOX.nz * BOX.s / S), E = new Float32Array((nx + 1) * (nz + 1)), X = i => BOX.x0 + i * S, Z = j => BOX.z0 + j * S, at = (i, j) => E[j * (nx + 1) + i]; for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) E[k] = edge(X(i), Z(j)) || 1e-4;
+const MAP = { x0: BOX.x0, z0: BOX.z0, w: BOX.nx * BOX.s, d: BOX.nz * BOX.s, edge, sdf, gy, yard, mix };
+export function land(t, q = MAP) {
+  const { edge, sdf, gy, yard, mix } = q;
+  const S = EZ ? 1.2 : .8, nx = Math.ceil(q.w / S), nz = Math.ceil(q.d / S), E = new Float32Array((nx + 1) * (nz + 1)), X = i => q.x0 + i * S, Z = j => q.z0 + j * S, at = (i, j) => E[j * (nx + 1) + i]; for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) E[k] = edge(X(i), Z(j)) || 1e-4;
   const CH = Math.round(24 / S), W = new Map(), next = new Map(), pt = {}, chunk = (i, j) => { const k = Math.floor(i / CH) * 999 + Math.floor(j / CH); let c = W.get(k); if (!c) W.set(k, c = { P: [], N: [], C: [], A: [], I: [], m: new Map(), n: 0 }); return c; }, P = TK.map(k => TH[k].f.map(c => new T.Color(c))), a = new T.Color(), b = new T.Color(), c3 = new T.Color(), st = new T.Color(COLR.stone), bk = new T.Color(COLR.brick), b2 = new T.Color(COLR.brick2);
   const tone = (o, n, w) => { o.setRGB(0, 0, 0); for (let i = 0; i < 6; i++) if (w[i] > .01) { o.r += P[i][n].r * w[i]; o.g += P[i][n].g * w[i]; o.b += P[i][n].b * w[i]; } return o; };
   const vert = (c, x, y, z, n, q, kd) => { c.P.push(x, y, z); c.N.push(...n); c.C.push(q.r, q.g, q.b); c.A.push(0, kd, 0, 0); return c.n++; };

@@ -3,9 +3,9 @@ const A = (n, d, cd, f, ...u) => ({ n, d, cd, fx: f, u });
 export const CLS = {
   bow: { n: 'Archer', hp: 128, sp: 5.9, rg: 12, pw: 1, d: 'Shoots from afar, sets traps and slips away from danger', hard: 1 },
   mage: { n: 'Mage', hp: 132, sp: 5.6, rg: 10.5, pw: 1, d: 'Blasts crowds, freezes enemies and pulls them together', hard: 3 },
-  tank: { n: 'Tank', hp: 165, sp: 5.7, rg: 2.9, arm: .15, pw: .74, d: 'Takes the hits and covers a friend', hard: 1 },
+  tank: { n: 'Tank', hp: 165, sp: 5.7, rg: 2.9, arm: .15, pw: .74, d: 'Soaks up hits and holds the line', hard: 1 },
   war: { n: 'Warrior', hp: 136, sp: 6, rg: 2.8, arm: .1, pw: 1, d: 'Charges into the crowd and cuts everyone down', hard: 2 },
-  heal: { n: 'Healer', hp: 116, sp: 5.7, rg: 11, pw: .9, d: 'Heals you both, puts enemies to sleep and calls trees to help', hard: 2 }
+  heal: { n: 'Healer', hp: 116, sp: 5.7, rg: 11, pw: .9, d: 'Heals, puts enemies to sleep and calls trees for help', hard: 2 }
 };
 export const ATTACK = { bow: ['Arrow', 'A quick shot', .45], mage: ['Spark', 'A small burst', .6], tank: ['Hammer', 'A wide swing', .7], war: ['Blade', 'Three hits in a row, the third is the strongest', .42], heal: ['Firefly', 'Follows an enemy and heals whoever needs it most', .55] };
 export const SKILL = {
@@ -32,7 +32,7 @@ export const SKILL = {
     A('Ray of Dawn', 'A wide ray hits everyone in its path', 24, [{ k: 'bolt', n: 1, d: 96, v: 34, life: .8, r: 1.7, pi: 1, vis: 'ray' }], up('Dazzling Light', 'Those hit take a quarter more damage', s => { s.fx[0].vul = 25; }), up('Focus', 'Your other skills come back 4 seconds sooner', s => { s.fx.push({ k: 'cdr', v: 4 }); }))
   ],
   tank: [
-    A('War Cry', 'All enemies run at you while you\'re shielded', 9, [{ k: 'nova', r: 10, d: 4, taunt: 1, c: '#ffd98a' }, { k: 'give', sh: 36 }], up('Shared Shield', 'Your friend gets a shield too, and yours is stronger', s => { s.fx[1].sh = 46; s.fx.push({ k: 'share', sh: 28, r: 99 }); }), up('Fighting Spirit', 'You hit harder for 5 seconds', s => { s.fx.push({ k: 'buff', id: 'morale', T: 5, dm: .3 }); })),
+    A('War Cry', 'All enemies run at you while you\'re shielded', 9, [{ k: 'nova', r: 10, d: 4, taunt: 1, c: '#ffd98a' }, { k: 'give', sh: 36 }], up('Thick shield', 'The shield is much stronger', s => { s.fx[1].sh = 46; s.fx.push({ k: 'share', sh: 28, r: 99 }); }), up('Fighting Spirit', 'You hit harder for 5 seconds', s => { s.fx.push({ k: 'buff', id: 'morale', T: 5, dm: .3 }); })),
     A('Shield Throw', 'The shield bounces between enemies and angers them', 7, [{ k: 'bolt', n: 1, d: 22, v: 22, life: .5, r: .6, ch: 2, chk: 1, taunt: 1, vis: 'disk' }], up('Two more bounces', 'Reaches up to five enemies', s => { s.fx[0].ch = 4; }), up('Ringing Edge', 'Stuns each of them', s => { s.fx[0].stun = .8; })),
     A('Root Grip', 'Pulls everyone around to you', 9, [{ k: 'nova', r: 7.5, d: 14, push: -5, slow: 1, c: '#a8e08a' }], up('Strong Roots', 'Those pulled can\'t move', s => { s.fx[0].stun = 1.2; }), up('Follow-up', 'Hits everyone nearby at once', s => { s.fx.push({ k: 'zone', at: 'self', r: 3.4, T: .3, d: 26, vis: 'quake' }); })),
     A('Ram', 'A dash that stuns', 7, [{ k: 'dash', dir: 'fwd', len: 6, t: .32, d: 20, hr: 1.4, stun: 1.3, push: 1, inv: 1 }], up('Wide Ram', 'Hits more enemies and stuns longer', s => { s.fx[0].hr = 2.5; s.fx[0].stun = 2; }), up('Running Start', 'Farther, stronger and more often', s => { s.cd = 5.5; s.fx[0].len = 8; s.fx[0].d = 32; })),
@@ -54,7 +54,7 @@ export const SKILL = {
     A('Blade Storm', 'Blades fly around you for 4 seconds', 30, [{ k: 'zone', at: 'self', fol: 1, r: 4.6, T: 4, n: 14, d: 11, push: -.35, vis: 'blades' }], up('Long Storm', 'They fly 2 seconds longer', s => { s.fx[0].T = 6; s.fx[0].n = 21; }), up('Steel Circle', 'You take less damage while they fly', s => { s.fx.push({ k: 'buff', id: 'steel', T: 4.5, arm: .35 }); }))
   ],
   heal: [
-    A('Living Water', 'Heals you and your friend', 7, [{ k: 'give', h: 20 }, { k: 'share', h: 20, r: 12 }], up('Dewdrops', 'Also gives a shield', s => { s.fx[0].sh = 18; s.fx[1].sh = 18; }), up('Hot Spring', 'Burns nearby enemies', s => { s.fx.push({ k: 'nova', r: 4, d: 25, c: '#ffc8a0' }); })),
+    A('Living Water', 'Restores health', 7, [{ k: 'give', h: 20 }, { k: 'share', h: 20, r: 12 }], up('Dewdrops', 'Also gives a shield', s => { s.fx[0].sh = 18; s.fx[1].sh = 18; }), up('Hot Spring', 'Burns nearby enemies', s => { s.fx.push({ k: 'nova', r: 4, d: 25, c: '#ffc8a0' }); })),
     A('Sunbeam', 'Pierces enemies and heals you a little', 5, [{ k: 'bolt', n: 1, d: 34, v: 26, life: .7, r: .9, pi: 1, vis: 'ray' }, { k: 'give', h: 7 }], up('Three Rays', 'Fanned out, each a bit weaker', s => { s.fx[0].n = 3; s.fx[0].w = .3; s.fx[0].d *= .75; }), up('Dazzle', 'Enemies slow to a crawl and take more damage', s => { s.fx[0].slow = 1; s.fx[0].vul = 15; })),
     A('Helper Flower', 'Grows beside you, heals you both and shoots', 14, [{ k: 'pet', T: 13, rate: 1, d: 8, rg: 9, h: 3, hr: 5, vis: 'flower' }], up('Lush Flower', 'Heals more', s => { s.fx[0].h = 5; s.fx[0].hr = 6.5; }), up('Thorny Flower', 'Shoots twice as often', s => { s.fx[0].rate = .5; })),
     A('Flowerbed', 'Flowers heal friends and sting foes', 11, [{ k: 'zone', at: 'self', r: 3.6, T: 7, n: 14, d: 4.4, h: 2.2, slow: 1, vis: 'bloom' }], up('Big Flowerbed', 'The circle is wider and lasts longer', s => { Object.assign(s.fx[0], { r: 4.8, T: 9, n: 18 }); }), up('Nettle', 'Stings two and a half times harder', s => { s.fx[0].d *= 2.5; })),

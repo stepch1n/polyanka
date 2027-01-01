@@ -1,32 +1,13 @@
+let S = null;
+const SKEY = 'twisle-hollow', fresh = () => ({ v: 2, cls: '', name: '', coins: 0, inv: { chair: 2, table: 1, t_rug: 1 }, isl: {}, runs: 0, brew: {}, vs: 100, vm: 70, t: 0 });
+const isl = k => (S.isl ||= {})[k] ||= {};
 const Keep = {
-  keyOf: g => 'polyanka:' + Acc.tag() + g, giftKey: () => 'polyanka-gift' + (Acc.tag() && ':' + Acc.tag().slice(0, -1)), preKey: g => 'polyanka-before:' + Acc.tag() + g,
-  key() { return this.keyOf(G?.id || 'solo'); }, off: false, warned: false,
   db() { return this._db ||= new Promise(ok => { try { const q = indexedDB.open('twisle-px', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch { ok(null); } setTimeout(() => ok(null), 1500); }); },
   async get(k) { const d = await this.db(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); } catch { ok(null); } setTimeout(() => ok(null), 1500); }); },
-  async put(k, v) { const d = await this.db(); if (!d) return false; return new Promise(ok => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(JSON.parse(JSON.stringify(v)), k); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); } catch { ok(false); } }); },
-  async del(k) { localStorage.removeItem(k); const d = await this.db(); if (d) await new Promise(ok => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = t.onerror = t.onabort = () => ok(); } catch { ok(); } }); },
-  good: s => !!s && typeof s === 'object' && Array.isArray(s.placed) && Array.isArray(s.closet) && !!s.inv,
-  async read(k) { const a = store.get(k); if (this.good(a)) return a; const b = await this.get(k); if (this.good(b)) { this.saved = 1; store.set(k, b); return b; } return null; },
-  write() {
-    if (this.off) return; const ok = store.set(this.key(), S);
-    if (!ok && !this.warned) { this.warned = true; setTimeout(() => UI.toast('The browser won\'t store the game, your glade is saved only in your account'), 600); }
-    clearTimeout(this._w); this._w = setTimeout(() => this.copy(), 1500); Acc.touch();
-  },
-  copy() { if (this.off || !S?.char) return; this.put(this.key(), S); if (G && !trial()) this.put(this.giftKey(), G); },
-  init() {
-    addEventListener('keydown', e => { if (e.code === 'KeyS' && (e.metaKey || e.ctrlKey) && !e.altKey && Acc.me && S?.char) { e.preventDefault(); if (!e.repeat) Acc.now(); } });
-    try { navigator.storage?.persist?.().catch(() => {}); } catch {}
-    const last = () => { if (S?.char && !this.off) { save(); this.copy(); } };
-    addEventListener('pagehide', last); document.addEventListener('visibilitychange', () => { if (document.hidden) last(); });
-    addEventListener('storage', e => { if (e.key === COPY + Acc.K && !this.off && !trial() && (store.get(Acc.K)?.u || '') !== Acc.u) { this.off = true; return location.reload(); } if (e.key !== this.key() || !e.newValue || this.off || !S?.char) return; this.off = true; const b = UI.sheet('The game is open in another tab', '<p>To keep everything safe, the glade only saves there. Close this tab or continue here.</p><div class="center mt"><button class="btn">Play here</button></div>', { size: 's', lock: 1 }); $('.btn', b).onclick = () => location.reload(); });
-    if (this.saved) setTimeout(() => UI.toast('Glade restored from the spare copy'), 2500);
-  },
-  line: s => `${CHARS[s.char]?.n || 'Friend'} ${s.name ? `«${esc(s.name)}»` : ''}, wins: ${+s.total || 0}, items on the glade: ${s.placed.length}, ${new Date(+s.t || 0).toLocaleString('en', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`,
-  async apply(d, k, now) {
-    this.off = true; clearTimeout(this._w); if (now) store.set(this.preKey(d.g), now); if (!Acc.tag()) Acc.owner(d.g, null);
-    const s = { ...fresh(), ...d.s }; if (!store.set(k, s)) { this.off = false; return UI.toast('The browser won\'t let the glade be saved'); } await this.put(k, s);
-    if (d.g !== (G?.id || 'solo')) await this.gift(d.gift); 
-    location.reload();
-  },
-  async gift(g) { const k = this.giftKey(); if (g) { store.set(k, g); await this.put(k, g); } else await this.del(k); history.replaceState(null, '', location.pathname + location.search); },
+  async put(k, v) { const d = await this.db(); if (!d) return; try { d.transaction('kv', 'readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(v)), k); } catch { } },
+  good: s => !!s && typeof s === 'object' && s.v === 2 && !!s.inv && typeof s.coins === 'number',
+  async load() { const a = store.get(SKEY), b = await this.get(SKEY), L = [a, b].filter(this.good).sort((x, y) => (y.t || 0) - (x.t || 0)); S = { ...fresh(), ...L[0] }; S.brew ||= {}; },
+  wipe() { this.off = 1; localStorage.removeItem(SKEY); return this.put(SKEY, null); }
 };
+const save = () => { if (!S || Keep.off) return; S.t = Date.now(); store.set(SKEY, S); clearTimeout(Keep.tm); Keep.tm = setTimeout(() => Keep.off || Keep.put(SKEY, S), 800); };
+const freeCount = id => S.inv[id] || 0, gain = id => { S.inv[id] = freeCount(id) + 1; }, ownsAny = id => freeCount(id) + Home.count(id) > 0;

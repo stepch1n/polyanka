@@ -12,11 +12,11 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
-const LANG = { id: 'en', to: '../', name: 'Русский', go() { if (typeof save === 'function' && S?.char && !Keep.off) save(); location.href = this.to + (/podarok/.test(location.pathname) ? 'podarok.html' : '') + location.hash; } };
+const LANG = { id: 'en', to: '../', name: 'Русский', go() { save(); location.href = this.to + location.hash; } };
 const Sound = {
   ac: null, on: true, music: true, timer: null, vs: 1, vm: 1,
   get out() { if (!this._o) { this._o = this.ac.createGain(); this._o.gain.value = this.vs; this._o.connect(this.ac.destination); } return this._o; },
-  lev: k => clamp(+(S[k] ?? (S[k === 'vm' ? 'music' : 'sound'] ? 100 : 0)) || 0, 0, 100),
+  lev: k => clamp(+(S?.[k] ?? 100) || 0, 0, 100),
   level() { const s = this.lev('vs'), m = this.lev('vm'); this.vs = (s / 100) ** 1.6; this.vm = (m / 100) ** 1.6; this.on = s > 0; if (this._o) this._o.gain.setTargetAtTime(this.vs, this.ac.currentTime, .03); window.Music?.vol(); const was = this.music; this.music = m > 0; if (this.ac && was !== this.music) this.music ? this.startMusic() : this.stopMusic(); },
   wake() {
     if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; this.ac = new A(); }
@@ -48,28 +48,3 @@ const Sound = {
   },
   startMusic() {}, stopMusic() {} 
 };
-const Codec = {
-  b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
-  un64(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); },
-  async pipe(u8, S) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(S)).arrayBuffer()); },
-  async pack(o) {
-    const raw = new TextEncoder().encode(JSON.stringify(o));
-    if (window.CompressionStream) try { return 'z' + this.b64(await this.pipe(raw, new CompressionStream('deflate'))); } catch {}
-    return 'r' + this.b64(raw);
-  },
-  async unpack(s) {
-    let u = this.un64(s.slice(1));
-    if (s[0] === 'z') u = await this.pipe(u, new DecompressionStream('deflate'));
-    return JSON.parse(new TextDecoder().decode(u));
-  }
-};
-const GAME_LIST = [
-  ['organizer', 'Organizer', '🧺'], ['memory', 'Find the pair', '🃏'], ['match3', 'Match three', '🍬'], ['catch', 'Catch the gifts', '🎁'],
-  ['snake', 'Duckling train', '🐥'], ['jump', 'Hop-hop', '☁️'], ['run', 'Jolly sled', '🛷'], ['sweet', 'Sweet shelf', '🧁'],
-  ['balloons', 'Pop the balloon', '🎈'], ['simon', 'Forest choir', '🎵'], ['odd', 'Odd one out', '🔍'], ['cake', 'Pastry shop', '🎂'],
-  ['fishing', 'Ice fishing', '🎣'], ['tower', 'Gift tower', '🏗️'], ['bubbles', 'Christmas baubles', '🔮'], ['snowballs', 'Snowballs', '⛄'],
-  ['garland', 'Garland', '💡'], ['words', 'Warm words', '📖'], ['dance', 'Pajama dance', '💃'], ['sort', 'Balls in jars', '🫙'],
-  ['clean', 'House cleaning', '🧹'], ['cafe', 'Meadow café', '☕'], ['golf', 'Mini golf', '⛳'], ['bricks', 'Ice bricks', '🧊'],
-  ['flight', 'Balloon flight', '🎈'], ['store', 'Gift storeroom', '📦'], ['glow', 'Night fireflies', '✨'], ['pack', 'Gift packing', '🎀'],
-  ['nono', 'Nonograms', '🖼️'], ['beam', 'Sunbeams', '🌞'], ['stars', 'Constellations', '✨']
-];

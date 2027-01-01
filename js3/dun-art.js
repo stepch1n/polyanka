@@ -2,7 +2,7 @@
 import { T, U, Build } from './engine.js';
 import { WEAR } from './actor.js';
 import { D as def } from './models4.js';
-import { n2 } from './terrain.js';
+import { n2 } from './veil.js';
 import { AREA, sdf, gy } from './dun-map.js';
 const TAU = Math.PI * 2, H2 = Math.PI / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = T.MathUtils.smoothstep, hy = Math.hypot, sd = f => { f(-1); f(1); };
 const spikes = (b, c, n, R, y, l, o = {}) => { for (let i = 0; i < n; i++) { const u = 1 - (i + .5) / n * (o.h || 1.1), r = Math.sqrt(Math.max(0, 1 - u * u)), a = i * 2.4; b.cone(c, l * .3, l, Math.sin(a) * r * R * .9, y + u * R * .9, Math.cos(a) * r * R * .9, { r: [Math.cos(a) * r * 1.5, 0, -Math.sin(a) * r * 1.5], b: .01, t: .01, q: .5 }); } };

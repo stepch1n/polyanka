@@ -1,8 +1,0 @@
-// Линейные значки превращаются в пиксельные: значок рисуется в сетку 24 на 24, и каждая закрашенная клетка становится квадратом
-(() => {
-  const cache = {}, N = 24, todo = new Set();
-  const grid = (html, cb) => { if (cache[html]) return cache[html].then(cb); (cache[html] = new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let p = ''; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (d[(y * N + x) * 4 + 3] < 118) continue; let w = 1; while (x + w < N && d[(y * N + x + w) * 4 + 3] >= 118) w++; p += `M${x} ${y}h${w}v1h-${w}z`; x += w; } ok(p); }; im.onerror = () => ok(''); im.src = 'data:image/svg+xml,' + encodeURIComponent(html); })).then(cb); };
-  const one = s => { if (s.dataset.px || s.getAttribute('viewBox') !== '0 0 24 24') return; s.dataset.px = 1; const k = s.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', N); k.setAttribute('height', N); k.setAttribute('style', 'color:#000'); k.removeAttribute('class'); grid(k.outerHTML.replace(/currentColor/g, '#000'), p => { if (!p) return; s.innerHTML = `<path d="${p}"/>`; s.setAttribute('fill', 'currentColor'); s.setAttribute('stroke', 'none'); s.setAttribute('shape-rendering', 'crispEdges'); }); };
-  const scan = n => { if (n.nodeType !== 1) return; if (n.localName === 'svg') one(n); else n.querySelectorAll('svg').forEach(one); };
-  new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(scan))).observe(document.documentElement, { childList: true, subtree: true }); scan(document.documentElement);
-})();

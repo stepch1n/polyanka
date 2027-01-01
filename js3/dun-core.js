@@ -83,17 +83,6 @@ export class Core {
   free(x, z, r = .45) { if (sdf(x, z) < r) return false; if (this.bs >= 0) { const A = AREA[this.bs]; if (hy(x - A.x, z - A.z) > A.r - r + .2) return false; } for (const o of this.O) if (hy(x - o[0], z - o[1]) < o[2] + r) return false; return !this.shutAt(x, z, r); }
   walk(o, dx, dz, r) { const n = Math.max(1, Math.ceil(hy(dx, dz) / .3)); let hit = 0; for (let i = 0; i < n; i++) { const x = o.x + dx / n, z = o.z + dz / n; if (this.free(x, z, r)) { o.x = x; o.z = z; } else { hit = 1; const a = Math.atan2(dx, dz), l = hy(dx, dz) / n; for (const s of [.5, -.5, 1, -1, 1.45, -1.45]) { const X = o.x + sin(a + s) * l, Z = o.z + cos(a + s) * l; if (this.free(X, Z, r)) { o.x = X; o.z = Z; break; } } } } return hit; }
   clear(s, X, Z, r = .2) { const d = hy(X - s.x, Z - s.z), n = Math.ceil(d / .8); for (let i = 1; i < n; i++) { const x = s.x + (X - s.x) * i / n, z = s.z + (Z - s.z) * i / n; if (sdf(x, z) < r || this.shutAt(x, z, 0)) return 0; } return 1; }
-  // ---------- Сообщения второму ----------
-  send(...a) { this.out.push([this.sq++, ...a]); if (this.out.length > 60) this.out.splice(0, this.out.length - 60); }
-  got(e, i) { const [, k, a, b, c, d, f, g, h] = e, p = this.P[i]; if (!p) return; switch (k) {
-    case 1: if (a >= 0 && a <= 9) { const s = { x: b / 10, z: c / 10, a: d / 100, tx: f / 10, tz: g / 10 }; a === 9 ? this.attack(p, s, 0) : p.sp[a] && this.run(p, a, p.sp[a], s, 0); } break;
-    case 2: { const m = this.M.find(m => m.id === a); if (m && this.host) this.apply(m, cl(b / 10, 0, 1200), { stun: cl(c / 10, 0, 4), slow: d & 1, taunt: d & 2, ice: d & 4, push: cl(f / 10, -8, 8), dot: cl(g / 10, 0, 30), vul: cl(h || 0, 0, 40) }, i); break; }
-    case 3: if (!this.host && AK[a]) this.strike(AK[a], b, c / 10, d / 10, f / 100, g, 1); break;
-    case 4: this.P.forEach(q => q.mine && this.give(q, cl(a, 0, 400), cl(b, 0, 200), c / 10)); break;
-    case 5: if (this.host) this.use(a, i, b); break; case 6: this.P.forEach(q => q.mine && q.dn && this.rise(q, .45)); break;
-    case 7: this.ev('ping', { x: a / 10, z: b / 10, p }); break; case 8: if (this.host) this.cage(p); break;
-    case 9: this.ev('take', { n: a }); break; case 10: if (!this.host && HZ[a]) this.hazard(HZ[a], b / 10, c / 10, d / 100, f, g, h, 1); break;
-    case 11: { const m = this.M.find(m => m.id === a); if (m) { m.hp = 0; m.dead = 1; this.ev('die', { m, p: this.P[b] }); if (c) this.drop(m.x, m.z); this.kill(m, b); } break; } } }
   // ---------- Игрок ----------
   has(p, s) { return p.eq[p.set][s] >= 0; }
   carry(p) { return this.L.find(l => l.by === p.i); }
@@ -103,7 +92,7 @@ export class Core {
   cast(p, s) {
     if (p.dn || p.held || p.dash || this.carry(p)) return 0; const k = s === 9 ? 9 : p.eq[p.set][s], S = p.sp[k]; if (k < 0 || p.cd[k] > 0 || k < 9 && !S) return 0; const q = { a: p.in.a ?? p.a, tx: p.in.tx ?? p.x + sin(p.a) * 6, tz: p.in.tz ?? p.z + cos(p.a) * 6, x: p.x, z: p.z };
     if (k < 9) { const leap = S.fx.find(f => f.leap); Object.assign(q, this.lim(p, q, leap ? leap.len : S.fx.some(f => f.k === 'mine') ? 7 : 12)); if (leap) { const m = this.near(p, 8, q.a, 1); if (m) { const A = Math.atan2(m.x - p.x, m.z - p.z), D = cl(hy(m.x - p.x, m.z - p.z) - MOB[m.k].r - .8, 0, leap.len); q.tx = p.x + sin(A) * D; q.tz = p.z + cos(A) * D; } } if (!this.free(q.tx, q.tz, .2)) for (let j = 1; j < 9; j++) { const u = 1 - j / 9, X = p.x + (q.tx - p.x) * u, Z = p.z + (q.tz - p.z) * u; if (this.free(X, Z, .3)) { q.tx = X; q.tz = Z; break; } } }
-    p.cd[k] = this.rate(p, k); p.a = q.a; p.oc = 0; this.send(1, k, r0(p.x), r0(p.z), Math.round(q.a * 100), r0(q.tx), r0(q.tz)); k === 9 ? this.attack(p, q, 1) : this.run(p, k, S, q, 1); return 1;
+    p.cd[k] = this.rate(p, k); p.a = q.a; p.oc = 0; k === 9 ? this.attack(p, q, 1) : this.run(p, k, S, q, 1); return 1;
   }
   arc(p, r, w, d, o = {}) { let n = 0; for (const m of [...this.M]) { if (m.hp <= 0 || m.hid) continue; const D = hy(m.x - p.x, m.z - p.z) - MOB[m.k].r; if (D > r || w < 3 && D > .3 && Math.abs(dA(p.a, Math.atan2(m.x - p.x, m.z - p.z))) > w) continue; this.hit(p, m, o.exec && m.hp < m.mx * .35 ? d * o.exec : d, o); n++; } return n; }
   boom(p, x, z, r, d, o = {}) { let n = 0; for (const m of [...this.M]) if (m.hp > 0 && !m.hid && hy(m.x - x, m.z - z) < r + MOB[m.k].r) { this.hit(p, m, d, { ...o, cx: x, cz: z }); n++; } return n; }
@@ -128,19 +117,19 @@ export class Core {
       case 'blink': if (own) { const s = { x: p.x, z: p.z }; for (let d = f.len; d > .5; d -= .5) { const X = p.x + sin(a) * d, Z = p.z + cos(a) * d; if (this.free(X, Z) && this.clear(s, X, Z)) { p.x = X; p.z = Z; break; } } p.inv = Math.max(p.inv, .3); } break;
       case 'buff': p.bf[f.id] = { ...f, t: f.T }; break;
       case 'give': if (own) this.give(p, (f.h || 0) * G, (f.sh || 0) * G); break;
-      case 'share': if (own) { this.share(p, (f.h || 0) * G, (f.sh || 0) * G, f.dm || 0, f.r); if (f.rise) { this.send(6); this.P.forEach(q => q !== p && q.mine && q.dn && this.rise(q, .45)); } } break;
+      case 'share': if (own) { this.share(p, (f.h || 0) * G, (f.sh || 0) * G, f.dm || 0, f.r); if (f.rise) { this.P.forEach(q => q !== p && q.mine && q.dn && this.rise(q, .45)); } } break;
       case 'mine': for (let i = 0; i < (f.cnt || 1); i++) this.Z.push({ k: 'trap', mine: 1, p, own, x: tx + (i ? 2.4 * cos(a) : 0), z: tz - (i ? 2.4 * sin(a) : 0), r: f.r, R: f.R, t: 0, T: f.T, d: f.d * D, o }); break;
       case 'pet': this.Z.push({ k: f.vis, pet: 1, p, own, x: f.vis === 'hawk' ? x : x + sin(a) * 1.6, z: f.vis === 'hawk' ? z : z + cos(a) * 1.6, r: f.rg, t: 0, T: f.T, rate: f.rate, c: .5, d: f.d * D, h: f.h ? f.h * G : 0, hr: f.hr || 0, taunt: f.taunt, big: f.big, fol: f.vis === 'hawk' ? 2 : 0 }); break;
       case 'cdr': if (own) p.cd = p.cd.map((c, i) => i === k || i === 9 ? c : Math.max(0, c - f.v)); break; } }
     return hits;
   }
   // Поделиться с другом: своим локальным сразу, дальнему сообщением
-  share(p, h, sh, dm = 0, r = 99) { const o = this.P.filter(q => q !== p && !q.dn && !q.off && hy(q.x - p.x, q.z - p.z) < r); if (!o.length) return; h *= 1 + p.S.heal; o.forEach(q => q.mine && this.give(q, h, sh, dm)); if (o.some(q => !q.mine)) this.send(4, Math.round(h), Math.round(sh), r0(dm)); p.st.h += h; }
+  share(p, h, sh, dm = 0, r = 99) { const o = this.P.filter(q => q !== p && !q.dn && !q.off && hy(q.x - p.x, q.z - p.z) < r); if (!o.length) return; h *= 1 + p.S.heal; o.forEach(q => q.mine && this.give(q, h, sh, dm)); p.st.h += h; }
   give(p, h, sh, dm = 0) { if (p.dn) return; const was = p.hp; p.hp = Math.min(p.mx, p.hp + h * (1 + (p.S.heal || 0))); if (sh) { p.sh = Math.max(p.sh, sh); p.sht = 7; } if (dm) p.bf.light = { dm: .25, t: dm }; if (p.hp - was > 3) this.ev('heal', { p, n: p.hp - was }); if (p.c === 'heal') p.st.h += p.hp - was; }
   hit(p, m, d, o = {}) {
     if (m.hp <= 0) return; const q = MOB[m.k], S = p.S; if (q.big) d *= 1 + S.big; if (S.cold && (m.ice > 0 || m.slow > 0)) d *= 1 + S.cold; const cr = S.crit && !o.dotted && this.rnd() < S.crit; if (cr) d *= 2; p.oc = 0;
     let sd = d; if (q.front && !m.opn && !(m.stun > 0) && Math.abs(dA(m.a, Math.atan2((o.cx !== undefined && !o.push ? p.x : p.x) - m.x, p.z - m.z))) < 1.15) { sd = d * q.front; this.ev('armor', { m, p }); } if (m.vul > 0) sd *= 1 + m.vk / 100; if (m.inv) sd = 0; p.st.d += sd; if (sd) this.ev('hit', { m, d: sd, p, ice: o.ice, cr }); m.fl = .14; const l = this.buff(p, 'leech') + S.leech; if (l && (p.lt ?? -1) < this.t) { p.lt = this.t + .12; this.give(p, l, 0); }
-    if (o.ice && !q.boss) m.ice = Math.max(m.ice || 0, o.stun || .4); if (this.host) this.apply(m, d, { ...o }, p.i); else { const fl = (o.slow ? 1 : 0) | (o.taunt ? 2 : 0) | (o.ice ? 4 : 0), e = this.out.find(e => e[1] === 2 && e[2] === m.id && !e.s); if (e) { e[3] += r0(d); e[4] = Math.max(e[4], r0(o.stun || 0)); e[5] |= fl; if (Math.abs(r0(o.push || 0)) > Math.abs(e[6])) e[6] = r0(o.push || 0); e[7] = Math.max(e[7], r0(o.dot || 0)); e[8] = Math.max(e[8], o.vul || 0); } else this.send(2, m.id, r0(d), r0(o.stun || 0), fl, r0(o.push || 0), r0(o.dot || 0), o.vul || 0); }
+    if (o.ice && !q.boss) m.ice = Math.max(m.ice || 0, o.stun || .4); this.apply(m, d, { ...o }, p.i);
   }
   apply(m, d, o, i) {
     const q = MOB[m.k], p = this.P[i]; if (m.hp <= 0 || m.hid) return; if (m.inv) { this.ev('block', { m }); return; } if (m.st === 0) this.wake(m, i); if (m.st === 2) return;
@@ -150,15 +139,15 @@ export class Core {
     if (o.push && !q.boss && !q.still && q.sp) { const X = o.cx ?? p?.x ?? m.x, Z = o.cz ?? p?.z ?? m.z, D = hy(m.x - X, m.z - Z), A = Math.atan2(m.x - X, m.z - Z); let l = o.push * (q.big ? .45 : 1); if (l < 0) l = -Math.min(-l, Math.max(0, D - 1.2)); if (Math.abs(l) > .05) this.walk(m, sin(A) * l, cos(A) * l, q.r * .6); }
     if (m.hp <= 0) this.die(m, i);
   }
-  cut(m, p) { this.A = this.A.filter(a => a.src !== m.id); m.cast = 0; m.stun = Math.max(m.stun || 0, 2); this.ev('cut', { m, p }); this.send(3, AK.indexOf('hush'), m.id, 0, 0, 0, 99); }
+  cut(m, p) { this.A = this.A.filter(a => a.src !== m.id); m.cast = 0; m.stun = Math.max(m.stun || 0, 2); this.ev('cut', { m, p }); }
   stop(m) { if (MOB[m.k].boss) return; this.A = this.A.filter(a => a.src !== m.id || a.t > ATK[a.k].T - .2); m.rush = null; }
-  die(m, i) { const q = MOB[m.k]; m.hp = 0; m.dead = 1; this.A = this.A.filter(a => a.src !== m.id || q.boss); const dew = m.k === 'heart' || !q.still && (q.big || this.rnd() < .26) ? 1 : 0; this.send(11, m.id, i ?? 0, dew); this.ev('die', { m, p: this.P[i] }); this.kill(m, i); if (dew) this.drop(m.x, m.z); if (m.k === 'spore') this.hazard('pool', m.x, m.z, 0, 18, 35, 0);
+  die(m, i) { const q = MOB[m.k]; m.hp = 0; m.dead = 1; this.A = this.A.filter(a => a.src !== m.id || q.boss); const dew = m.k === 'heart' || !q.still && (q.big || this.rnd() < .26) ? 1 : 0; this.ev('die', { m, p: this.P[i] }); this.kill(m, i); if (dew) this.drop(m.x, m.z); if (m.k === 'spore') this.hazard('pool', m.x, m.z, 0, 18, 35, 0);
     if (m.xp) this.gain(m.xp); if (m.k === 'crack') this.open(DOOR.findIndex((d, j) => d.k === 'crack' && !this.dr[j] && hy(d.x - m.x, d.z - m.z) < 3)); if (m.k === 'bite') { this.ch[m.chest] = 1; this.loot(m.chest); } if (m.pk >= 0 && !this.M.some(o => o !== m && o.pk === m.pk && o.hp > 0)) { this.pk[m.pk] = 1; if (PACK[m.pk].key) this.open(PACK[m.pk].key); this.ev('pack', { m }); } if (q.boss) this.won(q.boss - 1); }
   kill(m, i) { const p = this.P[i]; if (!p?.mine || MOB[m.k].still) return; p.st.k++; if (p.S.kcd) p.cd = p.cd.map((c, j) => j < 9 ? Math.max(0, c - p.S.kcd) : c); if (p.S.kheal) this.give(p, p.mx * p.S.kheal, 0); }
   // Капля росы лечит того, кто подобрал. У каждого свои капли, делиться не нужно
   drop(x, z) { this.ev('drop', { x, z }); this.Z.push({ k: 'dew', x, z, r: 1.1, t: 0, T: 14 }); }
   hurt(p, d, o = {}) {
-    if (p.dn || p.inv > 0 || p.off) return; if (o.hold && !p.held && !this.carry(p)) { p.held = this.live.length > 1 ? 6 : 2.4; if (this.host) this.cage(p); else this.send(8); this.ev('held', { p }); }
+    if (p.dn || p.inv > 0 || p.off) return; if (o.hold && !p.held && !this.carry(p)) { p.held = this.live.length > 1 ? 6 : 2.4; this.cage(p); this.ev('held', { p }); }
     d *= DIFF[this.diff].d * (1 + this.seals * .14) * (1 - this.grit * .09) * (1 - this.arm(p)); p.oc = 0; if (p.sh > 0) { const s = Math.min(p.sh, d); p.sh -= s; d -= s; } p.hp -= d; p.st.t += d; this.ev('hurt', { p, n: d }); const rf = p.S.refl + this.buff(p, 'refl'); if (rf && o.src) { const m = this.M.find(m => m.id === o.src); if (m) this.hit(p, m, rf * this.dm(p), { dotted: 1 }); }
     if (p.S.last && p.hp < p.mx * .3 && !(p.lst > 0)) { p.lst = 45; p.hp = Math.max(1, p.hp) + p.mx * p.S.last; this.ev('last', { p }); } if (p.hp <= 0) { p.hp = 0; p.dn = 1; p.rv = 0; p.held = 0; p.dash = null; p.dt = 0; p.st.dn++; this.ev('down', { p }); if (this.carry(p)) this.use(1, p.i); }
   }
@@ -194,9 +183,9 @@ export class Core {
   // Поставить врагов рядом с кем-то из игроков, но не вплотную
   adds(L, c, o = {}) { const A = AREA[this.bs >= 0 ? this.bs : 0]; L.forEach(k => { let x = c.x, z = c.z; for (let t = 0; t < 30; t++) { const a = this.rnd() * TAU, r = this.bs >= 0 ? A.r * (.5 + this.rnd() * .38) : 5 + this.rnd() * 3; x = (this.bs >= 0 ? A.x : c.x) + sin(a) * r; z = (this.bs >= 0 ? A.z : c.z) + cos(a) * r; if (this.free(x, z, 1) && hy(x - c.x, z - c.z) > 4.5 && (this.bs >= 0 || this.clear(c, x, z))) break; } this.spawn(k, x, z, { sum: 1, ...o }); }); }
   cage(p) { if (!this.M.some(m => m.k === 'cage' && m.hp > 0 && m.who === p.i)) this.spawn('cage', p.x, p.z, { who: p.i, born: 0 }); }
-  strike(k, src, x, z, a, s = 0, far) { if (far && s === 99) { this.A = this.A.filter(a => a.src !== src); return; } this.A.push({ k, src, x, z, a, t: 0, s }); this.ev('tele', { k, x, z, a, src }); if (!far) this.send(3, AK.indexOf(k), src, r0(x), r0(z), Math.round(a * 100), s); }
+  strike(k, src, x, z, a, s = 0, far) { if (far && s === 99) { this.A = this.A.filter(a => a.src !== src); return; } this.A.push({ k, src, x, z, a, t: 0, s }); this.ev('tele', { k, x, z, a, src }); }
   // beam: p число лучей, q скорость·100, w длина; wall: p проход, q скорость·10; pool: p радиус·10, q время·10; ring: p радиус, q время
-  hazard(k, x, z, a, p = 0, q = 0, w = 0, far) { this.H.push({ k, x, z, a, p, q, w, t: 0, T: { beam: 6.5, wall: 2 * (w || 16) / (q / 10 || 1) + 1.2, pool: q / 10, ring: q }[k] }); this.ev('haz', { k, x, z }); if (!far) this.send(10, HZ.indexOf(k), r0(x), r0(z), Math.round(a * 100), p, q, w); }
+  hazard(k, x, z, a, p = 0, q = 0, w = 0, far) { this.H.push({ k, x, z, a, p, q, w, t: 0, T: { beam: 6.5, wall: 2 * (w || 16) / (q / 10 || 1) + 1.2, pool: q / 10, ring: q }[k] }); this.ev('haz', { k, x, z }); }
   // Где опасно прямо сейчас
   hot(h, x, z, pad = .3) { const dx = x - h.x, dz = z - h.z, d = hy(dx, dz); if (h.k === 'pool') return h.t > .25 && d < h.p / 10 + pad - .1; if (h.k === 'ring') return h.t > 1.5 && d > h.p - pad; if (h.k === 'beam') { if (h.t < 1.3) return false; const A = h.a + (h.t - 1.3) * h.q / 100; for (let i = 0; i < h.p; i++) { const b = A + i / h.p * TAU, u = dx * sin(b) + dz * cos(b), v = Math.abs(dx * cos(b) - dz * sin(b)); if (u > 1 && u < h.w && v < .65 + pad) return true; } return false; } if (h.k === 'wall') { if (h.t < 1.2) return false; const o = -h.w + (h.t - 1.2) * h.q / 10, u = dx * sin(h.a) + dz * cos(h.a), v = dx * cos(h.a) - dz * sin(h.a); return Math.abs(u - o) < .55 + pad && Math.abs(v - h.p / 10) > 2.3 - pad; } return false; }
   inside(a, x, z, pad = 0) { const q = ATK[a.k], dx = x - a.x, dz = z - a.z, d = hy(dx, dz); if (q.s === 'circ' || q.s === 'cast') return d < q.r + pad; if (q.s === 'ring') return d < q.r + pad && d > q.w - pad; if (q.s === 'cone') return d < q.r + pad && (d < .8 || Math.abs(dA(a.a, Math.atan2(dx, dz))) < q.w + pad * .2); if (q.s === 'line') { const u = dx * sin(a.a) + dz * cos(a.a), v = Math.abs(dx * cos(a.a) - dz * sin(a.a)); return u > -.5 - pad && u < q.r + pad && v < q.w + pad; } if (q.s === 'safe') return this.bs >= 0 && !spots(this.bs, a.s).some(s => hy(x - s[0], z - s[1]) < s[2]); return false; }
@@ -279,10 +268,10 @@ export class Core {
   open(i) { if (i < 0 || this.dr[i]) return; this.dr[i] = 1; this.ev('door', { i }); }
   seqOf(r) { let s = this.seed % 9973 * 31 + r * 977 + 5; const L = []; for (let i = 0; i < 3 + r; i++) { s = (s * 16807 + 11) % 2147483647; let k = s % 6; if (k === L.at(-1)) k = (k + 1 + s % 4) % 6; L.push(k); } return L; }
   holder() { return this.live.find(p => hy(p.x - PLATE[0], p.z - PLATE[1]) < 1.7)?.i ?? -1; }
-  loot(n) { const k = CHEST[n][3]; if (k === 'point' || k === 'bite') this.bp++; this.send(9, n); this.ev('take', { n }); }
+  loot(n) { const k = CHEST[n][3]; if (k === 'point' || k === 'bite') this.bp++; this.ev('take', { n }); }
   // Действие: 0 камень, 1 лампа, 2 сундук, 3 вентиль, 4 костёр, 5 рычаг
   use(k, i, n) {
-    if (!this.host) { this.send(5, k, n || 0); return; } const p = this.P[i]; if (!p) return; const at = (q, r = 3.6) => q && hy(q[0] - p.x, q[1] - p.z) < r;
+    const p = this.P[i]; if (!p) return; const at = (q, r = 3.6) => q && hy(q[0] - p.x, q[1] - p.z) < r;
     if (k === 1) { const l = this.carry(p); if (l) { l.by = -1; l.x = p.x; l.z = p.z; } else if (!p.dn) { const o = this.L.find(l => !l.ok && l.by < 0 && hy(l.x - p.x, l.z - p.z) < 2.6); if (o) o.by = i; } return; } if (p.dn) return;
     if (k === 2 && at(CHEST[n]) && !this.ch[n]) { if (CHEST[n][3] === 'bite') { if (!this.M.some(m => m.k === 'bite')) this.wake(this.spawn('bite', CHEST[n][0], CHEST[n][1], { st: 0, chest: n, sum: 1, xp: MOB.bite.xp, born: .3 }), i); return; } this.ch[n] = 1; this.loot(n); }
     if (k === 3 && at(VALVE[n]) && this.cur?.k === 'smith' && this.cur.inv && !this.va[n]) { this.va[n] = 1; this.ev('valve', { n }); } if (k === 4 && at(CAMP[n], 4) && this.bs < 0) { this.cp = n; this.cs[n] = 1; this.ev('camp', { n }); } if (k === 5 && at(LEVER[n])) this.open(5);
@@ -313,7 +302,7 @@ export class Core {
   }
   pool(b) { if (b.pd) return; b.pd = 1; const q = b.pool, p = b.p; this.Z.push({ k: q.vis, p, own: b.own, x: b.x, z: b.z, r: q.r, t: 0, T: q.T, n: q.n, d: q.d * this.dm(p), o: { slow: q.slow } }); }
   // Светлячок лечит того, кому хуже
-  light(p, h) { const o = [...this.live].sort((a, c) => a.hp / a.mx - c.hp / c.mx)[0]; if (!o || o.hp >= o.mx) return; if (o.mine) this.give(o, h, 0); else if (o.hp < o.mx * .97) { p.lh = (p.lh || 0) + h; if (p.lh >= 6) { this.send(4, Math.round(p.lh), 0, 0); p.lh = 0; } p.st.h += h; } }
+  light(p, h) { const o = [...this.live].sort((a, c) => a.hp / a.mx - c.hp / c.mx)[0]; if (!o || o.hp >= o.mx) return; if (o.mine) this.give(o, h, 0); else if (o.hp < o.mx * .97) { p.lh = (p.lh || 0) + h; if (p.lh >= 6) { p.lh = 0; } p.st.h += h; } }
   zones(dt) {
     for (const z of this.Z) { const o = z.t; z.t += dt; if (z.fol === 1) { z.x = z.p.x; z.z = z.p.z; }
       if (z.k === 'dew') { if (z.t > .5) for (const p of this.P) if (!z.x1 && p.mine && !p.dn && p.hp < p.mx - 1 && hy(p.x - z.x, p.z - z.z) < 1.3) { this.give(p, p.mx * .15, 0); z.x1 = 1; this.ev('dew', { p }); } }
@@ -322,23 +311,5 @@ export class Core {
       else if (z.n) { const q = z.T / z.n; if (Math.floor(z.t / q) > Math.floor(o / q)) { if (z.own) this.boom(z.p, z.x, z.z, z.r, z.d, z.o); if (z.h) for (const p of this.P) if (p.mine && !p.dn && hy(p.x - z.x, p.z - z.z) < z.r) this.give(p, z.h, 0); this.ev('ztick', { z }); } if (z.t >= z.T && z.end) { if (z.own) this.boom(z.p, z.x, z.z, z.end.r, z.end.d, {}); this.ev('zpop', { z: { ...z, r: z.end.r } }); } }
       else if (z.t >= z.T && !z.fx) { z.fx = 1; if (z.own) this.boom(z.p, z.x, z.z, z.r, z.d, z.o); this.ev('zpop', { z }); if (z.pool) this.pool({ p: z.p, own: z.own, x: z.x, z: z.z, pool: z.pool }); } if (z.t >= z.T) z.x1 = 1; } this.Z = this.Z.filter(z => !z.x1);
   }
-  // ---------- Снимок для второго ----------
-  // Чудовища строкой по 12 знаков, состояние мира битами: так помещается в одно сообщение
-  snap(g) {
-    const near = this.M.filter(m => m.hp > 0 && (m.k !== 'cage' || 1) && (!g || hy(m.x - g.x, m.z - g.z) < 34)).sort((a, b) => b.st - a.st).slice(0, 34); let m = ''; for (const o of near) m += e2(o.id) + e1(MK.indexOf(o.k)) + e2((o.x + 130) * 14) + e2((o.z + 195) * 14) + e2(Math.ceil(o.hp / o.mx * 1000)) + e1(((o.a % TAU + TAU) % TAU) * 10) + e1((o.stun > 0 ? 1 : 0) | (o.inv ? 2 : 0) | (o.mv ? 4 : 0) | (o.ice > 0 ? 8 : 0) | (o.cast ? 16 : 0) | (o.hid ? 32 : 0)) + e1((o.ph || 0) | (o.el ? 4 : 0) | (o.real ? 8 : 0) | (o.opn ? 16 : 0) | (o.st ? 32 : 0));
-    const b = [...this.pk, ...this.dr, ...this.ch, ...this.cs, ...this.bk, ...this.va]; let w = ''; for (let i = 0; i < b.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (b[i + j]) v |= 1 << j; w += B64[v]; }
-    return { m, w, g: [Math.round(this.xp), this.bp, this.cp, this.bs + 1, this.wipes], ...(this.L.length ? { l: this.L.map(l => [r0(l.x), r0(l.z), l.by, l.ok]) } : {}), ...(this.rn ? { n: [this.rn.r, this.rn.s, this.rn.h, this.rn.lh, this.rn.last ?? -1, this.rn.k || 0, this.rn.ok || 0] } : {}) };
-  }
-  take(s) {
-    if (this.host || !s || typeof s.m !== 'string' || typeof s.w !== 'string' || !Array.isArray(s.g)) return; const [xp, bp, cp, bs, wi] = s.g.map(v => +v || 0); if (wi > this.wipes) { this.wipes = wi; this.cp = cl(cp, 0, CAMP.length - 1); this.bs = -1; this.M = []; this.A = []; this.E = []; this.Z = []; this.H = []; for (const p of this.P) if (p.mine) this.fresh(p); this.ev('wipe', {}); }
-    { const S = [this.pk, this.dr, this.ch, this.cs, this.bk, this.va]; let k = 0; S.forEach((L, n) => L.forEach((v, i) => { const on = d1(s.w[k / 6 | 0] || 'A') >> k % 6 & 1; k++; if (on === v) return; L[i] = on; if (on && n === 1) this.ev('door', { i }); if (on && n === 3) this.ev('camp', { n: i }); if (on && n === 4) { this.A = []; this.E = []; this.H = []; this.gw = this.wipes; this.ev('won', { i }); this.breath(1); } if (on && n === 5) this.ev('valve', { n: i }); })); }
-    this.xp = Math.max(0, xp); this.bp = cl(bp, 0, 20); this.cp = cl(cp, 0, CAMP.length - 1); if (bs - 1 !== this.bs) { this.bs = cl(bs - 1, -1, AREA.length - 1); if (this.bs >= 0) this.ev('boss', { i: BOSSAT.indexOf(this.bs) }); else { this.H = []; this.A = []; } }
-    const ids = new Set(); for (let i = 0; i + 12 <= s.m.length; i += 12) { const id = d2(s.m, i), k = MK[d1(s.m[i + 2])], x = d2(s.m, i + 3) / 14 - 130, z = d2(s.m, i + 5) / 14 - 195, hp = d2(s.m, i + 7), a = d1(s.m[i + 9]) / 10, f = d1(s.m[i + 10]), g = d1(s.m[i + 11]); if (!k) continue; ids.add(id); let m = this.M.find(m => m.id === id); if (!m || m.k !== k) { if (m) m.dead = 1; m = { id, k, x, z, a, mx: 1000, thr: {}, born: g & 32 && !MOB[k].boss ? .7 : 0 }; this.M.push(m); if (k === 'cage') m.who = this.P.reduce((b, p) => hy(p.x - x, p.z - z) < hy(b.x - x, b.z - z) ? p : b).i; if (m.born) this.ev('born', { m }); } m.tx = x; m.tz = z; if (hy(m.x - x, m.z - z) > 8) { m.x = x; m.z = z; } m.hp = hp; m.a += dA(m.a, a) * .5; m.stun = f & 1; const inv = f & 2, hid = f & 32, ph = g & 3; if (MOB[k].boss) { if (hid && !m.hid) this.ev('shades', { m }); else if (inv && !m.inv) this.ev('shield', { m }); if (!inv && m.inv) { this.breath(.2); this.ev('open', { m }); } if (ph !== (m.ph || 0) && !inv) this.ev('phase', { m, n: ph }); this.cur = m; } m.inv = inv; m.hid = hid; m.ph = ph; m.mv = f & 4; m.ice = f & 8 ? .3 : 0; m.cast = f & 16; m.el = g & 4 ? 1 : 0; m.real = g & 8; const op = g & 16; m.opn = op; const st = g & 32 ? 1 : 0; if (st && m.st === 0) this.ev('wake', { m }); m.st = st; }
-    for (const m of this.M) if (!ids.has(m.id) && !m.dead) { m.ms = (m.ms || 0) + 1; if (m.ms > 1) { m.hp = 0; m.dead = 1; } } else m.ms = 0; this.M = this.M.filter(m => !m.dead); if (this.bs < 0) this.cur = null;
-    this.L = Array.isArray(s.l) ? s.l.map((l, i) => { const o = this.L[i]; if (o && !o.ok && l[3]) this.ev('lit', { l: { x: l[0] / 10, z: l[1] / 10 } }); return { x: l[0] / 10, z: l[1] / 10, by: l[2], ok: l[3] }; }) : []; if (Array.isArray(s.n)) { const [r, q, h, lh, last, k, ok] = s.n; this.rn = { r, s: q, h, lh, last, k, ok, z: 0 }; } else this.rn = null;
-  }
-  glide(dt) { if (this.host) return; const k = Math.min(1, dt * 9); for (const m of this.M) if (m.tx !== undefined) { m.x += (m.tx - m.x) * k; m.z += (m.tz - m.z) * k; if (m.born > 0) m.born -= dt; } }
-  // Второй остался один: чудовищ теперь ведёт он
-  lead() { this.host = 1; const b = this.bs; this.bs = -1; this.A = []; this.H = []; this.E = []; this.cur = null; this.va = [0, 0]; const L = this.L, r = this.rn; this.populate(); L.forEach((l, i) => { if (this.L[i] && l.ok) Object.assign(this.L[i], l); }); if (r && this.rn) Object.assign(this.rn, { r: r.r, s: 0 }); return b; }
 }
 export { AREA, DOOR, CAMP, CHEST, LEVER, PACK, STONE, PLATE, SOCK, VALVE, SONG, DARK, BOSSAT, BK };

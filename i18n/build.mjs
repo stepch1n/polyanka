@@ -29,12 +29,11 @@ function code(src, mod) {
 }
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw Error('не нашлось ровно одно место: ' + a); return s.replace(a, () => b); };
 const PATCH = {
-  'js/util.js': s => { s = swap(s, "{ id: 'ru', to: 'en/', name: 'English'", "{ id: 'en', to: '../', name: 'Русский'"); const m = s.match(/const plural = .*\n/)[0]; return swap(s, m, 'const plural = (n, one, few, many) => n === 1 ? one : many;\n'); },
-  'js/games-new.js': s => swap(s, 'if (k.length === 1 && RU.includes(k)) key(k);', 'if (/^[a-z]$/.test(k)) key(k);')
+  'js/util.js': s => { s = swap(s, "{ id: 'ru', to: 'en/', name: 'English'", "{ id: 'en', to: '../', name: 'Русский'"); const m = s.match(/const plural = .*\n/)[0]; return swap(s, m, 'const plural = (n, one, few, many) => n === 1 ? one : many;\n'); }
 };
 fs.rmSync(O, { recursive: true, force: true });
 for (const d of ['js', 'js3']) { fs.mkdirSync(new URL(d + '/', O), { recursive: true }); for (const f of fs.readdirSync(new URL(d + '/', R)).filter(f => f.endsWith('.js'))) { const p = d + '/' + f; let s = code(fs.readFileSync(new URL(p, R), 'utf8'), d === 'js3').replaceAll("toLocaleString('ru'", "toLocaleString('en'").replaceAll('../vendor/', '../../vendor/'); if (PATCH[p]) s = PATCH[p](s); parse(s, { ecmaVersion: 'latest', sourceType: d === 'js3' ? 'module' : 'script' }); fs.writeFileSync(new URL(p, O), s); } }
-for (const f of ['index.html', 'podarok.html']) {
+for (const f of ['index.html']) {
   let s = fs.readFileSync(new URL(f, R), 'utf8'); for (const [a, b] of Object.entries(P).sort((x, y) => y[0].length - x[0].length)) s = s.split(/(<script>[\s\S]*?<\/script>)/).map(x => x.split(a).join(x.startsWith('<script>') && a[0] !== "'" ? b.replace(/'/g, "\\'") : b)).join('');
   s = s.replaceAll('"./vendor/', '"../vendor/').replaceAll('"vendor/', '"../vendor/').replaceAll('"css/', '"../css/').replaceAll('"fonts/', '"../fonts/').replace("'https://stepch1n.github.io/polyanka/'", "'https://stepch1n.github.io/polyanka/en/'");
   for (const m of s.matchAll(/[^<>'"`]*[А-Яа-яЁё][^<>'"`]*/g)) miss.add(f + ': ' + m[0]); fs.writeFileSync(new URL(f, O), s);
