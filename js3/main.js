@@ -25,6 +25,7 @@ import './paid.js';
 import './house-look.js';
 import './house-up.js';
 import './home-in.js';
+import './fantasy4.js';
 import './trip.js';
 import './trip-mount.js';
 import './trip-wood.js';

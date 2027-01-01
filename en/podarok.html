@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -28,6 +29,7 @@ main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-we
 </main>
 <div id="bar"><button class="btn" id="copy">Copy link</button><a class="btn g" id="open" target="_blank" rel="noopener" style="text-decoration:none">Try it yourself</a><span class="soft" id="len"></span><span class="soft">The trial game has endless coins. It's stored separately and doesn't touch the progress made with the link.</span></div>
 <div id="toast" role="status"></div>
+<script src="js/copy.js"></script>
 <script src="js/util.js"></script><script src="js/data.js"></script><script src="js/coupons.js"></script>
 <script>
 const uid = () => Math.random().toString(36).slice(2, 7);

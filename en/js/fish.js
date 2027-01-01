@@ -1,6 +1,6 @@
 const FISH = {}, RAR = ['Find', 'Common', 'Uncommon', 'Rare', 'Legendary', 'One in the whole sea'];
 for (const [id, n, at, r, tm, a, b, mv, d] of [
-  ['karas', 'Cloud crucian', 'sky', 1, '', 12, 28, 'calm', 'Thinks it\'s a bird. The birds don\'t argue.'],
+  ['karas', 'Lake carp', 'sky', 1, '', 12, 28, 'calm', 'Thinks it\'s a bird. The birds don\'t argue.'],
   ['shuba', 'Herring in a fur coat', 'sky', 1, '', 18, 34, 'calm', 'The coat is genuine beetroot. Puts on a second one for the holidays.'],
   ['pilot', 'Pilot fish', 'sky', 1, 'd', 20, 36, 'dart', 'Asks you to fasten your fins and stay seated until we come to a full stop.'],
   ['blin', 'Pancake fish', 'sky', 1, '', 15, 30, 'float', 'The first one never turns out. This is the second.'],

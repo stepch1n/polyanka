@@ -4,25 +4,25 @@
 const sumOf = o => Object.values(o || {}).reduce((a, q) => a + (q?.n || 0), 0), tripDone = k => !!S.isl?.tr?.[k]?.done;
 // id, название, слова, картинка, поза, цвет открытки, случилось ли, { duo: вместе, hid: не подсказывать заранее, big: вещь большая }
 const MOMENTS = [
-  ['start', 'Первый день на острове', 'Лодка ушла, а остров остался. Здесь всё и началось.', 'item:tent', 'wave', 0, () => 1],
+  ['start', 'Первый день на полянке', 'Лодка ушла, а полянка осталась. Здесь всё и началось.', 'item:tent', 'wave', 0, () => 1],
   ['g1', 'Первая победа', 'Самая первая мини-игра, которая поддалась.', 'm:p_gift', 'happy', 1, () => wonGames() > 0],
   ['fish', 'Первая рыбка', 'Поплавок дрогнул, и сердце вместе с ним.', 'm:fi_okun', 'hold', 2, () => sumOf(S.isl?.fish) > 0],
   ['pet', 'Первый питомец', 'Кто-то маленький решил, что теперь живёт здесь.', 'item:kitten', 'happy', 3, () => petKinds() > 0],
   ['dress', 'Первая обновка', 'Наряд, в котором сразу захотелось погулять.', 'm:i_ward', 'dance', 4, () => S.closet.length > 1],
-  ['ord', 'Первый заказ', 'Житель острова сказал спасибо. По-настоящему.', 'm:board', 'wave', 3, () => (S.isl?.done || 0) > 0],
-  ['tg', 'День, с которого всё началось', 'Остров считает дни вместе именно отсюда.', 'm:p_heart', 'hug', 4, () => S.tg?.d, { duo: 1, hid: 1 }],
-  ['pair', 'Теперь вас двое', 'Два острова узнали друг о друге.', 'm:c_hug', 'hug', 4, () => S.pair?.n, { duo: 1 }],
+  ['ord', 'Первый заказ', 'Житель полянки сказал спасибо. По-настоящему.', 'm:board', 'wave', 3, () => (S.isl?.done || 0) > 0],
+  ['tg', 'День, с которого всё началось', 'Полянка считает дни вместе именно отсюда.', 'm:p_heart', 'hug', 4, () => S.tg?.d, { duo: 1, hid: 1 }],
+  ['pair', 'Теперь вас двое', 'Две полянки узнали друг о друге.', 'm:c_hug', 'hug', 4, () => S.pair?.n, { duo: 1 }],
   ['duo', 'Первая игра вдвоём', 'Не всё получилось сразу, зато вместе.', 'item:duolamp', 'happy', 1, () => keysOf(S.duo?.st) > 0, { duo: 1 }],
   ['trip2', 'Первое путешествие вдвоём', 'Один держал фонарь, другой искал дорогу.', 'm:beacon', 'wave', 5, () => S.duo?.tr > 0, { duo: 1, big: 1 }],
   ['d27', 'Не разлей вода', 'Двадцать семь звёзд, и все общие.', 'item:duostatue', 'hug', 1, () => Duo.stars >= 27, { duo: 1 }],
   ['coup', 'Первый использованный купон', 'Обещание на бумажке стало настоящим.', 'm:i_coupon', 'happy', 4, () => S.used?.length > 0, { at: () => S.used[0].at, hid: 1 }],
-  ['visit', 'Первый раз в гостях', 'Чужой остров, чужие огни и очень тёплый приём.', 'm:airship', 'wave', 2, () => keysOf(S.ms?.v) > 0, { big: 1 }],
+  ['visit', 'Первый раз в гостях', 'Чужая полянка, чужие огни и очень тёплый приём.', 'm:airship', 'wave', 2, () => keysOf(S.ms?.v) > 0, { big: 1 }],
   ['room', 'Первая новая комната', 'За дверью запахло свежими обоями.', 'item:sofa', 'happy', 0, () => keysOf(S.isl?.home?.r) > 0],
   ...[2, 3, 4, 5, 6, 7].map(i => ['h' + i, Home.LV[i - 1][0], i === 7 ? 'От халупы до замка. Весь путь пройден.' : 'Дом подрос, и внутри стало просторнее.', 'm:hs' + i, i === 7 ? 'dance' : 'happy', i % 6, () => (S.isl?.home?.l || 1) >= i, { big: 1 }]),
   ['pk', 'Первый паркур', 'Последний прыжок, и ветер в ушах стих.', 'm:flagpost', 'happy', 2, () => cnt('pk') > 0],
-  ['won', 'Первое чудо острова', 'С этого дня остров видно издалека.', 'm:paperlamps', 'dance', 1, () => WONDERS.some(w => S.isl?.won?.[w[0]])],
-  ['ferris', 'Колесо обозрения', 'Сверху остров помещается в ладошку.', 'm:ferris', 'happy', 4, () => S.isl?.won?.ferris, { big: 1 }],
-  ['won9', 'Все чудеса построены', 'Остров сияет от причала до вершины.', 'm:xmas', 'dance', 5, () => WONDERS.every(w => S.isl?.won?.[w[0]]), { big: 1 }],
+  ['won', 'Первое чудо полянки', 'С этого дня полянку видно издалека.', 'm:paperlamps', 'dance', 1, () => WONDERS.some(w => S.isl?.won?.[w[0]])],
+  ['ferris', 'Колесо обозрения', 'Сверху полянка помещается в ладошку.', 'm:ferris', 'happy', 4, () => S.isl?.won?.ferris, { big: 1 }],
+  ['won9', 'Все чудеса построены', 'Полянка сияет от причала до вершины.', 'm:xmas', 'dance', 5, () => WONDERS.every(w => S.isl?.won?.[w[0]]), { big: 1 }],
   ['tmount', 'Вершина горы', 'Выше были только звёзды.', 'item:sleepgiant', 'happy', 2, () => tripDone('mount')],
   ['twood', 'Волшебный ночной лес', 'Лес светился, и было совсем не страшно.', 'item:moonfawn', 'wave', 5, () => tripDone('wood')],
   ['tship', 'Корабль со дна', 'Он снова качается на волнах у причала.', 'm:bigship', 'wave', 2, () => tripDone('ship'), { big: 1 }],
@@ -32,12 +32,12 @@ const MOMENTS = [
   ['pet10', 'Лучшие друзья', 'Питомец вырос до десятого уровня и ни разу не отстал.', 'item:puppy', 'hug', 3, () => petLv() >= 10],
   ['g50', 'Пятьдесят побед', 'Уже можно давать советы другим.', 'm:p_clover', 'dance', 3, () => S.total >= 50],
   ['g200', 'Двести побед', 'Игры начали немного побаиваться.', 'm:p_clover', 'dance', 1, () => S.total >= 200],
-  ['ord50', 'Опора острова', 'Пятьдесят раз кому-то стало теплее.', 'm:p_basket', 'happy', 0, () => (S.isl?.done || 0) >= 50],
-  ['sec', 'Все тайны раскрыты', 'Остров больше ничего не прячет. Почти.', 'item:owlstat', 'wave', 5, () => SECRETS.every(a => S.isl?.sec?.[a[0]])],
-  ['top', 'Среди самых красивых', 'Остров попал в таблицу месяца.', 'item:topstar', 'dance', 1, () => Object.values(S.md || {}).some(v => v > 0), { hid: 1 }]
+  ['ord50', 'Опора полянки', 'Пятьдесят раз кому-то стало теплее.', 'm:p_basket', 'happy', 0, () => (S.isl?.done || 0) >= 50],
+  ['sec', 'Все тайны раскрыты', 'Полянка больше ничего не прячет. Почти.', 'item:owlstat', 'wave', 5, () => SECRETS.every(a => S.isl?.sec?.[a[0]])],
+  ['top', 'Среди самых красивых', 'Полянка попала в таблицу месяца.', 'item:topstar', 'dance', 1, () => Object.values(S.md || {}).some(v => v > 0), { hid: 1 }]
 ];
 // Праздники повторяются, у каждого своя открытка: ny2027, y3, d500
-const MEMDAY = [[/^ny(20\d\d)$/, n => `Новый ${n} год`, () => 'Куранты, салют и целый остров огней.', 'm:fir', 'dance', 5], [/^y(\d{1,2})$/, n => `Годовщина: ${new Intl.NumberFormat(LANG.id, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(n)}`, () => 'Остров пускал салюты весь вечер.', 'm:p_cake', 'hug', 4], [/^d(\d{1,5})00$/, n => `Вместе ${Days.txt(n * 100)}`, () => 'Круглое число, тёплые слова и пятьдесят монет.', 'm:p_heart', 'hug', 4]];
+const MEMDAY = [[/^ny(20\d\d)$/, n => `Новый ${n} год`, () => 'Куранты, салют и целая полянка огней.', 'm:fir', 'dance', 5], [/^y(\d{1,2})$/, n => `Годовщина: ${new Intl.NumberFormat(LANG.id, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(n)}`, () => 'Полянка пускала салюты весь вечер.', 'm:p_cake', 'hug', 4], [/^d(\d{1,5})00$/, n => `Вместе ${Days.txt(n * 100)}`, () => 'Круглое число, тёплые слова и пятьдесят монет.', 'm:p_heart', 'hug', 4]];
 const Mem = window.Mem = {
   BG: [['#fff3dc', '#ffd9a8'], ['#fff6d6', '#ffcf7a'], ['#e2f6ff', '#a5dcf5'], ['#ecfadb', '#b4e29a'], ['#ffeaf1', '#ffb7cd'], ['#a79be6', '#4c4691']],
   by: Object.fromEntries(MOMENTS.map(a => [a[0], a])), tab: 'all',
@@ -73,7 +73,7 @@ const Mem = window.Mem = {
   css(f) { const [a, b] = this.BG[f.bg] || this.BG[0]; return `--a:${a};--b:${b}`; },
   html() {
     const L = this.list(), two = S.pair?.n && !S.pair.gone, t = two ? this.tab : 'all', V = L.filter(q => t === 'all' || (t === 'me' ? q.me : t === 'pal' ? q.who : q.f.duo)), next = MOMENTS.filter(a => !this.d.m[a[0]] && !a[7]?.hid && !(a[7]?.duo && !Pair.on)).slice(0, 3);
-    return `<section class="mem"><header><div><h3>Воспоминания</h3><p class="soft">Остров сам запоминает важные дни. Нажми на открытку, чтобы она ожила.</p></div></header>${two ? `<div class="tabs">${[['all', 'Все'], ['me', 'Мои'], ['pal', esc(S.pair.n)], ['duo', 'Вдвоём']].map(([k, n]) => `<button class="tab ${k === t ? 'on' : ''}" data-mt="${k}">${n}</button>`).join('')}</div>` : ''}<div class="mcards">${V.map((q, i) => `<button class="mcard" data-m="${q.k}" style="${this.css(q.f)};--r:${(i * 37 % 5 - 2) * .6}deg"><i><img alt="" data-t="mem:${q.k}"></i><b>${q.f.n}</b><small>${q.who ? esc(q.who) + ' · ' : ''}${this.when(q.t)}</small>${q.o.s ? `<em>${esc(q.o.s)}</em>` : ''}</button>`).join('')}${t === 'all' || t === 'me' ? next.map(a => `<div class="mcard un"><i>?</i><b>${a[1]}</b><small>Ещё впереди</small></div>`).join('') : ''}</div>${V.length || t === 'all' || t === 'me' ? '' : '<div class="empty">Здесь пока пусто. Общие дни ещё впереди.</div>'}</section>`;
+    return `<section class="mem"><header><div><h3>Воспоминания</h3><p class="soft">Полянка сама запоминает важные дни. Нажми на открытку, чтобы она ожила.</p></div></header>${two ? `<div class="tabs">${[['all', 'Все'], ['me', 'Мои'], ['pal', esc(S.pair.n)], ['duo', 'Вдвоём']].map(([k, n]) => `<button class="tab ${k === t ? 'on' : ''}" data-mt="${k}">${n}</button>`).join('')}</div>` : ''}<div class="mcards">${V.map((q, i) => `<button class="mcard" data-m="${q.k}" style="${this.css(q.f)};--r:${(i * 37 % 5 - 2) * .6}deg"><i><img alt="" data-t="mem:${q.k}"></i><b>${q.f.n}</b><small>${q.who ? esc(q.who) + ' · ' : ''}${this.when(q.t)}</small>${q.o.s ? `<em>${esc(q.o.s)}</em>` : ''}</button>`).join('')}${t === 'all' || t === 'me' ? next.map(a => `<div class="mcard un"><i>?</i><b>${a[1]}</b><small>Ещё впереди</small></div>`).join('') : ''}</div>${V.length || t === 'all' || t === 'me' ? '' : '<div class="empty">Здесь пока пусто. Общие дни ещё впереди.</div>'}</section>`;
   },
   bind(b) { $$('[data-mt]', b).forEach(e => e.onclick = () => { this.tab = e.dataset.mt; Sound.play('tap'); UI.album('mem'); }); $$('[data-m]', b).forEach(e => e.onclick = () => { Sound.play('pop'); this.show(e.dataset.m, $$('[data-m]', b).map(x => x.dataset.m)); }); if (S.mem?.nw) { S.mem.nw = 0; save(); UI.nav(); } },
   // Одна открытка крупно: герои двигаются, стрелки листают

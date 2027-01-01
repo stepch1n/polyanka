@@ -73,7 +73,7 @@ window.Trips.add('beacon', {
       ['The bridge was built for two. Step on a yellow plate and the gate opens. But only while you stand there!', 'And at the end there’s a winch: pull in turns. One you, one not you.'],
       ['The lens shards are on five islets to the west. There is a path, but it only shows in the beam.', 'Let one of you climb to the searchlight and shine while the other walks. Up close the stones glimmer a little, so give each other hints!'],
       ['Now to the east. Shadows live there. They aren’t mean, they just blow out every flame because they’re shy.', 'Take an ember from the big hearth and light five fires. The other one shines on the shadows, they melt in the beam. And swap places, it’s only fair!'],
-      ['We have the shards and the fire. For the lens to mend, it needs the light of five crystals.', 'One of you turns the pink mirrors, the other the blue ones. Nobody else’s paws will do, I checked.'],
+      ['We have the shards and the fire. For the lens to mend, it needs the light of five crystals.', 'One of you turns the pink mirrors, the other the blue ones. You can\'t turn yours with someone else\'s hands, I checked.'],
       ['The lens is whole again! Now it has to go to the very top. The stairs inside collapsed, so we go outside.', 'Stand on a plate and the platform lifts your partner. Then your partner lifts you. Don’t look down. Or do, it’s pretty.'],
       ['A storm! The whales are out there in the dark. One of you holds the beam on a whale, the other catches falling sparks, or the lamp goes out.', 'Tired? Swap. And… thank you for coming together.']][p];
     t.talkAs(T0, NM, 'sparky', null, p ? undefined : [['We’ll help!', () => this.put(t, F.hi)]]);

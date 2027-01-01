@@ -1,25 +1,25 @@
-Object.assign(SLOTS, { back: 'On the back', hand: 'In the paw', feet: 'Shoes' });
+Object.assign(SLOTS, { back: 'On the back', hand: 'In hand', feet: 'Shoes' });
 for (const [s, L] of Object.entries({
-  hat: [['partyhat', 'Party hat', 45], ['frogcap', 'Frog hat', 75], ['mushcap', 'Toadstool hat', 85], ['pumpkinhat', 'Pumpkin hat', 80], ['piratehat', 'Pirate hat', 105], ['cowboy', 'Cowboy hat', 75], ['halo', 'Halo', 120], ['unicorn', 'Unicorn horn', 125], ['tiara', 'Princess tiara', 140], ['sprout', 'Little sprout', 35], ['earmuffs', 'Fluffy earmuffs', 50], ['turban', 'After-bath towel', 40], ['treehat', 'Fir tree hat', 90], ['beeband', 'Bee antennae', 45], ['berryhat', 'Strawberry hat', 80], ['nightcap', 'Nightcap', 55]],
-  face: [['monocle', 'Monocle', 45], ['starglasses', 'Star glasses', 60], ['snorkel', 'Snorkel mask', 70], ['clownnose', 'Red nose', 25], ['stickers', 'Heart stickers', 35], ['ballmask', 'Masquerade mask', 90], ['eyepatch', 'Heart eyepatch', 40], ['sleepmask', 'Sleep mask', 45]],
-  neck: [['scarfrainbow', 'Rainbow scarf', 65], ['lightneck', 'Garland necklace', 75], ['medal', '“Best in the world” medal', 90], ['bandana', 'Blue bandana', 30], ['flowerlei', 'Flower lei', 60], ['collar', 'Lace collar', 50]],
-  body: [['puffer', 'Puffer jacket', 95], ['raincoat', 'Yellow raincoat', 85], ['kimono', 'Kimono with a bow', 130], ['sailor', 'Sailor suit', 90], ['princess', 'Princess dress', 170], ['starrobe', 'Starry robe', 150], ['beesuit', 'Bee costume', 80], ['berrydress', 'Strawberry dress', 110], ['tuxedo', 'Tuxedo', 120], ['knitdress', 'Knitted dress', 85], ['apron', 'Baker\'s apron', 65], ['stripes', 'Striped sailor shirt', 45], ['leafdress', 'Leaf dress', 115]],
-  back: [['angelwings', 'Angel wings', 180], ['butterfly', 'Butterfly wings', 170], ['beewings', 'Bee wings', 70], ['dragonwings', 'Little dragon wings', 190], ['backpack', 'Backpack', 70], ['bigbow', 'Huge bow', 85], ['guitar', 'Guitar', 110], ['shellback', 'Turtle shell', 75], ['bearpack', 'Teddy backpack', 95]],
-  hand: [['balloon', 'Heart balloon', 40], ['handlamp', 'Lantern', 60], ['bouquet', 'Bouquet', 65], ['wand', 'Magic wand', 95], ['umbrella', 'Umbrella', 80], ['teddy', 'Plush teddy', 70], ['lollipop', 'Big lollipop', 45], ['cocoa', 'Marshmallow cocoa', 40], ['sparkler', 'Sparkler', 55]],
-  feet: [['valenki', 'Felt boots', 50], ['wellies', 'Rubber boots', 45], ['sneakers', 'Sneakers', 55], ['bunnyshoes', 'Bunny slippers', 60], ['iceskates', 'Ice skates', 75], ['ballet', 'Ballet slippers', 65], ['seaboots', 'Buckled boots', 70]]
+  hat: [['partyhat', 'Jester\'s cap', 45], ['frogcap', 'Marsh hood', 75], ['mushcap', 'Bracket fungus hat', 85], ['pumpkinhat', 'Pumpkin helm', 80], ['piratehat', 'Brigand\'s hat', 105], ['cowboy', 'Drover\'s hat', 75], ['halo', 'Floating ring of light', 120], ['unicorn', 'Unicorn horn', 125], ['tiara', 'Elven diadem', 140], ['sprout', 'Living twig', 35], ['earmuffs', 'Fur headband', 50], ['turban', 'Wanderer\'s turban', 40], ['treehat', 'Forester\'s hood', 90], ['beeband', 'Amber circlet', 45], ['berryhat', 'Guelder rose wreath', 80], ['nightcap', 'Long cap', 55]],
+  face: [['monocle', 'Jeweller\'s lens', 45], ['starglasses', 'Stargazer\'s lenses', 60], ['snorkel', 'Diver\'s mask', 70], ['clownnose', 'Jester\'s half mask', 25], ['stickers', 'Golden freckles', 35], ['ballmask', 'Carnival mask', 90], ['eyepatch', 'Eyepatch', 40], ['sleepmask', 'Seer\'s blindfold', 45]],
+  neck: [['scarfrainbow', 'Wanderer\'s motley scarf', 65], ['lightneck', 'Necklace of lights', 75], ['medal', '“Best in the world” medal', 90], ['bandana', 'Blue kerchief', 30], ['flowerlei', 'Leaf garland', 60], ['collar', 'Lace collar', 50]],
+  body: [['puffer', 'Quilted armour', 95], ['raincoat', 'Waxed cloak', 85], ['kimono', 'Belted robe', 130], ['sailor', 'Sailor\'s jacket', 90], ['princess', 'Princess gown', 170], ['starrobe', 'Stargazer\'s robe', 150], ['beesuit', 'Beekeeper\'s kaftan', 80], ['berrydress', 'Berry-red dress', 110], ['tuxedo', 'Noble\'s doublet', 120], ['knitdress', 'Woollen dress', 85], ['apron', 'Baker\'s apron', 65], ['stripes', 'Seaman\'s shirt', 45], ['leafdress', 'Leaf dress', 115]],
+  back: [['angelwings', 'Light warden\'s wings', 180], ['butterfly', 'Night moth wings', 170], ['beewings', 'Dragonfly wings', 70], ['dragonwings', 'Dragon wings', 190], ['backpack', 'Travel pack', 70], ['bigbow', 'Round shield', 85], ['guitar', 'Lute', 110], ['shellback', 'Shell shield', 75], ['bearpack', 'Hide pack', 95]],
+  hand: [['balloon', 'Wandering Light', 40], ['handlamp', 'Travel lantern', 60], ['bouquet', 'Wildflower bouquet', 65], ['wand', 'Magic wand', 95], ['umbrella', 'Guard\'s spear', 80], ['teddy', 'Grimoire', 70], ['lollipop', 'Wise woman\'s wand', 45], ['cocoa', 'Mug of ale', 40], ['sparkler', 'Torch', 55]],
+  feet: [['valenki', 'Fur boots', 50], ['wellies', 'Fisherman\'s boots', 45], ['sneakers', 'Swift boots', 55], ['bunnyshoes', 'Hare fur boots', 60], ['iceskates', 'Bone-blade skates', 75], ['ballet', 'Soft slippers', 65], ['seaboots', 'Buckled jackboots', 70]]
 })) for (const [id, n, p] of L) CLOTHES[id] = { n, s, p };
 const LOOKS = [
-  ['ny', 'New Year\'s Eve', ['santa', 'snowdress', 'valenki', 'sparkler'], 'flake', '#e8f6ff', 'Snowflakes swirl around'],
-  ['mage', 'Starry sorceress', ['wizard', 'starrobe', 'wand', 'sparkle'], 'glint', '#ffe08a', 'Stardust trails behind'],
-  ['princess', 'Butterfly princess', ['tiara', 'princess', 'butterfly', 'ballet'], 'heart', '#ff9dc6', 'Hearts at every step'],
-  ['rain', 'A walk in the rain', ['frogcap', 'raincoat', 'umbrella', 'wellies'], 'bubble', '#bfe8ff', 'Bubbles, like after a downpour'],
-  ['bee', 'Little bee', ['beeband', 'beesuit', 'beewings', 'bouquet'], 'petal', '#ffd34d', 'Petals swirl around'],
-  ['pirate', 'Captain of the cloud seas', ['piratehat', 'stripes', 'eyepatch', 'seaboots'], 'spark', '#ffd05a', 'The glitter of pirate gold'],
-  ['berry', 'Little strawberry', ['berryhat', 'berrydress', 'lollipop', 'sneakers'], 'heart', '#ff5f75', 'A berry good mood'],
-  ['sleepy', 'Dreamland', ['nightcap', 'pajama', 'teddy', 'bunnyshoes'], 'zed', '#dfe4ff', 'Dreams follow close behind'],
-  ['forest', 'Mushroom summer', ['mushcap', 'leafdress', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Leaves keep up with you'],
-  ['skate', 'Winter walk', ['earmuffs', 'puffer', 'cocoa', 'iceskates'], 'flake', '#ffffff', 'Light snowfall'],
-  ['angel', 'Guardian angel', ['halo', 'heartshirt', 'angelwings', 'pearls'], 'dot', '#fff3c0', 'A warm glow']
+  ['ny', 'New Year\'s Eve', ['santa', 'Red fur-trimmed hat', 'valenki', 'sparkler'], 'flake', '#e8f6ff', 'Snowflakes swirl around'],
+  ['mage', 'Starry sorceress', ['wizard', 'Wizard hat', 'wand', 'sparkle'], 'glint', '#ffe08a', 'Stardust trails behind'],
+  ['princess', 'Princess gown', ['tiara', 'Elven diadem', 'butterfly', 'ballet'], 'heart', '#ff9dc6', 'Hearts at every step'],
+  ['rain', 'A walk in the rain', ['frogcap', 'Marsh hood', 'umbrella', 'wellies'], 'bubble', '#bfe8ff', 'Bubbles, like after a downpour'],
+  ['bee', 'Little bee', ['beeband', 'Amber circlet', 'beewings', 'bouquet'], 'petal', '#ffd34d', 'Petals swirl around'],
+  ['pirate', 'Captain of the far lakes', ['piratehat', 'Brigand\'s hat', 'eyepatch', 'seaboots'], 'spark', '#ffd05a', 'The glitter of pirate gold'],
+  ['berry', 'Little strawberry', ['berryhat', 'Guelder rose wreath', 'lollipop', 'sneakers'], 'heart', '#ff5f75', 'A berry good mood'],
+  ['sleepy', 'Dreamland', ['nightcap', 'Long cap', 'teddy', 'bunnyshoes'], 'zed', '#dfe4ff', 'Dreams follow close behind'],
+  ['forest', 'Mushroom summer', ['mushcap', 'Bracket fungus hat', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Leaves keep up with you'],
+  ['skate', 'Winter walk', ['earmuffs', 'Fur headband', 'cocoa', 'iceskates'], 'flake', '#ffffff', 'Light snowfall'],
+  ['angel', 'Guardian angel', ['halo', 'Floating ring of light', 'angelwings', 'pearls'], 'dot', '#fff3c0', 'A warm glow']
 ];
 const lookOn = L => L[2].every(i => S.wear[CLOTHES[i].s] === i), curLook = () => LOOKS.find(lookOn), dyeOf = i => S.wear.dye?.[i] || 0, clothT = i => `cloth:${i}${dyeOf(i) ? '~' + dyeOf(i) : ''}`;
 const looksReady = () => LOOKS.filter(L => L[2].every(ownsAny)).length;

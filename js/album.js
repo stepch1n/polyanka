@@ -3,7 +3,7 @@ const PAGES = [];
 const page = (id, n, pic, list, r, o = {}) => PAGES.push({ id, n, pic, list, r, ...o });
 const finds = (k, pic) => () => FINDS[k].map((f, i) => ({ id: k + (i + 1), n: f.n, d: f.d, pic: typeof pic === 'function' ? pic(i) : pic, got: isl('al')[k + (i + 1)] }));
 const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r || f.r > 4 && at === 'ice' && isl('fish')[f.id]).map(f => { const o = isl('fish')[f.id]; return { id: f.id, n: f.n, d: f.d, pic: 'm:fi_' + f.id, got: o, s: o ? `${RAR[f.r]}<br>рекорд ${o.best} см` : `${RAR[f.r]}${f.tm === 'n' ? ', клюёт ночью' : f.tm === 'd' ? ', клюёт днём' : ''}`, r: f.r }; });
-page('sky', 'Рыбы облачного моря', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Рыбалка в конце причала' });
+page('sky', 'Рыбы лесного озера', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Рыбалка в конце причала' });
 page('ice', 'Рыбы ледяного озера', 'm:fi_moroz', fishes('ice'), [200, ['icefount']], { w: 'Лунка на Хрустальном озере' });
 page('cave', 'Рыбы подземного озера', 'm:fi_almaz', fishes('cave'), [250, ['cavelamp']], { w: 'Мостки в грибной пещере' });
 page('fall', 'Рыбы осенней речки', 'm:fi_losos', fishes('fall'), [200, ['leafarch']], { w: 'Речка на осеннем островке' });
@@ -18,7 +18,7 @@ page('sw', 'Забытые конфеты', 'm:p_sw1', finds('sw', i => 'm:p_sw'
 page('pl', 'Особый жемчуг', 'm:p_pl2', finds('pl', i => 'm:p_pl' + (i + 1)), [200, ['pearlbed']], { w: 'В ракушках жемчужного рифа' });
 page('rc', 'Книга рецептов', 'm:p_cake', () => { const o = isl('rc'); return Object.entries(MADE).map(([k, m]) => ({ id: k, n: m[0], pic: 'm:' + m[1], got: o[k] || have('pan', k), s: ITEMS[m[2]].n, d: o[k] ? `Сделано: ${o[k]}` : 'Уже в запасах' })); }, [300, ['goldcake']], { w: 'Приготовь каждое блюдо в мастерских' });
 page('pt', 'Дневник зверушек', 'item:kitten', () => Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'pet').map(i => ({ id: i, n: ITEMS[i].n, pic: 'item:' + i, got: owned(i), d: ITEMS[i].say || '', s: ITEMS[i].uq ? 'Особый друг' : '' })), [500, []], { w: 'Питомцы из магазина, подарков и вылазок' });
-page('sec', 'Тайны острова', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Ищи, слушай и присматривайся' });
+page('sec', 'Тайны полянки', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Ищи, слушай и присматривайся' });
 const pageState = p => { const l = p.list(), g = l.filter(q => q.got).length; return { l, g, n: l.length, full: g === l.length, paid: isl('ar')[p.id] }; };
 const albumReady = () => PAGES.some(p => { const s = pageState(p); return s.full && !s.paid; });
 Object.assign(UI, {

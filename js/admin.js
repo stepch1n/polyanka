@@ -37,8 +37,8 @@ const Admin = {
     $$('[data-k]', b).forEach(e => e.onclick = async () => {
       const a = this.A[+e.dataset.i], nm = a.l || 'без имени', k = e.dataset.k;
       if (k === 'coins') { const n = Math.floor(+prompt(`Сколько монет подарить игроку ${nm}?`, '500')); if (!(n > 0 && n <= 1e6)) return; if (say(await this.db('PUT', `u/${a.id}/c/${Date.now()}`, n))) UI.toast('Монеты придут при следующем входе'); }
-      if (k === 'ban') { if (!a.b && !confirm(`Заблокировать ${nm}? Играть с этого аккаунта будет нельзя, остров сохранится.`)) return; if (!a.b) await this.unlist(a.id); if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
-      if (k === 'del') { if (prompt(`Аккаунт ${nm} и его остров удалятся навсегда. Чтобы подтвердить, напиши: удалить`)?.trim().toLowerCase() !== 'удалить') return; await this.unlist(a.id, 1); if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
+      if (k === 'ban') { if (!a.b && !confirm(`Заблокировать ${nm}? Играть с этого аккаунта будет нельзя, полянка сохранится.`)) return; if (!a.b) await this.unlist(a.id); if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
+      if (k === 'del') { if (prompt(`Аккаунт ${nm} и его полянка удалятся навсегда. Чтобы подтвердить, напиши: удалить`)?.trim().toLowerCase() !== 'удалить') return; await this.unlist(a.id, 1); if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
       if (k === 'see') { let v; try { v = await this.look(a.id, a.x); } catch { return $('.er', b).textContent = 'Не получилось прочитать. Обновится, когда игрок зайдёт'; } this.gift(a, v); }
     });
   },

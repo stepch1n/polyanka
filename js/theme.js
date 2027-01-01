@@ -1,5 +1,5 @@
 // Тема месяца: у каждого месяца свои вещи. Пять разных на острове, и в подарок флажок. Тема ничего не запрещает и на оценки не влияет
-Object.assign(ITEMS, { themeflag: { n: 'Флажок темы', cat: 'decor', p: 120, w: 120, h: 200, uq: 1, line: 'Мой остров поймал настроение месяца!' } });
+Object.assign(ITEMS, { themeflag: { n: 'Флажок темы', cat: 'decor', p: 120, w: 120, h: 200, uq: 1, line: 'Моя полянка поймала настроение месяца!' } });
 const THEMES = [
   ['Ледяная сказка', ['icecastle', 'icebear', 'icecrystal', 'wallsnow', 'snowpile', 'igloo', 'ice', 'fir', 'peng', 'snowman', 'sled', 'snowmachine', 'icefount']],
   ['Месяц сердец', ['hearts', 'heartlamp', 'sofapink', 'rose', 'chair', 'bigcactus', 't_rug', 'sakura', 'i_roundpink', 'candyarch', 'giantteddy', 'balloons']],
@@ -19,5 +19,5 @@ const Theme = window.Theme = {
   get now() { const t = THEMES[new Date().getMonth()]; return { n: t[0], ids: t[1].filter(i => ITEMS[i]) }; },
   count() { const s = new Set(this.now.ids); return new Set(S.placed.map(p => p.id).filter(i => s.has(i))).size; },
   chip() { const n = this.count(), got = S.tm?.[this.mon()]; return `<button class="theme ${window.Edit?.th ? 'on' : ''}" aria-pressed="${!!window.Edit?.th}"><i>★</i> Тема месяца: ${this.now.n} <b>${got ? '✓' : Math.min(n, 5) + ' / 5'}</b></button>`; },
-  check() { const m = this.mon(); if (Keep.off || trial() || S.tm?.[m] || this.count() < 5) return; (S.tm ||= {})[m] = 1; S.coins += 60; gain('themeflag'); save(); UI.hud(); UI.found('Остров в теме месяца!', ['themeflag'], 60, this.now.n); }
+  check() { const m = this.mon(); if (Keep.off || trial() || S.tm?.[m] || this.count() < 5) return; (S.tm ||= {})[m] = 1; S.coins += 60; gain('themeflag'); save(); UI.hud(); UI.found('Полянка в теме месяца!', ['themeflag'], 60, this.now.n); }
 };

@@ -1,7 +1,7 @@
 import { T } from './engine.js';
 const LAY = 30, V = new T.Vector3();
 export function maskOf(m, low = 0) {
-  if (m.mask) return m.mask; const G = []; if (m.geo) G.push([m.geo, 0, 0, 0]); for (const p of m.parts) if (p.geo) G.push([p.geo, ...p.pos]);
+  if (m.mask) return m.mask; const G = []; if (m.raw) { const q = m.raw(); return m.mask = maskOf({ geo: q.geo, parts: q.parts }, low); } if (m.geo) G.push([m.geo, 0, 0, 0]); for (const p of m.parts) if (p.geo) G.push([p.geo, ...p.pos]);
   let a = 1e9, b = -1e9, c = 1e9, d = -1e9, H = 0; for (const [g, x, y, z] of G) { if (!g.boundingBox) g.computeBoundingBox(); const q = g.boundingBox; a = Math.min(a, q.min.x + x); b = Math.max(b, q.max.x + x); c = Math.min(c, q.min.z + z); d = Math.max(d, q.max.z + z); H = Math.max(H, q.max.y + y - low); }
   if (!G.length || H <= 0) return m.mask = { n: 0, r: 0 };
   const cs = Math.max(.14, Math.max(b - a, d - c) / 110), dy = Math.max(.16, H / LAY), w = Math.ceil((b - a) / cs) + 3, h = Math.ceil((d - c) / cs) + 3, x0 = a - cs * 1.5, z0 = c - cs * 1.5, M = new Uint32Array(w * h), top = new Float32Array(w * h * LAY).fill(-9), sp = Math.min(cs, dy) * .75;

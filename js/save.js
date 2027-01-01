@@ -12,7 +12,7 @@ const Keep = {
   async read(k) { const a = store.get(k); if (this.good(a)) return a; const b = await this.get(k); if (this.good(b)) { this.saved = 1; store.set(k, b); return b; } return null; },
   write() {
     if (this.off) return; const ok = store.set(this.key(), S);
-    if (!ok && !this.warned) { this.warned = true; setTimeout(() => UI.toast('Браузер не даёт запоминать игру, остров сохраняется только в аккаунте'), 600); }
+    if (!ok && !this.warned) { this.warned = true; setTimeout(() => UI.toast('Браузер не даёт запоминать игру, полянка сохраняется только в аккаунте'), 600); }
     clearTimeout(this._w); this._w = setTimeout(() => this.copy(), 1500); Acc.touch();
   },
   copy() { if (this.off || !S?.char) return; this.put(this.key(), S); if (G && !trial()) this.put(this.giftKey(), G); },
@@ -22,15 +22,15 @@ const Keep = {
     const last = () => { if (S?.char && !this.off) { save(); this.copy(); } };
     addEventListener('pagehide', last); document.addEventListener('visibilitychange', () => { if (document.hidden) last(); });
     // Вторая вкладка со старым островом не должна затереть новый
-    addEventListener('storage', e => { if (e.key === COPY + Acc.K && !this.off && !trial() && (store.get(Acc.K)?.u || '') !== Acc.u) { this.off = true; return location.reload(); } if (e.key !== this.key() || !e.newValue || this.off || !S?.char) return; this.off = true; const b = UI.sheet('Игра открыта в другой вкладке', '<p>Чтобы ничего не потерялось, остров сохраняется только там. Закрой эту вкладку или продолжи здесь.</p><div class="center mt"><button class="btn">Играть здесь</button></div>', { size: 's', lock: 1 }); $('.btn', b).onclick = () => location.reload(); });
-    if (this.saved) setTimeout(() => UI.toast('Остров восстановлен из запасной копии'), 2500);
+    addEventListener('storage', e => { if (e.key === COPY + Acc.K && !this.off && !trial() && (store.get(Acc.K)?.u || '') !== Acc.u) { this.off = true; return location.reload(); } if (e.key !== this.key() || !e.newValue || this.off || !S?.char) return; this.off = true; const b = UI.sheet('Игра открыта в другой вкладке', '<p>Чтобы ничего не потерялось, полянка сохраняется только там. Закрой эту вкладку или продолжи здесь.</p><div class="center mt"><button class="btn">Играть здесь</button></div>', { size: 's', lock: 1 }); $('.btn', b).onclick = () => location.reload(); });
+    if (this.saved) setTimeout(() => UI.toast('Полянка восстановлена из запасной копии'), 2500);
   },
   // ---------- Остров из аккаунта ----------
   // Всегда открывается последнее сохранение аккаунта. Если здешний остров от него отличался, его копия тихо остаётся в браузере (preKey)
-  line: s => `${CHARS[s.char]?.n || 'Друг'} ${s.name ? `«${esc(s.name)}»` : ''}, побед: ${+s.total || 0}, вещей на острове: ${s.placed.length}, ${new Date(+s.t || 0).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`,
+  line: s => `${CHARS[s.char]?.n || 'Друг'} ${s.name ? `«${esc(s.name)}»` : ''}, побед: ${+s.total || 0}, вещей на полянке: ${s.placed.length}, ${new Date(+s.t || 0).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`,
   async apply(d, k, now) {
     this.off = true; clearTimeout(this._w); if (now) store.set(this.preKey(d.g), now); if (!Acc.tag()) Acc.owner(d.g, null);
-    const s = { ...fresh(), ...d.s }; if (!store.set(k, s)) { this.off = false; return UI.toast('Браузер не даёт записать остров'); } await this.put(k, s);
+    const s = { ...fresh(), ...d.s }; if (!store.set(k, s)) { this.off = false; return UI.toast('Браузер не даёт записать полянку'); } await this.put(k, s);
     if (d.g !== (G?.id || 'solo')) await this.gift(d.gift); // свой подарок в ссылке может быть новее
     location.reload();
   },

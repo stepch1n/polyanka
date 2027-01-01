@@ -73,12 +73,12 @@ def('d_ember', b => { for (let i = 0; i < 4; i++) b.ball(i % 2 ? '#3a2a34' : '#5
 def('d_reed', b => { for (let i = 0; i < 6; i++) { const a = i * 2.4; b.tube('#4f9fb0', [[Math.sin(a) * .2, 0, Math.cos(a) * .2], [Math.sin(a) * .3, .7, Math.cos(a) * .3], [Math.sin(a) * .55, 1.2 + i % 3 * .2, Math.cos(a) * .5]], .04); } b.ball('#a8f8ff', .1, .3, 1.3, .2, { g: 1.6, hi: 6 }); });
 export const TALL = { bug: 1.75, spore: 2.1, horn: 2.6, ivy: 3, moth: 3.1, heart: 3.2, cage: 3.7, hop: 1.8, wisp: 2.5, shell: 2.3, hush: 3.1, coal: 1.6, mace: 2.8, bite: 2.5, mush: 2.2, shade: 4.6, crack: 2.9, stump: 4, crab: 4, smith: 4.9, king: 5.6 };
 export const TH = {
-  root: { f: ['#a5859f', '#705a88', '#78b890'], w: ['#5f4d80', '#33285a'], sun: '#ffe2c8', sky: '#8a8cf0', fog: '#2a2058', l: ['#7fffe0', '#ffb8f0', '#ffd08a'], arch: ['#8f84bd', '#8fe0ff'], rim: '#9fd8ff' },
-  mush: { f: ['#7f9a86', '#4f6f78', '#9ad86a'], w: ['#3f6a70', '#213f58'], sun: '#e8ffd8', sky: '#58c8b8', fog: '#123a48', l: ['#6affc8', '#c88aff', '#a8ff7a'], arch: ['#7a9a8f', '#8fffc0'], rim: '#8fffd0' },
-  water: { f: ['#7fa0c8', '#4c68a8', '#68d0d0'], w: ['#3f5f98', '#1f2f68'], sun: '#d8ecff', sky: '#4f9ff0', fog: '#10285a', l: ['#7fd8ff', '#9fb8ff', '#8fffe8'], arch: ['#86a0cc', '#9fe8ff'], rim: '#a8e8ff', moat: 1 },
-  fire: { f: ['#8f7a80', '#4a3a48', '#8a5a50'], w: ['#6a4448', '#341f34'], sun: '#ffdcc0', sky: '#8a6688', fog: '#3a1420', l: ['#ff9a4a', '#ffc46a', '#ff6a4a'], arch: ['#8f6a68', '#ffb04a'], rim: '#ffb080', moat: 2 },
-  dark: { f: ['#6a70a0', '#3f4478', '#5a8fa8'], w: ['#33386a', '#181a40'], sun: '#a8b0ff', sky: '#4a50b0', fog: '#0d0f2c', l: ['#8f9fff', '#6f8fe8', '#a88fff'], arch: ['#5f6498', '#a8b0ff'], rim: '#8f9fff' },
-  rose: { f: ['#a87f8c', '#6a456c', '#78a860'], w: ['#5a3a60', '#2c1838'], sun: '#ffd8e0', sky: '#b070c0', fog: '#30123c', l: ['#ff7fb0', '#ffb8d8', '#b8ff9a'], arch: ['#86648c', '#ff8fb8'], rim: '#ffb0d0' }
+  root: { f: ['#6f6552', '#4a4438', '#55682f'], w: ['#4a4136', '#221e19'], sun: '#ffdcae', sky: '#6f8a7c', fog: '#141a16', l: ['#9fe0b8', '#ffc070', '#ffd08a'], arch: ['#7f7b72', '#ffc070'], rim: '#c8e0c0' },
+  mush: { f: ['#5f6a50', '#3f4a3c', '#6f8a3c'], w: ['#3a4a3c', '#17211b'], sun: '#eaf0c0', sky: '#5f9a78', fog: '#0f1f19', l: ['#8fe8b0', '#d8b060', '#b8f080'], arch: ['#6f7c68', '#b8f080'], rim: '#c0f0b0' },
+  water: { f: ['#66767a', '#43545a', '#4f7c70'], w: ['#3c4e54', '#18242a'], sun: '#d8e8e4', sky: '#5f98a8', fog: '#0e1d23', l: ['#90d8e0', '#a8c8d8', '#a0e8d0'], arch: ['#74858a', '#a0e0e8'], rim: '#b0dce0', moat: 1 },
+  fire: { f: ['#6a5a50', '#393029', '#7a4630'], w: ['#4a352c', '#1f1512'], sun: '#ffd0a0', sky: '#8a6450', fog: '#1e0f0a', l: ['#ff9a4a', '#ffc46a', '#ff7a3a'], arch: ['#6f5a50', '#ffb04a'], rim: '#ffb080', moat: 2 },
+  dark: { f: ['#565a5c', '#33383c', '#48605a'], w: ['#2c3236', '#101417'], sun: '#b8c8d0', sky: '#4c6470', fog: '#080c0f', l: ['#98b8c8', '#a0c8b8', '#c8c0a0'], arch: ['#4f575c', '#a8c8d8'], rim: '#98b0bc' },
+  rose: { f: ['#6a5a50', '#43362f', '#5c6a34'], w: ['#43302c', '#1b1311'], sun: '#ffd0b0', sky: '#8a5f58', fog: '#1a0d0c', l: ['#e8604a', '#ffb070', '#c8d080'], arch: ['#6a5650', '#e87050'], rim: '#f0b098' }
 };
 export const TK = Object.keys(TH);
 const WT = [0, 0, 0, 0, 0, 0];

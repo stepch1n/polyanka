@@ -22,7 +22,7 @@ const Rec = {
   async drop(key) { const o = await this.at(key).catch(() => null); if (!o || o === 'net') return; await Acc.call('DELETE', '/g/' + o.c); await Acc.call('DELETE', await this.path(key)); },
   // ---------- Окна ----------
   async open(first) {
-    const had = !!Acc.me.rc, b = UI.sheet('Код восстановления', `<p>Если забудешь пароль, этот код вернёт аккаунт вместе с островом. Без него и без пароля открыть остров не сможет никто, даже мы.</p>${had ? '<p class="mt">Код уже есть. Посмотреть его ещё раз нельзя, но можно получить новый, тогда прежний перестанет действовать.</p>' : ''}<div class="row mt"><button class="btn y">${had ? 'Получить новый код' : 'Показать мой код'}</button><button class="btn g n">${first ? 'Напомнить позже' : 'Назад'}</button></div>`, { size: 's' });
+    const had = !!Acc.me.rc, b = UI.sheet('Код восстановления', `<p>Если забудешь пароль, этот код вернёт аккаунт вместе с полянкой. Без него и без пароля открыть полянку не сможет никто, даже мы.</p>${had ? '<p class="mt">Код уже есть. Посмотреть его ещё раз нельзя, но можно получить новый, тогда прежний перестанет действовать.</p>' : ''}<div class="row mt"><button class="btn y">${had ? 'Получить новый код' : 'Показать мой код'}</button><button class="btn g n">${first ? 'Напомнить позже' : 'Назад'}</button></div>`, { size: 's' });
     $('.n', b).onclick = () => first ? (this.later(), UI.close()) : Acc.open();
     $('.y', b).onclick = async e => { e.target.disabled = true; let c; try { c = await this.create(); } catch { e.target.disabled = false; return UI.toast(Acc.say('net')); } if (!b.isConnected) return; this.code(c); };
   },

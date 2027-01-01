@@ -59,7 +59,7 @@ Games.add('sweet', {
 });
 Games.add('simon', {
   endless: { step: 2, c: 3, was: 1 },
-  how: 'Зверята поют по очереди. Повтори их песенку, нажимая в том же порядке (или клавишами 1, 2, 3, 4).', goal: l => 4 + Math.ceil(l / 2), up: 4, goalText: g => `песенка из ${g} ${plural(g, 'ноты', 'нот', 'нот')}`,
+  how: 'Хор поёт по очереди. Повтори песню, нажимая в том же порядке (или клавишами 1, 2, 3, 4).', goal: l => 4 + Math.ceil(l / 2), up: 4, goalText: g => `песенка из ${g} ${plural(g, 'ноты', 'нот', 'нот')}`,
   run(x) {
     const K = [['bear', '#ff7f9f', 392], ['cat', '#ffc542', 523], ['bunny', '#5fd6b4', 659], ['penguin', '#6fb4ff', 784]], v = x.scene(1000, 460, 'eve', { ground: 60 }), W4 = i => 140 + i * 240, on = [0, 0, 0, 0]; let seq = [rint(0, 3)], pos = 0, play = false, lv = x.endless ? 1 : x.hi > .5 ? 2 : 3, hov = -1; const near = p => { const i = Math.round((p.x - 140) / 240); return i >= 0 && i < 4 && Math.abs(p.x - W4(i)) < 105 ? i : -1; };
     const lit = i => { on[i] = .42; if (Sound.on) Sound.tone(K[i][2], .45, 'triangle', .16); const p = v.w(W4(i), 90, .8); v.fx.burst(4, () => ({ x: p.x + rnd(-.4, .4), y: p.y, z: p.z, vx: rnd(-1, 1), vy: rnd(1.5, 3), dr: 1, sw: 1, life: 1.2, s0: .5, s1: .6, sp: 'note', c: K[i][1], k: 1.5, r: 0, vr: rnd(-1, 1) })); };

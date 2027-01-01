@@ -4,7 +4,7 @@ Object.assign(ITEMS, {
 });
 const p0 = k => PLUS[k].sub ? 'sub' : k;
 const PLSET = ['plsofa', 'plbed', 'plpiano', 'pltea', 'plcarousel', 'plfount', 'plarch', 'plcastle'];
-Object.assign(PLUS, { slots: { n: 'Island layouts', d: 'Five extra places to keep different looks of your island and switch them with one button', me: 2.99, gift: 1.99, pic: 'm:p_map' }, set: { n: '“Starry lounge” set', d: 'All eight special items at once', me: 9.99, gift: 7.99, pic: 'item:plcastle' } });
+Object.assign(PLUS, { slots: { n: 'Glade layouts', d: 'Five extra places to keep different looks of your glade and switch them with one button', me: 2.99, gift: 1.99, pic: 'm:p_map' }, set: { n: '“Starry lounge” set', d: 'All eight special items at once', me: 9.99, gift: 7.99, pic: 'item:plcastle' } });
 for (const i of PLSET) PLUS[i] = { n: ITEMS[i].n, d: 'A special item from the “Starry lounge” set', me: 2.99, gift: 1.99, pic: 'item:' + i, it: 1 };
 PLUS.globe.pic = 'item:myglobe'; PLUS.sub.pic = 'm:p_star';
 Object.assign(Plus, {
@@ -27,7 +27,7 @@ const Lay = window.Lay = {
     Edit.mark(); const ok = Edit.put(JSON.stringify([[...S.placed.filter(p => this.pet(p)), ...out], S.bag || null])); Edit.bar(); return ok ? no : -1;
   },
   open() {
-    const b = UI.sheet('Island layouts', `<p class="soft">Remember how your things stand and bring that look back with one button. Pets stay where they are.</p><div class="lays mt"></div>`, { size: 'm' }), box = $('.lays', b);
+    const b = UI.sheet('Glade layouts', `<p class="soft">Remember how your things stand and bring that look back with one button. Pets stay where they are.</p><div class="lays mt"></div>`, { size: 'm' }), box = $('.lays', b);
     const draw = () => {
       box.innerHTML = Array.from({ length: this.max }, (_, i) => { const l = this.L[i], c = this.can(i); return `<div class="todo"><b class="ln">${i + 1}</b><span>${l ? `<b>${esc(l.n || 'Untitled')}</b><br><small>${new Date(l.t).toLocaleDateString(LANG.id, { day: 'numeric', month: 'long' })}, items: ${l.p.length}</small>` : c ? '<small>Free place</small>' : '<small>A place from “Twisle+”</small>'}</span>${c ? `<button class="btn g" data-s="${i}">${l ? 'Update' : 'Remember'}</button>` : `<button class="btn g" data-o="${i}">Open</button>`}${l ? `<button class="btn" data-u="${i}">Put in place</button>` : ''}</div>`; }).join('');
       $$('[data-o]', box).forEach(e => e.onclick = () => Plus.offer('slots', () => this.open()));

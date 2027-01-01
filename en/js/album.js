@@ -2,7 +2,7 @@ const PAGES = [];
 const page = (id, n, pic, list, r, o = {}) => PAGES.push({ id, n, pic, list, r, ...o });
 const finds = (k, pic) => () => FINDS[k].map((f, i) => ({ id: k + (i + 1), n: f.n, d: f.d, pic: typeof pic === 'function' ? pic(i) : pic, got: isl('al')[k + (i + 1)] }));
 const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r || f.r > 4 && at === 'ice' && isl('fish')[f.id]).map(f => { const o = isl('fish')[f.id]; return { id: f.id, n: f.n, d: f.d, pic: 'm:fi_' + f.id, got: o, s: o ? `${RAR[f.r]}<br>best ${o.best} cm` : `${RAR[f.r]}${f.tm === 'n' ? ', bites at night' : f.tm === 'd' ? ', bites by day' : ''}`, r: f.r }; });
-page('sky', 'Fish of the Cloud Sea', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Fishing at the end of the pier' });
+page('sky', 'Forest lake fish', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Fishing at the end of the pier' });
 page('ice', 'Fish of the icy lake', 'm:fi_moroz', fishes('ice'), [200, ['icefount']], { w: 'The ice hole on Crystal Lake' });
 page('cave', 'Fish of the underground lake', 'm:fi_almaz', fishes('cave'), [250, ['cavelamp']], { w: 'The jetty in the mushroom cave' });
 page('fall', 'Fish of the autumn river', 'm:fi_losos', fishes('fall'), [200, ['leafarch']], { w: 'The river on the autumn isle' });
@@ -17,7 +17,7 @@ page('sw', 'Forgotten candies', 'm:p_sw1', finds('sw', i => 'm:p_sw' + (i + 1)),
 page('pl', 'Special pearls', 'm:p_pl2', finds('pl', i => 'm:p_pl' + (i + 1)), [200, ['pearlbed']], { w: 'In the shells of the pearl reef' });
 page('rc', 'Recipe book', 'm:p_cake', () => { const o = isl('rc'); return Object.entries(MADE).map(([k, m]) => ({ id: k, n: m[0], pic: 'm:' + m[1], got: o[k] || have('pan', k), s: ITEMS[m[2]].n, d: o[k] ? `Made: ${o[k]}` : 'Already in stock' })); }, [300, ['goldcake']], { w: 'Make every dish in the workshops' });
 page('pt', 'Pet diary', 'item:kitten', () => Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'pet').map(i => ({ id: i, n: ITEMS[i].n, pic: 'item:' + i, got: owned(i), d: ITEMS[i].say || '', s: ITEMS[i].uq ? 'A special friend' : '' })), [500, []], { w: 'Pets from the shop, gifts and trips' });
-page('sec', 'Island secrets', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Search, listen and look closely' });
+page('sec', 'Glade secrets', 'item:owlstat', () => SECRETS.map(a => ({ id: a[0], n: a[1], d: a[2], hint: a[2], pic: 'item:goldchest', got: isl('sec')[a[0]] })), [200, ['owlstat']], { w: 'Search, listen and look closely' });
 const pageState = p => { const l = p.list(), g = l.filter(q => q.got).length; return { l, g, n: l.length, full: g === l.length, paid: isl('ar')[p.id] }; };
 const albumReady = () => PAGES.some(p => { const s = pageState(p); return s.full && !s.paid; });
 Object.assign(UI, {

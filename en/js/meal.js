@@ -1,5 +1,5 @@
 const MEALS = { 
-  run: ['Light paws', ['you run a little faster on the island, by 6%', 'you run 12% faster on the island', 'you run 20% faster on the island'], 'your dash recovers faster', 'm:p_boot'],
+  run: ['Light Step', ['you run a little faster on the glade, by 6%', 'you run 12% faster on the glade', 'you run 20% faster on the glade'], 'your dash recovers faster', 'm:p_boot'],
   fish: ['Fisher\'s instinct', ['rare fish bite a little more often', 'rare fish bite more often', 'rare fish bite much more often and are easier to reel in'], 'you have more health', 'm:p_fish1'],
   coin: ['Generous day', ['mini-games give 5% more coins', 'mini-games give 10% more coins', 'mini-games give 25% more coins'], 'you hit harder', 'm:c_gold']
 };

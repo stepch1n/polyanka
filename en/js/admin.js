@@ -32,8 +32,8 @@ const Admin = {
     $$('[data-k]', b).forEach(e => e.onclick = async () => {
       const a = this.A[+e.dataset.i], nm = a.l || 'no name', k = e.dataset.k;
       if (k === 'coins') { const n = Math.floor(+prompt(`How many coins to give ${nm}?`, '500')); if (!(n > 0 && n <= 1e6)) return; if (say(await this.db('PUT', `u/${a.id}/c/${Date.now()}`, n))) UI.toast('The coins will arrive at the next sign-in'); }
-      if (k === 'ban') { if (!a.b && !confirm(`Block ${nm}? This account won't be able to play, but the island will be kept.`)) return; if (!a.b) await this.unlist(a.id); if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
-      if (k === 'del') { if (prompt(`The account ${nm} and its island will be deleted forever. To confirm, type: delete`)?.trim().toLowerCase() !== 'delete') return; await this.unlist(a.id, 1); if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
+      if (k === 'ban') { if (!a.b && !confirm(`Block ${nm}? This account won't be able to play, but the glade will be kept.`)) return; if (!a.b) await this.unlist(a.id); if (say(await this.db(a.b ? 'DELETE' : 'PUT', `u/${a.id}/b`, a.b ? undefined : true))) { a.b = !a.b; this.draw(); } }
+      if (k === 'del') { if (prompt(`The account ${nm} and its glade will be deleted forever. To confirm, type: delete`)?.trim().toLowerCase() !== 'delete') return; await this.unlist(a.id, 1); if (say(await this.db('DELETE', `u/${a.id}`))) { this.A.splice(+e.dataset.i, 1); this.draw(); } }
       if (k === 'see') { let v; try { v = await this.look(a.id, a.x); } catch { return $('.er', b).textContent = 'Couldn\'t read it. It will update when the player signs in'; } this.gift(a, v); }
     });
   },
