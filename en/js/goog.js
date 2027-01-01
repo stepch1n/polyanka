@@ -1,5 +1,5 @@
 const Goog = {
-  ID: '643578996525-qie5r0i9tivc35u6eiin9dmrasoh1rnl.apps.googleusercontent.com', KEY: 'AIzaSyBhMo7-RPvi8RcMl2mQ-DtncFe3JCcPf2Q', LIB: 'https://accounts.google.com/gsi/client', AU: 'https://identitytoolkit.googleapis.com/v1/accounts:', ST: 'https://securetoken.googleapis.com/v1/token',
+  ID: '', KEY: '', LIB: 'https://accounts.google.com/gsi/client', AU: 'https://identitytoolkit.googleapis.com/v1/accounts:', ST: 'https://securetoken.googleapis.com/v1/token',
   get on() { return !!this.ID && Acc.can; },
   load() { return this._l ||= new Promise((y, n) => { const s = document.createElement('script'); s.src = this.LIB; s.async = true; s.onload = y; s.onerror = () => { this._l = null; s.remove(); n('net'); }; document.head.append(s); }); },
   async token() {

@@ -1,8 +1,8 @@
 // Вход через Google. Имя и почту проверяет Firebase, игра их не хранит. Ключ островов лежит в базе в gk/<вход>, и правила отдают его только этому же входу.
 // Рядом зашифрованная этим ключом запись g/…: по какому адресу сейчас лежит аккаунт (адрес меняется вместе с паролем) и как убрать gk без окна Google
-// ID и KEY не секретные: такие ключи есть в коде любого сайта на Firebase, данные охраняют правила базы
+// В этой копии вход через Google выключен: ID и KEY пустые
 const Goog = {
-  ID: '643578996525-qie5r0i9tivc35u6eiin9dmrasoh1rnl.apps.googleusercontent.com', KEY: 'AIzaSyBhMo7-RPvi8RcMl2mQ-DtncFe3JCcPf2Q', LIB: 'https://accounts.google.com/gsi/client', AU: 'https://identitytoolkit.googleapis.com/v1/accounts:', ST: 'https://securetoken.googleapis.com/v1/token',
+  ID: '', KEY: '', LIB: 'https://accounts.google.com/gsi/client', AU: 'https://identitytoolkit.googleapis.com/v1/accounts:', ST: 'https://securetoken.googleapis.com/v1/token',
   get on() { return !!this.ID && Acc.can; },
   // Окно Google браузер открывает только сразу после нажатия, поэтому библиотека грузится заранее, вместе с окном аккаунта
   load() { return this._l ||= new Promise((y, n) => { const s = document.createElement('script'); s.src = this.LIB; s.async = true; s.onload = y; s.onerror = () => { this._l = null; s.remove(); n('net'); }; document.head.append(s); }); },
