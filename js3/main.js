@@ -18,6 +18,7 @@ import './trip-mount.js';
 import './trip-wood.js';
 import './trip-ship.js';
 import './trip-beacon.js';
+import './dungeon.js';
 import './place-cave.js';
 import './place-isles.js';
 import './place-reef.js';

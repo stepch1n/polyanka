@@ -16,7 +16,7 @@ Object.assign(ITEMS, {
 });
 // Чужие данные: только числа и простые слова, остальное не пускаем
 const duoSafe = (v, d = 0) => typeof v === 'number' ? Number.isFinite(v) ? v : 0 : typeof v === 'string' ? /^[\w-]{0,1200}$/.test(v) || /^\d+\.\d+$/.test(v) ? v : '' : !v || typeof v !== 'object' || d > 4 ? null : Array.isArray(v) ? v.slice(0, 60).map(q => duoSafe(q, d + 1)) : Object.fromEntries(Object.entries(v).filter(([k]) => /^\w{1,3}$/.test(k)).slice(0, 30).map(([k, q]) => [k, duoSafe(q, d + 1)]));
-const DUOTRIP = ['trip', 'Последний луч', 'Большая экспедиция на полчаса: погасший маяк, острова из света и звёздные киты. Место сохраняется', 'beacon'], duoName = g => [DUOTRIP, ...DUO].find(d => d[0] === g)?.[1] || '';
+const DUOTRIP = ['trip', 'Последний луч', 'Большая экспедиция на полчаса: погасший маяк, острова из света и звёздные киты. Место сохраняется', 'beacon'], duoName = g => [DUOTRIP, ...DUO].find(d => d[0] === g)?.[1] || (g === 'dun' ? 'Корни под холмом' : '');
 const DUOGIFT = [[5, 'duoswing'], [14, 'duolamp'], [27, 'duostatue']];
 const Duo = window.Duo = {
   defs: {}, add(id, run) { this.defs[id] = run; }, get stars() { return Object.values(S.duo?.st || {}).reduce((a, b) => a + b, 0); },
@@ -51,7 +51,7 @@ const Duo = window.Duo = {
   },
   // ---------- Игра ----------
   play(id, q) {
-    if (id === 'trip') return this.trip();
+    if (id === 'trip') return this.trip(); if (id === 'dun') { this.on = { id }; return Dun.begin(q); }
     const g = DUO.find(a => a[0] === id); if (!g || !this.defs[id]) return; this.on = { id, q }; const me = this.me; UI.after = null; UI.close(); Games.clean(); const a = Games.active = { id: 'duo', over: false, off: [] }, root = $('#game'); root.hidden = false; document.body.classList.add('gaming'); window.Music?.game('memory');
     root.innerHTML = `<div id="gtop"><button class="ico" aria-label="Назад">←</button><h2>${g[1]}</h2><div class="pill inf" hidden></div><div class="pill sc" hidden></div></div><div id="stage"></div>`; $('.ico', root).onclick = () => this.back(); const st = $('#stage'), self = this;
     this.out = { g: id, r: this.out.r, q, s: {} }; const o = el(`<div class="gover"><div class="gcard"><img class="gart" alt="" data-t="m:${g[3]}"><h3>${g[1]}</h3><p>${g[2]}</p><p class="bigsc cd">5</p></div></div>`); st.append(o); let n = 5; const iv = setInterval(() => { if (Games.active !== a) return clearInterval(iv); if (--n) { $('.cd', o).textContent = n; Sound.play('tap'); } else { clearInterval(iv); o.remove(); go(); } }, 1000);
@@ -106,7 +106,7 @@ Duo.add('tray', x => {
     let D = Math.hypot(me.x - he.x, me.y - he.y) || 1; if (D > 215 || D < 78) { const g = D > 215 ? 215 : 78, c = (D - g) * Math.min(1, dt * 14); me.x += (he.x - me.x) / D * c; me.y += (he.y - me.y) / D * c; D = Math.hypot(me.x - he.x, me.y - he.y) || 1; } x.put({ x: Math.round(me.x), y: Math.round(me.y) }); const an = Math.atan2(he.x - me.x, he.y - me.y); me.a = an; he.a = an + Math.PI;
     const cx = (me.x + he.x) / 2, cy = (me.y + he.y) / 2; duoRoom(v, W, H); for (const f of F) v.put(f[0], f[1], f[2], f[3], { ry: 0 }); v.put('table', side ? 900 : 100, 310, 150); v.put('p_star', side ? 900 : 100, 310, 44, { z: 2.2 + Math.sin(t * 3) * .12, ry: t * 2 });
     if (x.host) { const bad = Math.max(0, Math.abs(D - Q) - 30) / 50, hit = F.some(f => cx > f[1] - f[4] / 2 - 18 && cx < f[1] + f[4] / 2 + 18 && cy > f[2] - f[5] / 2 - 18 && cy < f[2] + f[5] / 2 + 18); slip = clamp(slip + (bad * 1.1 + (hit ? 1.6 : 0) - .45) * dt, 0, 1.01); T -= dt; if (slip >= 1) { L--; slip = 0; fell++; if (L <= 0) x.done(0); } if (Math.hypot(cx - (side ? 900 : 100), cy - 310) < 100 && slip < 1) { trip++; side = 1 - side; if (trip >= 3) x.done(L === 3 ? 3 : L === 2 ? 2 : 1); } if (T <= 0) x.done(0); x.put({ s: +slip.toFixed(2), l: L, n: trip, t: Math.ceil(T), f: fell }); }
-    else { slip = y.s || 0; L = y.l ?? 3; T = y.t ?? 100; if ((y.n || 0) !== trip) { trip = y.n; side = trip % 2 ? 0 : 1; } fell = y.f || 0; }
+    else { slip = y.s || 0; L = y.l ?? 3; T = y.t ?? 100; if ((y.n || 0) !== trip) { trip = y.n ?? trip; side = trip % 2 ? 0 : 1; } fell = y.f || 0; }
     if (fell !== x._f) { if (x._f !== undefined) { v.crumbs(cx, cy, '#ffb3c8', 26); v.shake = 1; Sound.play('bad'); } x._f = fell; } if (trip !== x._n) { if (x._n !== undefined) { v.spark(cx, cy, 30); Sound.play('good'); } x._n = trip; } wob += dt * (4 + slip * 16);
     v.line([me.x, me.y], [he.x, he.y], 9, '#cf935f', 1.02); v.box(cx - 46, cy - 34, 92, 68, { z: 1.05, d: .1, c: '#fff4e0', r: 14 }); v.put(GO[Math.min(2, trip)], cx + Math.sin(wob) * slip * 32, cy, 74, { z: 1.12, r: Math.sin(wob) * slip * .45, ry: -an }); v.hero(me.x, me.y, 118, dt, { move: me.m, arms: [-1.3, 0], mood: slip > .6 ? 'sad' : 'ok' }, { ry: me.a }); x.pal(v, he.x, he.y, 118, dt, { move: he.m, arms: [-1.3, 0], mood: slip > .6 ? 'sad' : 'ok' }, { ry: he.a });
     v.box(cx - 50, cy - 118, 100 * Math.max(.02, slip), 9, { z: 2.4, d: .08, c: slip > .6 ? '#ff5f6f' : '#ffc45a', g: 1.2, r: 4 }); x.info(`${hearts(Math.max(0, L))} · ${trip} / 3 · ${Math.ceil(T)} сек`); });
