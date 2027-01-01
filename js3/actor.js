@@ -90,6 +90,7 @@ export const SLEEVE = { sweater: '#cf3f50', heartshirt: '#fff', dotdress: '#ff7f
 const BULK = /^(backpack|bearpack|shellback|guitar|bigbow|schoolbag|snowboard|kite|cloudpack|beetlewings|fantail|windkey|scrollpack|housepack|pw_jet|pw_tea)$/;
 export const slotOf = id => window.eval('CLOTHES')[id]?.s;
 
+import { garment } from './folk.js';
 export { Hero } from './folk.js';
 export const free = g => g.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); // память видеокарты за снятыми нарядами
 // ---------- Питомцы ----------
@@ -118,4 +119,4 @@ PET.crownlamb = { ...PET.lamb, head: b => { b.ball('#fff', .3, 0, -.02, .02, { s
 export const FIT = { hedgehog: { hs: .82, hy: -.02, ny: .5, by: .4, bs: [1, .95, 1.25] }, turtle: { hs: .7, hy: -.02, ny: .32, nz: .46, ns: .75, by: .34, bs: [1.2, .95, 1.4] }, fluff: { hy: .17, hz: -.12, hs: 1.15, ny: .3, nz: 0, ns: 1.5, by: .42, bs: [1.16, 1.02, 1.16] }, deer: { hy: 0, by: .72, bs: [.92, .95, 1.22], ny: 1.04, nz: .32, ns: .82 } };
 FIT.moonfawn = FIT.deer;
 export { Pet } from './beasts.js';
-export function wearGroup(id, dye) { const b = B(); WEAR[id](b); const g = new T.Group(), m = dye ? tintMat(dye) : CLAY, o = solid(b, m); g.add(o); if (id === 'skycloak') { const c = B(); cloak(c); const q = solid(c, skyMat()); q.position.y = CY; g.add(q); } if (slotOf(id) === 'feet') { const q = solid(b, m); q.position.x = .62; g.add(q); } return g; }
+export const wearGroup = (id, dye) => garment(id, dye ? tintMat(dye) : CLAY);
