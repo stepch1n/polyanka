@@ -324,3 +324,5 @@ body:has(.fcall) #toast{top:172px}.trip:has(#dun) .emob.me{right:236px}
 .mone{text-align:center}.mone .st{display:flex;justify-content:center;border-radius:20px;background:linear-gradient(var(--a),var(--b));overflow:hidden;min-height:240px}.mone h3{font-size:25px;margin:14px 0 0}.mone .dt{color:#a93e34;font-weight:700}.mone .field{margin-top:12px;text-align:center}
 .rp{border-bottom:2px solid #f3e4cc;padding:12px 0}.rp .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.rp pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;background:#f8ead4;border-radius:10px;padding:8px}.rp summary{cursor:pointer;color:#8a7365;font-size:15px}textarea.field{width:100%;resize:vertical}
 @media(min-width:761px){.album nav{position:sticky;top:0;align-self:start}}
+
+.dedge{position:absolute;left:0;top:0;display:none;width:0;height:0;margin:-11px 0 0 -9px;border-left:18px solid #ff8a5a;border-top:11px solid transparent;border-bottom:11px solid transparent;opacity:.55;pointer-events:none;filter:drop-shadow(0 0 4px #1a0b2e)}.dedge.hot{border-left-color:#ff3a4a;opacity:1}
