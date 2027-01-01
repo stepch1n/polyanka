@@ -1,6 +1,7 @@
-// Рендер-стиль: пиксельная живопись. Кадр считается в маленьком разрешении, свет ложится ступенями, у материалов рисунок из крупных точек,
+// Рендер-стиль: живая сказка маслом. Сцена рисуется как есть, потом последний проход собирает её в мазки: фиолетовая ночь, тёплый огонь, зерно холста
 import { mute } from './tone.js';
-// у силуэтов тёмный край, цвета собираются в палитру с точечными переходами. На экран каждая точка выводится целым квадратом
+import { PAINT, BUMP, paintTex, K } from './paint.js';
+export { K };
 import * as T from '../vendor/three.js';
 export { T };
 // Лампочки считаем упрощённо и только там, куда они достают: на ноутбуке это вдвое быстрее
@@ -18,7 +19,7 @@ T.ShaderChunk.opaque_fragment = 'if(any(isnan(outgoingLight)))outgoingLight=diff
 export const EZ = window.EZ = (() => { try { return localStorage.getItem('twisle-ez') === '1' ? 1 : 0; } catch { return 0; } })();
 export const SAFE = 'vec3 safe(vec3 c){return any(isnan(c))||any(isinf(c))?vec3(0.):min(vec3(64.),max(vec3(0.),c));}';
 export const PAL = { wood: '#cf935f', woodD: '#8e5a3e', cream: '#fff0dc', berry: '#ea4f72', pink: '#ffa4ba', mint: '#86dcc2', sky: '#82c4f4', lav: '#ad9bf0', gold: '#ffc542', leaf: '#6cc282', pine: '#35957a', stone: '#c8c0d6', snow: '#f4f8ff', choc: '#7a4832', ink: '#3a2a34', orange: '#ff9a42', red: '#e8454f', night: '#4d4a8c' };
-export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) }, see: { value: new T.Vector4(0, 0, 0, 0) } };
+export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) }, see: { value: new T.Vector4(0, 0, 0, 0) }, low: { value: new T.Vector4(0, 0, 0, 0) }, lowY: { value: 0 } };
 // Плавный шум из картинки: для мелкой фактуры земли, где важна скорость
 let nzT; export const noiseTex = () => nzT ||= (() => { const n = 256, d = new Uint16Array(n * n); let q = 9; for (let i = 0; i < d.length; i++) { q = q * 16807 % 2147483647; d[i] = T.DataUtils.toHalfFloat(q / 2147483647); } const t = new T.DataTexture(d, n, n, T.RedFormat, T.HalfFloatType); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
 export const NOISE2 = `
@@ -28,23 +29,13 @@ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 
-// Рисунок материала угадывается по цвету: дерево идёт досками, камень кладкой, красная крыша черепицей, остальное пятнами
-export const PAINT = `
-vec3 paint(vec3 c,vec3 o,vec3 n,float k,float rough,float sway){
-  vec3 t=floor(o*16.);float r0=h13(t),cl=vn(t*.24);float g=(step(.6,cl)-step(cl,.36))*.10+(r0-.5)*.10;
-  if(sway>.05||k<.01)return c*(1.+g*.6*k);
-  vec3 s=sqrt(max(c,0.));float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)),sat=(mx-mn)/(mx+.001);vec3 a=abs(n);vec2 uv=a.y>.72?o.xz:a.x>a.z?o.zy:o.xy;
-  if(rough>.5&&s.r>s.g*1.1&&s.g>s.b*1.06&&sat>.24&&sat<.78&&mx<.9){float v=uv.y/.3,f=fract(v),b=floor(v);g=(h12(vec2(floor(uv.x*4.+b*3.7),floor(uv.y*18.)))-.5)*.34-step(f,.14)*.34+(h12(vec2(b,3.))-.5)*.16;}
-  else if(rough>.5&&sat<.26&&mx>.3&&mx<.88){float rw=floor(uv.y/.3);vec2 q=vec2(uv.x/.5+rw*.5,uv.y/.3),i=floor(q),f=fract(q);float e=step(f.x,.1)+step(f.y,.16);g=(h12(i+7.)-.5)*.30+(r0-.5)*.1-min(e,1.)*.34+step(.84,f.y)*.10;}
-  else if(s.r>.5&&s.g<s.r*.72&&s.b<s.r*.8&&n.y>.2&&n.y<.95&&rough>.5){float rw=floor(o.y/.17);vec2 q=vec2((a.x>a.z?o.z:o.x)/.24+rw*.5,o.y/.17),i=floor(q),f=fract(q);g=(h12(i)-.5)*.26-step(f.y,.22)*.30+step(.8,f.y)*.12;}
-  return c*(1.+g*k);}
-vec3 steps(vec3 l,vec3 d,float r,float glow){float a=dot(d,vec3(.3,.6,.1))+.002,b=dot(l,vec3(.3,.6,.1))/a;float s=max(.1,floor(b*4.5+(r-.5)*.55+.5)/4.5);return l*mix(1.,s/max(b,.06),.8*(1.-clamp(glow*3.,0.,1.)));}`;
 const NOTINT = new T.Vector4(0, 0, 0, 0);
-export function clay(opt = {}, fur = null, tint = null) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...opt });
+// bend: плащ, который гнётся от скорости и ветра (вперёд, вбок, сила ряби)
+export function clay(opt = {}, fur = null, tint = null, bend = null) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...opt }); const [pa, pb] = paintTex();
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uSee: U.see, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT } });
-    s.vertexShader = `attribute vec4 aux;varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uT,uLen,uN,uSnow;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uSee: U.see, uLow: U.low, uLowY: U.lowY, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT }, uPA: { value: pa }, uPB: { value: pb }, ...(bend ? { uBend: { value: bend } } : {}) });
+    s.vertexShader = `attribute vec4 aux;varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uT,uLen,uN,uSnow;${bend ? 'uniform vec3 uBend;' : ''}\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vAux=aux;vOP=position;vH=0.;
       ${fur ? 'vH=float(gl_InstanceID+1)/uN;float ln=uLen*(1.-aux.w);transformed+=objectNormal*vH*ln+vec3(0.,-vH*vH*ln*.45,0.);' : ''}
       vec4 wp0=vec4(transformed,1.);vec3 wn0=objectNormal;
@@ -54,20 +45,24 @@ export function clay(opt = {}, fur = null, tint = null) {
       wp0=modelMatrix*wp0;vWN=normalize(mat3(modelMatrix)*wn0);vWP=wp0.xyz;
       float swy=aux.z*max(position.y,0.)*.05;
       transformed.x+=sin(uT*1.6+wp0.x*.7+wp0.z*.4+position.y)*swy;transformed.z+=cos(uT*1.2+wp0.z*.6)*swy*.7;
-      ${fur ? '' : 'transformed+=objectNormal*aux.w*uSnow*smoothstep(.3,.8,vWN.y)*.045;'}`);
-    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec4 uTint;uniform vec3 uRim;uniform vec4 uSee;${NOISE}${PAINT}\n` + s.fragmentShader
+      ${fur ? '' : 'transformed+=objectNormal*aux.w*uSnow*smoothstep(.3,.8,vWN.y)*.045;'}
+      ${bend ? 'float by=max(0.,-position.y),bw=by*by*.62;transformed.z-=uBend.x*bw-sin(position.x*9.+uT*7.-by*5.)*by*.05*uBend.z;transformed.x+=uBend.y*bw+sin(uT*5.-by*4.)*by*.035*uBend.z;transformed.y+=(uBend.x*uBend.x+uBend.y*uBend.y)*bw*.32;' : ''}`);
+    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec4 uTint;uniform vec3 uRim;uniform vec4 uSee,uLow;uniform float uLowY;${NOISE}${PAINT}\n` + s.fragmentShader
       // Дерево или стена между камерой и героем тает вокруг героя, чтобы его всегда было видно
       .replace('#include <color_fragment>', `#include <color_fragment>
-      if(uSee.w>0.){vec3 e=uSee.xyz-cameraPosition,q=vWP-cameraPosition;float L=length(e);e/=L;float t=dot(q,e);if(t<L-1.5&&length(q-e*t)<(.3+1.5*t/L)*(.72+.28*h12(floor(gl_FragCoord.xy)))*uSee.w)discard;}
+      if(uSee.w>0.){vec3 e=uSee.xyz-cameraPosition,q=vWP-cameraPosition;float L=length(e);e/=L;float t=dot(q,e);if(t<L-1.5&&length(q-e*t)<(.3+1.5*t/L)*(.62+.38*h12(floor(gl_FragCoord.xy)))*uSee.w)discard;}
       if(uTint.a>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(.22+dot(diffuseColor.rgb,vec3(.3,.6,.1))*1.15),uTint.a);float sn=0.;
       ${fur ? `{vec3 q=vOP*uD;vec3 c=floor(q);float r0=h13(c+7.);vec3 f=fract(q)-.5+(vec3(h13(c+1.),h13(c+2.),h13(c+3.))-.5)*.35;if(r0<vH*.82||length(f)>.64*(1.-vH*.55))discard;diffuseColor.rgb*=mix(.7,1.1,vH)*(.93+.14*r0);}`
-        : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y${EZ ? '' : '+(vn(vWP*2.4)-.5)*.5'})*vAux.w*uSnow;diffuseColor.rgb=paint(diffuseColor.rgb,vOP,vWN,1.-smoothstep(26.,48.,vViewPosition.z),vAux.y,vAux.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.87,.98),sn);`}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vAux.y,.92,sn);`)
-      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*vAux.x*uGlow;`)
-      .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);outgoingLight+=fr*uRim*uRimK*.45*clamp(vWN.y*.6+.5,0.,1.)*diffuseColor.rgb;outgoingLight=steps(outgoingLight,diffuseColor.rgb,h13(floor(vOP*14.)),vAux.x*uGlow);
+        : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y${EZ ? '' : '+(vn(vWP*2.4)-.5)*.5'})*vAux.w*uSnow;diffuseColor.rgb=paint(diffuseColor.rgb,vOP,vWN,1.-smoothstep(38.,80.,vViewPosition.z),vAux.y,vAux.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.87,.98),sn);`}`)
+      // Пропасть тонет в тумане: чем ниже, тем гуще
+      .replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.rgb+=vColor.rgb*(vAux.x*gE*fogFactor*.5);\n#endif\nif(uLow.w>0.)gl_FragColor.rgb=mix(gl_FragColor.rgb,uLow.rgb,uLow.w*smoothstep(0.,1.,(uLowY-vWP.y)/15.));')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(gR>0.?gR:min(vAux.y,.86),.92,sn);`)
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*vAux.x*uGlow*gE;`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (fur ? '' : BUMP))
+      .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);outgoingLight+=fr*uRim*uRimK*.45*clamp(vWN.y*.6+.5,0.,1.)*diffuseColor.rgb;
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'clay' + (fur ? 'f' : '');
+  m.customProgramCacheKey = () => 'clay' + (fur ? 'f' : '') + (bend ? 'b' : '');
   return m;
 }
 export const CLAY = clay();
@@ -79,7 +74,7 @@ const FURS = {}; export const furMat = (len, n, d) => FURS[[len, n, d]] ||= clay
 const col = new T.Color(), mt = new T.Matrix4(), q0 = new T.Quaternion(), eu = new T.Euler();
 // LITE: та же модель из меньшего числа граней. Ею рисуются вещи вдалеке и отражения
 export const LITE = { on: EZ };
-const cache = {}, geo = (k, f) => cache[LITE.on ? 'L' + k : k] ||= (() => { let g = f(); g.deleteAttribute('uv'); if (!g.index) g = T.mergeVertices(g, 1e-3); return g; })();
+const cache = {}; export const geo = (k, f) => cache[LITE.on ? 'L' + k : k] ||= (() => { let g = f(); g.deleteAttribute('uv'); if (!g.index) g = T.mergeVertices(g, 1e-3); return g; })();
 // Листва: по поверхности кроны рассыпаны пучки листьев, внутри остаётся тёмная сердцевина. Светлее сверху, глубже и холоднее снизу
 const LT = [.5, .78, 1.02, 1.3], lv0 = new T.Vector3(), lv1 = new T.Vector3(), lv2 = new T.Vector3(), ln = new T.Vector3(), lt = new T.Vector3(), lb = new T.Vector3(), lp = new T.Vector3(), lq = new T.Vector3();
 const hl = {}, ripe = c => { c.getHSL(hl, T.SRGBColorSpace); if (hl.h > .15 && hl.h < .5) c.setHSL(hl.h * .5 + .135, Math.min(1, Math.max(hl.s, .4) * 1.12), hl.l * .8, T.SRGBColorSpace); return c; }, crown = c => { c.getHSL(hl, T.SRGBColorSpace); return hl.l > .5 && hl.s > .45 && (hl.h > .8 || hl.h < .02 || hl.h > .045 && hl.h < .13 && hl.s > .7); };
@@ -153,47 +148,43 @@ export const Engine = {
   low: 0,
   init(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02; r.info.autoReset = false;
-    this.pr = 1; this.low = 0; this.lines = this.top = EZ ? 270 : 450; this.env = envFor(r);
-    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: EZ ? 2 : 4 }); this.rt.texture.minFilter = this.rt.texture.magFilter = T.NearestFilter; this.rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
+    this.pr = 1; this.low = 0; this.lines = this.top = EZ ? 540 : 960; this.env = envFor(r);
+    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: EZ ? 2 : 4 }); this.tt = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }); this.rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
     // Сглаживается только сама сцена; свечение считается в маленьких буферах и подмешивается сразу в последнем проходе
     this.bloom = { strength: .32, radius: .75, threshold: .82 }; const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', sm = (fragmentShader, uniforms, o = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false, ...o });
     this.brt = rt(); this.bl = [0, 1, 2, 3, 4].map(() => [rt(), rt()]); this.bright = sm(SAFE + 'uniform sampler2D t;uniform float th;varying vec2 v;void main(){vec3 c=safe(texture2D(t,v).rgb);gl_FragColor=vec4(c*smoothstep(th,th+.01,dot(c,vec3(.2126,.7152,.0722))),1.);}', { t: { value: null }, th: { value: 1 } }, { toneMapped: false });
     // Размытие: два соседних отсчёта берутся одним чтением
     this.blur = [6, 10, 14, 18, 22].map(k => { const g = i => Math.exp(-.5 * i * i / (k / 3) ** 2) * .39894 / (k / 3), w = [], o = []; let sum = g(0); for (let i = 1; i < k; i += 2) { const p = g(i), q = i + 1 < k ? g(i + 1) : 0; w.push(p + q); o.push(i + q / (p + q)); sum += 2 * (p + q); } const f = x => x.toFixed(6); return sm(`uniform sampler2D t;uniform vec2 d;varying vec2 v;void main(){vec3 c=texture2D(t,v).rgb*${f(g(0) / sum)};${w.map((q, i) => `c+=(texture2D(t,v+d*${f(o[i])}).rgb+texture2D(t,v-d*${f(o[i])}).rgb)*${f(q / sum)};`).join('')}gl_FragColor=vec4(c,1.);}`, { t: { value: null }, d: { value: new T.Vector2() } }, { toneMapped: false }); });
-    // Линза: тёмный край силуэта (ближняя точка рядом с дальним фоном), свечение, смягчение холодных красок (uGr), ступени яркости с точечным переходом
-    this.lens = sm(`${SAFE}uniform sampler2D tDiffuse,tD,b0,b1,b2,b3,b4;uniform vec2 uPx,uNF;uniform float uTilt,uMid,uVig,uFade,uBs,uBr,uOut;uniform vec3 uTint,uLo,uHi;uniform vec2 uGr;varying vec2 v;float lf(float f){return mix(f,1.2-f,uBr);}
-      float dz(vec2 p){float z=texture2D(tD,p).r;return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}
-      float bay(vec2 p){vec2 q=mod(p,4.);float a=mod(q.x+q.y*2.+floor(q.y*.5)*3.,4.),b=mod(q.x*3.+q.y+floor(q.x*.5)*2.,4.);return (a*4.+b+.5)/16.-.5;}
-      void main(){vec4 t=texture2D(tDiffuse,v);vec3 a=safe(t.rgb);
-      float d=dz(v),m=max(max(dz(v+vec2(uPx.x,0.)),dz(v-vec2(uPx.x,0.))),max(dz(v+vec2(0.,uPx.y)),dz(v-vec2(0.,uPx.y))));float o=smoothstep(.035,.09,(m-d)/d)*step(.5,t.a)*(1.-smoothstep(30.,70.,d))*uOut;a*=1.-o*vec3(.62,.58,.46);
-      a+=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);
-      vec2 q=v-.5;a*=uTint*(1.-uVig*smoothstep(.3,.9,length(q)*1.2));float l=dot(a,vec3(.3,.6,.1));a*=mix(uLo,uHi,smoothstep(.02,.55,l));a=max(vec3(0.),mix(vec3(l),a,1.22));gl_FragColor=vec4(a,1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      vec3 c=gl_FragColor.rgb;{float y=dot(c,vec3(.3,.59,.11)),w=smoothstep(.02,.3,c.b-min(c.r,c.g)),p=smoothstep(.0,.22,min(c.r,c.b)-c.g);c=mix(c,y*vec3(.74,1.04,1.1),uGr.x*w*.72);c=mix(c,y*vec3(1.12,.98,.9),uGr.x*p*.8);c*=uGr.y;}float h=max(c.r,max(c.g,c.b))+.0001,b=bay(floor(gl_FragCoord.xy));c*=floor(h*22.+.5+b*.8)/22./h;c=floor(c*36.+.5+b*.5)/36.;c=mix(c,vec3(.05,.06,.14),uFade);gl_FragColor=vec4(clamp(c,0.,1.),1.);
-      }`, { tDiffuse: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, uNF: { value: new T.Vector2(.5, 460) }, uOut: { value: 1 }, uLo: { value: new T.Color(.86, .96, 1.22) }, uHi: { value: new T.Color(1.07, 1.01, .9) }, uPx: { value: new T.Vector2() }, uGr: { value: new T.Vector2(0, 1) }, uTilt: { value: 0 }, uMid: { value: .46 }, uVig: { value: .22 }, uTint: { value: new T.Color(1, 1, 1) }, uFade: { value: 0 }, uBs: { value: 0 }, uBr: { value: 0 }, ...Object.fromEntries(this.bl.map((b, i) => ['b' + i, { value: b[1].texture }])) });
+    // Сначала кадр переводится в обычные цвета, потом мазок: вокруг точки четыре квадрата, берётся самый ровный. Края остаются, мелочь сливается в краску
+    this.tone = sm(`${SAFE}uniform sampler2D t;uniform float ex;varying vec2 v;void main(){vec3 c=safe(texture2D(t,v).rgb)*ex;float m=max(c.r,max(c.g,c.b));c*=m>.7?(.7+.3*(1.-exp(-(m-.7)/.6)))/m:1.;gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`, { t: { value: this.rt.texture }, ex: { value: 1.05 } }, { toneMapped: false });
+    this.lens = sm(`${SAFE}uniform sampler2D t,b0,b1,b2,b3,b4;uniform vec2 uPx,uGr;uniform float uSt,uVig,uFade,uBs,uBr,uAs,uTilt;uniform vec3 uTint;varying vec2 v;float lf(float f){return mix(f,1.2-f,uBr);}
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      void main(){vec3 raw=texture2D(t,v).rgb,c=raw,sm=vec3(0.);vec2 o=uPx*uSt;float bs=0.;
+      for(int k=0;k<4;k++){vec3 a=vec3(0.),q=vec3(0.);vec2 d=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.)*o;for(int i=0;i<NS;i++)for(int j=0;j<NS;j++){vec3 e=texture2D(t,v+vec2(float(i),float(j))*d).rgb;a+=e;q+=e*e;}const float M=1./float(NS*NS);a*=M;q=abs(q*M-a*a);float w=q.r+q.g+q.b+.002,W=1./(w*w*w);sm+=a*W;bs+=W;}c=sm/bs;
+      c=mix(c,raw,.12);vec3 bl=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);c+=bl/(1.+bl)*.8;
+      c*=uTint*uGr.y;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.2);c=mix(c*vec3(.92,.98,1.08),c*vec3(1.06,1.,.92),smoothstep(.2,.7,l));
+      vec2 f=v*vec2(uAs,1.)*900.;c*=.95+.09*n(vec2(f.x/9.+f.y/16.,f.y/3.5-f.x/14.));{float m=max(1.,max(c.r,max(c.g,c.b)));c=mix(c/m,vec3(1.),min(.55,(m-1.)*.35));c=max(c,0.);}c=mix(c,c*c*(3.-2.*c),.35);c*=1.-uVig*smoothstep(.35,.85,length((v-.5)*vec2(1.,.85)));c=mix(c,vec3(.04,.02,.1),uFade);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`, { t: { value: this.tt.texture }, uPx: { value: new T.Vector2() }, uSt: { value: 1.7 }, uAs: { value: 1 }, uGr: { value: new T.Vector2(0, 1) }, uTilt: { value: 0 }, uVig: { value: .5 }, uTint: { value: new T.Color(1, 1, 1) }, uFade: { value: 0 }, uBs: { value: 0 }, uBr: { value: 0 }, ...Object.fromEntries(this.bl.map((b, i) => ['b' + i, { value: b[1].texture }])) }, { toneMapped: false, defines: { NS: EZ ? 3 : 4 } });
     this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.qm = new T.Mesh(new T.PlaneGeometry(2, 2), this.lens); this.qm.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.qm);
     this.size(); addEventListener('resize', () => { this.size(); if (this.view) this.draw(); }); this.last = performance.now(); this.view = null;
     const loop = now => { requestAnimationFrame(loop); if (document.hidden || !this.view) { this.last = now; return; } const lazy = this.lazy?.(); if (lazy && (this.fk = (this.fk || 0) + 1) % 3) return; const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; U.time.value += dt; this.view.tick(dt, U.time.value); this.draw(); if (lazy) this.n = 0; else this.tune(raw); }; requestAnimationFrame(loop);
   },
-  // Одна точка картинки занимает целое число точек экрана, поэтому квадраты ровные на любом мониторе
+  // Кадр не выше lines строк, на экран растягивается плавно
   size() {
-    const D = devicePixelRatio || 1, k = this.px = Math.max(1, Math.round(innerHeight * D / this.lines)), W = Math.max(2, Math.ceil(innerWidth * D / k)), H = Math.max(2, Math.ceil(innerHeight * D / k)), c = this.r.domElement; this.r.setPixelRatio(1); this.r.setSize(W, H, false); c.style.width = W * k / D + 'px'; c.style.height = H * k / D + 'px';
-    this.rt.setSize(W, H); this.brt.setSize(W >> 1, H >> 1); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, W >> i + 1), Math.max(2, H >> i + 1)))); this.lens.uniforms.uPx.value.set(1 / W, 1 / H); this.view?.fit?.();
+    const D = devicePixelRatio || 1, k = this.px = Math.max(1, innerHeight * D / this.lines), W = Math.max(2, Math.round(innerWidth * D / k)), H = Math.max(2, Math.round(innerHeight * D / k)), c = this.r.domElement, L = this.lens.uniforms; this.r.setPixelRatio(1); this.r.setSize(W, H, false); c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    this.rt.setSize(W, H); this.tt.setSize(W, H); this.brt.setSize(W >> 1, H >> 1); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, W >> i + 1), Math.max(2, H >> i + 1)))); L.uPx.value.set(1 / W, 1 / H); L.uSt.value = (this.lens.defines.NS === 4 ? 1.73 : 2.6) * H / 900; L.uAs.value = W / H; this.view?.fit?.();
   },
-  // Снимок: та же пиксельная картинка, увеличенная без размытия
-  shot() { const s = this.r.domElement, k = Math.max(1, Math.round(2400 / s.width)), c = document.createElement('canvas'), g = c.getContext('2d'); this.draw(); c.width = s.width * k; c.height = s.height * k; g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, c.width, c.height); return c; },
+  shot() { const s = this.r.domElement, c = document.createElement('canvas'); this.draw(); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
   draw() {
-    const r = this.r, B = this.bloom, L = this.lens.uniforms; U.see.value.w = this.view.see || 0; r.info.reset(); r.setRenderTarget(this.rt); if (!this.still) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    const r = this.r, B = this.bloom, L = this.lens.uniforms; U.see.value.w = typeof this.view.see === 'number' ? this.view.see : this.view.seeK || 0; r.info.reset(); r.setRenderTarget(this.rt); if (!this.still) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     this.bright.uniforms.t.value = this.rt.texture; this.bright.uniforms.th.value = B.threshold; this.pass(this.bright, this.brt); let src = this.brt.texture;
     this.bl.forEach(([a, b], i) => { const m = this.blur[i], u = m.uniforms; u.t.value = src; u.d.value.set(1 / a.width, 0); this.pass(m, a); u.t.value = a.texture; u.d.value.set(0, 1 / a.height); this.pass(m, b); src = b.texture; });
-    L.uNF.value.set(this.view.camera.near, this.view.camera.far); L.uGr.value.set(...(this.view.gr || [0, 1])); L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
+    this.pass(this.tone, this.tt); L.uGr.value.set(...(this.view.gr || [0, 1])); L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   },
-  // Если компьютеру тяжело, по очереди упрощаются тени, сглаживание, густота травы и в последнюю очередь размер точки
+  // Если компьютеру тяжело, по очереди упрощаются сглаживание, густота травы, число отсчётов в мазке и размер кадра
   tune(raw) {
     if (raw > .7) return; raw = Math.min(raw, .12); this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw;
-    if (this.cap || this.n < 150) return; const c30 = this.avg > .0322 && this.avg < .0345, set = l => { this.low = l; const n = EZ || l > 1 ? 2 : 4; if (this.rt.samples !== n) { this.rt.dispose(); this.rt.samples = n; } const q = l > 2 ? Math.min(this.top, 270) : this.top; if (q !== this.lines) { this.lines = q; this.size(); this.draw(); } this.n = 0; };
+    if (this.cap || this.n < 150) return; const c30 = this.avg > .0322 && this.avg < .0345, set = l => { this.low = l; const n = EZ || l > 1 ? 2 : 4; if (this.rt.samples !== n) { this.rt.dispose(); this.rt.samples = n; } const q = [this.top, Math.min(this.top, 820), Math.min(this.top, 680), Math.min(this.top, 500)][l], ns = EZ || l > 1 ? 3 : 4; if (this.lens.defines.NS !== ns) { this.lens.defines.NS = ns; this.lens.needsUpdate = true; this.size(); } if (q !== this.lines) { this.lines = q; this.size(); this.draw(); } this.n = 0; };
     if (this.was && c30) { this.cap = 1; return set(0); } // ровно 30 кадров держит сам браузер (экономия заряда): качество ни при чём
     if (this.avg > .0195 && this.low < 3) { this.was = c30; if (this.up) this.lock = this.low; this.up = 0; set(this.low + 1); if (this.low === 3) window.UI?.heavy?.(); }
     else if (this.n > 900 && this.avg < .0172 && this.low > (this.lock || 0) + (this.lock !== undefined ? 1 : 0)) { this.up = 1; set(this.low - 1); }
@@ -212,12 +203,8 @@ class Mini {
   constructor(w, h, live) { this.c = document.createElement('canvas'); this.r = new T.WebGLRenderer({ canvas: this.c, alpha: true, antialias: true, preserveDrawingBuffer: !live }); this.r.setPixelRatio(live ? .5 : 1); this.r.setSize(w, h, false); this.r.toneMapping = T.NeutralToneMapping; this.r.shadowMap.enabled = !!live; this.scene = new T.Scene(); this.scene.environment = envFor(this.r); this.scene.environmentIntensity = .55; const l = lights(this.scene, { k: 5 }); l.sun.position.set(4, 8, 7); l.sky.intensity = .8; this.cam = new T.PerspectiveCamera(24, w / h, .1, 100); this.scene.add(this.cam); }
   frame(obj, o = {}) { const b = new T.Box3().setFromObject(obj), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), t = Math.tan(this.cam.fov * Math.PI / 360), k = Math.max(s.y, Math.hypot(s.x, s.z) * .92 / this.cam.aspect, .01) / 2 * (o.pad || 1.12), d = k / t + s.z / 2, a = o.a ?? .5, e = o.e ?? .3; this.cam.position.set(c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d); this.cam.lookAt(c); }
 }
-// Картинка модели: 64 точки, тёмный контур по краю, цвета ступенями
-function pixel(src, big) {
-  const n = big ? Math.round(big / 4) : 64, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 1, 1, n - 2, n - 2); const im = g.getImageData(0, 0, n, n), d = im.data, a = new Uint8Array(n * n); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 96 ? 1 : 0;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, k = i * 4; if (a[i]) { const m = Math.max(d[k], d[k + 1], d[k + 2], 1), q = Math.min(255, Math.round(m * 1.04 / 23 + ((x + y & 1) - .5) * .3) * 23 + 4) / m; for (let j = 0; j < 3; j++) d[k + j] = Math.min(255, Math.round(d[k + j] * q / 12) * 12); d[k + 3] = 255; } else { const e = x && a[i - 1] ? i - 1 : x < n - 1 && a[i + 1] ? i + 1 : y && a[i - n] ? i - n : y < n - 1 && a[i + n] ? i + n : -1; if (e < 0) d[k + 3] = 0; else { d[k] = 43; d[k + 1] = 23; d[k + 2] = 18; d[k + 3] = 255; } } }
-  g.putImageData(im, 0, 0); return c.toDataURL('image/png');
-}
+// Картинка модели: гладкая, с тем же оттенком, что и мир
+function pixel(src, big) { const n = big || 160, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = 'saturate(1.12) contrast(1.06)'; g.drawImage(src, 0, 0, n, n); return c.toDataURL('image/png'); }
 export const Thumbs = {
   urls: {}, q: [], make: {},
   init() { this.m = new Mini(256, 256); this.obs = new MutationObserver(l => l.forEach(x => x.addedNodes.forEach(n => n.nodeType === 1 && this.scan(n)))); this.obs.observe(document.body, { childList: true, subtree: true }); this.scan(document.body); },

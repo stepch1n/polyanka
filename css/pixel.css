@@ -9,7 +9,7 @@
   --plank:repeating-linear-gradient(0deg,rgba(43,23,14,.34) 0 2px,transparent 2px 18px),linear-gradient(#a7632f,#8a4d25)}
 *,*:before,*:after{border-radius:0!important;font-family:"Twisle Pixel",ui-monospace,monospace!important}
 body{font-size:15px;line-height:1.45;background:#16343b;-webkit-font-smoothing:antialiased;letter-spacing:0}
-canvas{image-rendering:pixelated}img[data-t],#hud img,#nav img,.thing img{image-rendering:pixelated;filter:none}
+img[data-t],#hud img,#nav img,.thing img{filter:none}
 /* Бумага в раме */
 .sheet,.gcard,.tbox,#tray,#guide:not([hidden]),.fcall,#visit,#autask,#hed,#reel,.pcard,#edbar,#group,#paints,#hsel{border:0;background:var(--paper);box-shadow:var(--cut),var(--wood),var(--drop);color:var(--ink)}
 .sheet{padding:6px;max-height:calc(100dvh - 46px)}.gcard{padding:30px 34px}#edbar,#group,#paints,#hsel{padding:11px}#tray,#hed{padding:16px 20px}#guide:not([hidden]){padding:14px 15px 17px 14px}#visit,#autask,.fcall{padding:13px 20px}
