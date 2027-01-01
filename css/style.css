@@ -266,3 +266,4 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 #dun .bar{display:block;width:100%;flex:none;box-sizing:border-box}#dun .bar i{display:block;height:100%}#dun .dhp small{margin-top:-19px}.trip:has(#dun) #thelp{bottom:auto;top:96px}
 .dbs{top:112px}.trip:has(#dun) #tgoal{max-width:min(620px,56vw)}
 .trip:has(#dun) #banner{top:31%}.trip:has(#dun) #thelp{top:auto;bottom:150px}
+.sheet .fr:has(.btn~.btn~.btn)>div{flex:1 1 calc(100% - 130px)}.sheet .fr:has(.btn~.btn~.btn) .lnk{order:1}.sheet .fr:has(.btn~.btn~.btn) .btn{order:2;flex:1 1 auto}

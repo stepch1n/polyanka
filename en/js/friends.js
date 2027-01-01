@@ -1,5 +1,5 @@
 const Friends = {
-  live: 0, 
+  live: 1,
   MAX: 50, box: {}, off: 0, news: 0, get can() { return Visit.can && !!Acc.me?.n; },
   get list() { return S?.fr || {}; }, get ok() { return Object.keys(this.list).filter(k => this.list[k].s === 'ok'); },
   door() { if (!this.live) return 0; return S?.fo === 1 && this.ok.length > 0; },
