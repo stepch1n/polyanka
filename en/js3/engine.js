@@ -11,7 +11,7 @@ T.ShaderChunk.opaque_fragment = 'if(any(isnan(outgoingLight)))outgoingLight=diff
 export const EZ = window.EZ = (() => { try { return localStorage.getItem('twisle-ez') === '1' ? 1 : 0; } catch { return 0; } })();
 export const SAFE = 'vec3 safe(vec3 c){return any(isnan(c))||any(isinf(c))?vec3(0.):min(vec3(64.),max(vec3(0.),c));}';
 export const PAL = { wood: '#cf935f', woodD: '#8e5a3e', cream: '#fff0dc', berry: '#ea4f72', pink: '#ffa4ba', mint: '#86dcc2', sky: '#82c4f4', lav: '#ad9bf0', gold: '#ffc542', leaf: '#6cc282', pine: '#35957a', stone: '#c8c0d6', snow: '#f4f8ff', choc: '#7a4832', ink: '#3a2a34', orange: '#ff9a42', red: '#e8454f', night: '#4d4a8c' };
-export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) } };
+export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) }, see: { value: new T.Vector4(0, 0, 0, 0) } };
 let nzT; export const noiseTex = () => nzT ||= (() => { const n = 256, d = new Uint16Array(n * n); let q = 9; for (let i = 0; i < d.length; i++) { q = q * 16807 % 2147483647; d[i] = T.DataUtils.toHalfFloat(q / 2147483647); } const t = new T.DataTexture(d, n, n, T.RedFormat, T.HalfFloatType); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
 export const NOISE2 = `
 float vn2(vec2 p,float c){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h13(vec3(i,c)),h13(vec3(i+vec2(1,0),c)),f.x),mix(h13(vec3(i+vec2(0,1),c)),h13(vec3(i+vec2(1,1),c)),f.x),f.y);}`;
@@ -33,7 +33,7 @@ const NOTINT = new T.Vector4(0, 0, 0, 0);
 export function clay(opt = {}, fur = null, tint = null) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...opt });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT } });
+    Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uSee: U.see, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT } });
     s.vertexShader = `attribute vec4 aux;varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uT,uLen,uN,uSnow;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vAux=aux;vOP=position;vH=0.;
       ${fur ? 'vH=float(gl_InstanceID+1)/uN;float ln=uLen*(1.-aux.w);transformed+=objectNormal*vH*ln+vec3(0.,-vH*vH*ln*.45,0.);' : ''}
@@ -45,8 +45,9 @@ export function clay(opt = {}, fur = null, tint = null) {
       float swy=aux.z*max(position.y,0.)*.05;
       transformed.x+=sin(uT*1.6+wp0.x*.7+wp0.z*.4+position.y)*swy;transformed.z+=cos(uT*1.2+wp0.z*.6)*swy*.7;
       ${fur ? '' : 'transformed+=objectNormal*aux.w*uSnow*smoothstep(.3,.8,vWN.y)*.045;'}`);
-    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec4 uTint;uniform vec3 uRim;${NOISE}${PAINT}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uGlow,uSnow,uRimK,uD;uniform vec4 uTint;uniform vec3 uRim;uniform vec4 uSee;${NOISE}${PAINT}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
+      if(uSee.w>0.){vec3 e=uSee.xyz-cameraPosition,q=vWP-cameraPosition;float L=length(e);e/=L;float t=dot(q,e);if(t<L-1.5&&length(q-e*t)<(.3+1.5*t/L)*(.72+.28*h12(floor(gl_FragCoord.xy)))*uSee.w)discard;}
       if(uTint.a>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(.22+dot(diffuseColor.rgb,vec3(.3,.6,.1))*1.15),uTint.a);float sn=0.;
       ${fur ? `{vec3 q=vOP*uD;vec3 c=floor(q);float r0=h13(c+7.);vec3 f=fract(q)-.5+(vec3(h13(c+1.),h13(c+2.),h13(c+3.))-.5)*.35;if(r0<vH*.82||length(f)>.64*(1.-vH*.55))discard;diffuseColor.rgb*=mix(.7,1.1,vH)*(.93+.14*r0);}`
         : `if(vAux.w*uSnow>0.&&vWN.y>.09)sn=smoothstep(.34,.6,vWN.y${EZ ? '' : '+(vn(vWP*2.4)-.5)*.5'})*vAux.w*uSnow;diffuseColor.rgb=paint(diffuseColor.rgb,vOP,vWN,1.-smoothstep(26.,48.,vViewPosition.z),vAux.y,vAux.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.87,.98),sn);`}`)
@@ -156,7 +157,7 @@ export const Engine = {
   shot() { const s = this.r.domElement, k = Math.max(1, Math.round(2400 / s.width)), c = document.createElement('canvas'), g = c.getContext('2d'); this.draw(); c.width = s.width * k; c.height = s.height * k; g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, c.width, c.height); return c; },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
   draw() {
-    const r = this.r, B = this.bloom, L = this.lens.uniforms; r.info.reset(); r.setRenderTarget(this.rt); if (!this.still) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    const r = this.r, B = this.bloom, L = this.lens.uniforms; U.see.value.w = this.view.see || 0; r.info.reset(); r.setRenderTarget(this.rt); if (!this.still) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     this.bright.uniforms.t.value = this.rt.texture; this.bright.uniforms.th.value = B.threshold; this.pass(this.bright, this.brt); let src = this.brt.texture;
     this.bl.forEach(([a, b], i) => { const m = this.blur[i], u = m.uniforms; u.t.value = src; u.d.value.set(1 / a.width, 0); this.pass(m, a); u.t.value = a.texture; u.d.value.set(0, 1 / a.height); this.pass(m, b); src = b.texture; });
     L.uNF.value.set(this.view.camera.near, this.view.camera.far); L.uGr.value.set(...(this.view.gr || [0, 1])); L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;

@@ -182,7 +182,7 @@ Games.add('glow', {
   }
 });
 // ---------- Упаковка подарков ----------
-const PCL = ['#ff8fae', '#8fd0ff', '#ffd36b', '#9be0b0', '#bda8f7', '#ffb07a', '#7fd8d0', '#f7a8e0', '#c9d86f'];
+const PCL = ['#a04a3c', '#4f7c98', '#c09a44', '#5f8a58', '#74649c', '#b8743c', '#4a8a84', '#945a80', '#8c8f4a'];
 const cutBox = (W, H) => { for (; ;) { const g = new Int8Array(W * H).fill(-1), P = []; let bad = 0; for (let i = g.indexOf(-1); i >= 0; i = g.indexOf(-1)) { const n = rint(3, 5), c = [i]; g[i] = P.length; while (c.length < n) { const e = []; for (const q of c) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = q % W + a, Y = Math.floor(q / W) + b; if (X >= 0 && Y >= 0 && X < W && Y < H && g[Y * W + X] < 0) e.push(Y * W + X); } if (!e.length) break; const z = pick(e); g[z] = P.length; c.push(z); } if (c.length < 2) { bad = 1; break; } P.push(c); } if (!bad) return P.map(c => { const X = Math.min(...c.map(q => q % W)), Y = Math.min(...c.map(q => Math.floor(q / W))); return { c: c.map(q => [q % W - X, Math.floor(q / W) - Y]), s: [X, Y] }; }); } };
 Games.add('pack', {
   endless: { step: 2, c: 5, sec: 60, t: 26, how: TIMED },

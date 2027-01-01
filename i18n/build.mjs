@@ -36,7 +36,7 @@ fs.rmSync(O, { recursive: true, force: true });
 for (const d of ['js', 'js3']) { fs.mkdirSync(new URL(d + '/', O), { recursive: true }); for (const f of fs.readdirSync(new URL(d + '/', R)).filter(f => f.endsWith('.js'))) { const p = d + '/' + f; let s = code(fs.readFileSync(new URL(p, R), 'utf8'), d === 'js3').replaceAll("toLocaleString('ru'", "toLocaleString('en'").replaceAll('../vendor/', '../../vendor/'); if (PATCH[p]) s = PATCH[p](s); parse(s, { ecmaVersion: 'latest', sourceType: d === 'js3' ? 'module' : 'script' }); fs.writeFileSync(new URL(p, O), s); } }
 for (const f of ['index.html', 'podarok.html']) {
   let s = fs.readFileSync(new URL(f, R), 'utf8'); for (const [a, b] of Object.entries(P).sort((x, y) => y[0].length - x[0].length)) s = s.split(/(<script>[\s\S]*?<\/script>)/).map(x => x.split(a).join(x.startsWith('<script>') && a[0] !== "'" ? b.replace(/'/g, "\\'") : b)).join('');
-  s = s.replaceAll('"./vendor/', '"../vendor/').replaceAll('"vendor/', '"../vendor/').replaceAll('"css/', '"../css/').replace("'https://stepch1n.github.io/polyanka/'", "'https://stepch1n.github.io/polyanka/en/'");
+  s = s.replaceAll('"./vendor/', '"../vendor/').replaceAll('"vendor/', '"../vendor/').replaceAll('"css/', '"../css/').replaceAll('"fonts/', '"../fonts/').replace("'https://stepch1n.github.io/polyanka/'", "'https://stepch1n.github.io/polyanka/en/'");
   for (const m of s.matchAll(/[^<>'"`]*[А-Яа-яЁё][^<>'"`]*/g)) miss.add(f + ': ' + m[0]); fs.writeFileSync(new URL(f, O), s);
 }
 const old = Object.keys(D).filter(k => !used.has(k)); if (old.length) console.log('Больше не нужны в словаре:', old);

@@ -5057,5 +5057,16 @@
  "<div id=\"gtop\"><button class=\"ico\" aria-label=\"Вернуться на полянку\">←</button><h2>${0}</h2><div class=\"pill sc\" hidden></div></div><div id=\"stage\"></div><div id=\"tgoal\" hidden></div><div id=\"thelp\">${1}</div>": "<div id=\"gtop\"><button class=\"ico\" aria-label=\"Back to the glade\">←</button><h2>${0}</h2><div class=\"pill sc\" hidden></div></div><div id=\"stage\"></div><div id=\"tgoal\" hidden></div><div id=\"thelp\">${1}</div>",
  "Вернулись на полянку": "Back on the glade",
  "Плюх!": "Splash!",
- "Водичка тёплая!": "The water's warm!"
+ "Водичка тёплая!": "The water's warm!",
+ "Травяная лавка": "Herbal tea stall",
+ "Сушёные травы, чайник и навес": "Dried herbs, a kettle and an awning",
+ "Домашний театр": "Home theatre",
+ "Бархатный занавес и свечи у сцены": "A velvet curtain and candles by the stage",
+ "Дорожная повозка": "Travel wagon",
+ "Крепкие колёса и тёплый фонарь": "Sturdy wheels and a warm lantern",
+ "Врата из камня": "Stone gate",
+ "Лавка ледяных сладостей": "Frozen treats stall",
+ "Лёд с горы и ягоды под навесом": "Mountain ice and berries under an awning",
+ "Дерево для лесных котов": "Wildcat tree",
+ "Башня с часами": "Clock tower"
 }
