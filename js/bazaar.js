@@ -29,7 +29,7 @@ const Bazaar = {
   DAY: 864e5, N: 6, get d() { return isl('bad'); }, get here() { const d = S.isl?.bad; return !!d?.st && Date.now() < d.till; }, get left() { return (this.d.st || []).filter(q => !q[1]); },
   secret() { return this.left.some(q => thing(q[0])?.sec); },
   has: id => ownsAny(id) || Home.count(id) > 0,
-  price: id => { const t = thing(id); return t.tr || t.sec ? t.p : Math.round(t.p * .6); },
+  price: id => { const t = thing(id); return t.tr || t.sec ? t.p : Math.round(t.p * .06) * 10; },
   // Большой запас, но за раз только несколько вещей. Сначала то, чего ещё нет, и не то же, что в прошлый раз
   roll(rnd = Math.random) {
     const A = { ...CLOTHES, ...ITEMS }, old = this.d.old || [], ids = Object.keys(A), take = (L, n) => { const o = []; L = [...L]; while (o.length < n && L.length) o.push(L.splice(Math.floor(rnd() * L.length), 1)[0]); return o; }, fresh1 = L => { const a = L.filter(i => !this.has(i) && !old.includes(i)); return a.length ? a : L.filter(i => !this.has(i)); };
@@ -47,8 +47,8 @@ const Bazaar = {
   pin(X, Y) { const o = window.Badger?.o; return o && o.st !== 'out' ? `<span class="bzp${o.sec ? ' s' : ''}" title="Лоскутный шар" style="left:${X(o.x)}%;top:${Y(o.z)}%"><img alt="" data-t="m:bz_balloon"></span>` : ''; },
   open() {
     const d = this.d; if (!this.here) return; Badger.show(1); const sl = { ...S.wear }, pic = id => { const c = CLOTHES[id]; return c ? `<img alt="" data-t="cloth:${id}"><img alt="" class="on" data-t="wear:${[S.char, ...['hat', 'face', 'neck', 'body', 'back', 'hand', 'feet'].filter(s => s !== c.s && sl[s]).map(s => sl[s]), id].join('~')}">` : `<img alt="" data-t="item:${id}">`; };
-    const b = UI.sheet('Под плащом', `<div class="bzr"><p>${this.secret() ? 'Тс-с. Вот это никому больше не показываю.' : 'Каждая вещь одна. Улетит со мной и вернётся не скоро.'}<small>Шар улетит через ${this.time()}</small></p><div class="bzg">${d.st.map(([id, q], i) => { const t = thing(id), p = this.price(id), no = !q && CLOTHES[id] && this.has(id); return `<div class="bz${t.sec ? ' s' : ''}${q ? ' q' : ''}"><i></i>${pic(id)}<b>${t.n}</b>${t.sec ? `<small>${t.say}</small>` : ''}${q ? '<em>Твоё</em>' : no ? '<em>Уже есть</em>' : `<button class="btn" data-i="${i}"${S.coins < p ? ' data-no="1"' : ''}><i class="coin"></i> ${Home.money(p)}</button>`}</div>`; }).join('')}</div></div>`, { id: 'bazaar' });
-    UI.open = 'bazaar'; $$('[data-i]', b).forEach(e => e.onclick = () => this.buy(+e.dataset.i));
+    const b = UI.sheet('Под плащом', `<div class="bzr"><p>${this.secret() ? 'Тс-с. Вот это никому больше не показываю.' : 'Каждая вещь одна. Улетит со мной и вернётся не скоро.'}<small>Шар улетит через ${this.time()}</small></p><div class="bzg">${d.st.map(([id, q], i) => { const t = thing(id), p = this.price(id), no = !q && CLOTHES[id] && this.has(id); return `<div class="bz${t.sec ? ' s' : ''}${q ? ' q' : ''}${Rar.cl(id)}"><i></i>${Rar.tag(id)}${pic(id)}<b>${t.n}</b>${t.sec ? `<small>${t.say}</small>` : ''}${q ? '<em>Твоё</em>' : no ? '<em>Уже есть</em>' : `<button class="btn" data-i="${i}"${S.coins < p ? ' data-no="1"' : ''}><i class="coin"></i> ${Home.money(p)}</button>`}</div>`; }).join('')}</div></div>`, { id: 'bazaar' });
+    UI.open = 'bazaar'; this.tabs(b, 0); $$('[data-i]', b).forEach(e => e.onclick = () => this.buy(+e.dataset.i));
   },
   buy(i) {
     const q = this.d.st?.[i]; if (!q || q[1] || !this.here) return 0; const id = q[0], t = thing(id); if (CLOTHES[id] && this.has(id) || !Home.pay(this.price(id))) return 0; q[1] = 1; this.d.b = (this.d.b || 0) + 1; gain(id); save(); UI.hud();

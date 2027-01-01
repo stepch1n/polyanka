@@ -76,7 +76,7 @@ export const WEAR = {
 };
 export const SPREAD = { dotdress: .86, snowdress: .86, princess: .95, starrobe: .8, berrydress: .86, knitdress: .7, kimono: .72, raincoat: .72, puffer: .72, leafdress: .8, tutu: .7, sailor: .6, hoodie: .58, tuxedo: .56, sweater: .54, beesuit: .54, heartshirt: .54, pajama: .54, sunarmor: .54, apron: .54, stripes: .54, overall: .45 };
 export const SLEEVE = { sweater: '#cf3f50', heartshirt: '#fff', dotdress: '#ff7f9f', snowdress: '#82c4f4', pajama: '#8f83dd', hoodie: '#7fdcc4', sunarmor: '#b4bdcc' };
-const BULK = /^(backpack|bearpack|shellback|guitar|bigbow|schoolbag|snowboard|kite|cloudpack|beetlewings|fantail|windkey|scrollpack|housepack)$/;
+const BULK = /^(backpack|bearpack|shellback|guitar|bigbow|schoolbag|snowboard|kite|cloudpack|beetlewings|fantail|windkey|scrollpack|housepack|pw_jet|pw_tea)$/;
 export const slotOf = id => window.eval('CLOTHES')[id]?.s;
 export class Hero {
   constructor(id, wear = {}, o = {}) {
