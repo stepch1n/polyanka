@@ -33,7 +33,7 @@ const MEDALS = [
   ['pl', 'Best friends', 'Raise a pet to level 10', 2, 'item:rabbit', 10, petLv],
   ['f1', 'First catch', 'Catch a fish', 0, 'fi_okun', 1, () => keysOf(isl('fish'))],
   ['f100', 'Patient angler', 'Catch 100 fish', 2, 'fi_losos', 100, () => Object.values(isl('fish')).reduce((a, o) => a + (o?.n || 0), 0)],
-  ['fall', 'Fishing legend', 'Catch every kind of fish', 3, 'fi_kotosh', Object.values(FISH).filter(f => f.r).length, () => Object.values(FISH).filter(f => f.r && isl('fish')[f.id]).length],
+  ['fall', 'Fishing legend', 'Catch every kind of fish', 3, 'fi_kotosh', Object.values(FISH).filter(f => f.r && f.r < 5).length, () => Object.values(FISH).filter(f => f.r && f.r < 5 && isl('fish')[f.id]).length],
   ['o10', 'Good neighbour', 'Complete 10 orders for the islanders', 1, 'board', 10, () => I().done || 0],
   ['o50', 'Pillar of the island', 'Complete 50 orders for the islanders', 3, 'board', 50, () => I().done || 0],
   ['rc', 'Head chef', 'Cook every dish', 2, 'p_cake', Object.keys(MADE).length, () => Object.keys(MADE).filter(k => isl('rc')[k]).length],

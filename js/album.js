@@ -2,7 +2,7 @@
 const PAGES = [];
 const page = (id, n, pic, list, r, o = {}) => PAGES.push({ id, n, pic, list, r, ...o });
 const finds = (k, pic) => () => FINDS[k].map((f, i) => ({ id: k + (i + 1), n: f.n, d: f.d, pic: typeof pic === 'function' ? pic(i) : pic, got: isl('al')[k + (i + 1)] }));
-const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r).map(f => { const o = isl('fish')[f.id]; return { id: f.id, n: f.n, d: f.d, pic: 'm:fi_' + f.id, got: o, s: o ? `${RAR[f.r]}<br>рекорд ${o.best} см` : `${RAR[f.r]}${f.tm === 'n' ? ', клюёт ночью' : f.tm === 'd' ? ', клюёт днём' : ''}`, r: f.r }; });
+const fishes = at => () => Object.values(FISH).filter(f => f.at === at && f.r || f.r > 4 && at === 'ice' && isl('fish')[f.id]).map(f => { const o = isl('fish')[f.id]; return { id: f.id, n: f.n, d: f.d, pic: 'm:fi_' + f.id, got: o, s: o ? `${RAR[f.r]}<br>рекорд ${o.best} см` : `${RAR[f.r]}${f.tm === 'n' ? ', клюёт ночью' : f.tm === 'd' ? ', клюёт днём' : ''}`, r: f.r }; });
 page('sky', 'Рыбы облачного моря', 'm:fi_kotosh', fishes('sky'), [250, ['aquasky']], { w: 'Рыбалка в конце причала' });
 page('ice', 'Рыбы ледяного озера', 'm:fi_moroz', fishes('ice'), [200, ['icefount']], { w: 'Лунка на Хрустальном озере' });
 page('cave', 'Рыбы подземного озера', 'm:fi_almaz', fishes('cave'), [250, ['cavelamp']], { w: 'Мостки в грибной пещере' });
