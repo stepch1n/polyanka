@@ -10,6 +10,8 @@ const Meal = {
   MAX: 60, OWN: 20, // минут
   left: k => Math.max(0, Math.ceil(((S.eat?.[k] || 0) - Date.now()) / 6e4)), on(k) { return this.left(k) > 0; },
   coins(n) { return this.on('coin') ? Math.round(n * 1.25) : n; },
+  // Бонусы для подземелья, их складывает dun-core.js
+  dun() { const o = {}; if (this.on('run')) o.dcd = .25; if (this.on('fish')) o.hp = .12; if (this.on('coin')) o.dm = .08; return o; },
   mins: i => Math.max(5, Math.round(FOODS[i][3] / 3)),
   eat(k, m) { const now = Date.now(), e = S.eat ||= {}; e[k] = Math.min(now + this.MAX * 6e4, Math.max(now, e[k] || 0) + m * 6e4); S.joy = clamp(S.joy + 4, 0, 100); save(); },
   full(k) { if (this.left(k) < this.MAX - 1) return false; UI.toast('Этот бонус уже на целый час, больше не поместится'); return true; },

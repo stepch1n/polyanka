@@ -23,6 +23,7 @@ import './place-isles.js';
 import './place-reef.js';
 import './intro.js';
 import './crowd.js';
+import './notes.js';
 import { globe } from './globe.js';
 window.Engine3 = Engine; Engine.lazy = () => { const m = $('#modal'); return !m.hidden && m.className !== 'bare'; }; 
 const V = (...a) => new T.Vector3(...a);
