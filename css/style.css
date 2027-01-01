@@ -155,7 +155,7 @@ button:disabled{opacity:.55;cursor:default}.pot{width:150px;height:150px;margin:
 
 .lnk{display:inline-block;background:none;border:0;padding:8px 10px;font:inherit;font-size:14px;font-weight:700;color:inherit;opacity:.75;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover{opacity:1}
 .title .lnk{display:block;margin:12px auto 0}
-#keep{position:fixed;left:20px;bottom:120px;z-index:30;max-width:310px;padding:16px 18px;border-radius:22px;background:#fffaf0;color:#4a2f3c;box-shadow:0 5px 0 #d9a877,0 16px 30px #3a1f3a44}#keep p{margin:6px 0 12px;font-size:14px}
+
 .wbtn{justify-content:center;gap:8px}.wbtn .btn{padding:8px 14px;font-size:14px}.ward{grid-template-columns:270px minmax(0,1fr)}
 .dye{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:700;font-size:14px}.dye button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;background:var(--c,#fff);box-shadow:0 0 0 1.5px #d9b48f;font-weight:900;line-height:1}.dye button.on{box-shadow:0 0 0 3px var(--pine)}.dye small{opacity:.75}
 .mylooks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.mylooks .thing{width:118px}.mylooks .thing img{height:112px}.mylooks .lk{display:flex;flex-direction:column;align-items:center;width:100%;font:inherit}.mylooks .del{position:absolute;top:4px;right:6px;width:24px;height:24px;border-radius:50%;background:#f5e3d0;font-size:12px;line-height:1}.mylooks .add{justify-content:center;min-height:148px;border-style:dashed}.mylooks .add b{font-size:34px;line-height:1}
@@ -184,7 +184,7 @@ kbd{font:inherit;font-size:12px;font-weight:800;line-height:1;display:inline-gri
 .letter.slow span{opacity:0;animation:ln .9s var(--d) both ease-out}@keyframes ln{from{opacity:0}to{opacity:1}}
 .fly:before,.fly:after{content:'';position:fixed;left:0;right:0;height:8vh;background:#2a1f42;z-index:8;animation:bar .8s both}.fly:before{top:0;transform-origin:top}.fly:after{bottom:0;transform-origin:bottom}@keyframes bar{from{transform:scaleY(0)}}
 #skip{position:fixed;right:22px;bottom:calc(8vh + 18px);z-index:20}#skip button{color:#fff;font-weight:700;font-size:14px;background:rgba(42,31,66,.55);border-radius:99px;padding:9px 18px}#skip button:hover{background:rgba(42,31,66,.85)}
-.fly #pad,.fly #prompt,.fly #keys,.fly #guide,.fly #keep,.fly .bubble{display:none!important}
+.fly #pad,.fly #prompt,.fly #keys,.fly #guide,.fly .bubble{display:none!important}
 #guide:not([hidden]){position:fixed;left:16px;bottom:18px;z-index:10;width:430px;max-width:calc(100vw - 32px);display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:linear-gradient(#fffdf8,#fdeeda);border:3px solid #fff;border-radius:22px;box-shadow:0 5px 0 #d9a87c,0 12px 26px rgba(70,35,70,.28);padding:9px 10px 12px 9px;overflow:hidden}
 #guide.in{animation:gin .45s var(--ease)}@keyframes gin{from{transform:translateY(30px) scale(.94);opacity:0}}
 #guide img{width:62px;height:62px;object-fit:contain}#guide p{margin:0;font-size:14.5px;font-weight:650;line-height:1.38}#guide kbd{margin:0 2px;vertical-align:1px}#guide button{align-self:start;width:26px;height:26px;border-radius:50%;background:#f3e0ca;font-size:11px;font-weight:800;line-height:1}#guide button:hover{background:#ecd2b4}#guide>i{position:absolute;left:0;bottom:0;height:4px;background:var(--pine);border-radius:0 4px 0 0}
@@ -267,3 +267,7 @@ body:not(.pc) #guide:not([hidden]){left:50%;translate:-50% 0;top:86px;bottom:aut
 .dbs{top:112px}.trip:has(#dun) #tgoal{max-width:min(620px,56vw)}
 .trip:has(#dun) #banner{top:31%}.trip:has(#dun) #thelp{top:auto;bottom:150px}
 .sheet .fr:has(.btn~.btn~.btn)>div{flex:1 1 calc(100% - 130px)}.sheet .fr:has(.btn~.btn~.btn) .lnk{order:1}.sheet .fr:has(.btn~.btn~.btn) .btn{order:2;flex:1 1 auto}
+
+/* Еда и код восстановления */
+.pill.meal{padding:4px 12px;gap:4px;cursor:pointer}.pill.meal small{font-size:13px;margin-right:4px;font-variant-numeric:tabular-nums}.mls{margin-top:16px}.mls>header{display:flex;gap:10px;align-items:center;margin-bottom:8px}.mls>header img{width:44px;height:44px;object-fit:contain}.mls em{font-style:normal;margin-left:8px;padding:2px 10px;border-radius:99px;background:#dff3e6;color:#2f6b55;font-weight:750;font-size:13px}.mls .food small{display:block;opacity:.75}
+.rcode{font:800 22px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-align:center;background:#fff3d6;border-radius:18px;padding:16px 10px;margin:0 0 14px;word-break:keep-all;user-select:all;-webkit-user-select:all}.ico.busy{opacity:.55}
