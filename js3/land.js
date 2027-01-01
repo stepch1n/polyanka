@@ -18,7 +18,7 @@ const FLOOR = {
     vec2 pc=floor(w*1.7),pf=fract(w*1.7)-.5+(vec2(h12(pc+1.),h12(pc+3.))-.5)*.5;float pr=h12(pc+5.),pb=smoothstep(.05+pr*.1,.02+pr*.08,length(pf*vec2(1.,1.3)))*step(.72,pr)*(1.-wall);g=mix(g,mix(vec3(.62,.58,.72),vec3(.98,.86,.84),h12(pc+8.)),pb*.85);ht+=pb*.08;`,
   isle: `g*=.80+.28*a1+.18*a2;ht=a1*.16+a2*.06;float rp=sin(w.y*3.+a0*8.+sin(w.x*.6)*1.4)*.5+.5;float sd=1.-smoothstep(.35,.95,vWP.y);g*=1.-sd*.1*rp;ht+=sd*rp*.05;`
 };
-const ROCK = { cave: ['#2b2460', '#54459c', '#7a63c0'], wood: ['#2c4468', '#3f6a86', '#5a83a0'], snow: ['#9089b8', '#b9b0d8', '#dccde2'], sand: ['#68709f', '#8f96c4', '#b3a6cd'], isle: ['#8d6a5c', '#b58e78', '#d6b295'] }, MS = {};
+const ROCK = { cave: ['#26292c', '#454845', '#66665e'], wood: ['#2c3a36', '#46544c', '#66705f'], snow: ['#4e5358', '#6f7578', '#96999a'], sand: ['#4c5654', '#6c756f', '#8b8f82'], isle: ['#5b5042', '#7d705c', '#9c8f78'] }, MS = {};
 export function soil(kind) {
   return MS[kind] ||= (() => {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), R = ROCK[kind].map(C3); m.onBeforeCompile = s => {
