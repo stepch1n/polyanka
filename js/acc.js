@@ -72,7 +72,7 @@ const Acc = {
       if (c.v === mine?.v) { this.last = c.t; return; }
       const d = await this.read(k, c), dirty = S.char && this.sig(S) !== mine?.sig;
       if (S.char && d.dev === m.dev) return this.mark(g, { v: c.v }); // это наша же запись, ответ не успел дойти
-      if (dirty && this.sig(S) !== this.sig(d.s)) { this.clash = d; return; }
+      if (dirty && this.sig(S) !== this.sig(d.s)) { store.set(Keep.preKey(g), S); sessionStorage.setItem('polyanka-hi', this.NEWER); }
       S = { ...fresh(), ...d.s }; this.mark(g, { v: c.v, sig: this.sig(S) }); this.last = c.t; store.set(Keep.key(), S); Keep.put(Keep.key(), S);
     } catch { this.state = 'oops'; }
   },
@@ -83,7 +83,7 @@ const Acc = {
       this.touch(3000); setInterval(() => this.ask(), 2500); this.naming(); if (m.wk) setTimeout(() => UI.toast('Твой пароль легко подобрать, а ник теперь видят другие игроки. Смени пароль: «Настройки», «Аккаунт»'), 9000); this.call('PUT', m.id + '/i', { l: m.l, t: { '.sv': 'timestamp' } });
       const give = () => { if (!S.char || this.clash || Keep.off) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`Тебе подарили монеты: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start(); Visit.start(); Friends.start(); setTimeout(() => Rec.ask(), 60000);
     }
-    addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); });
+    addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); else this.peek(); });
   },
   // ---------- Сохранение ----------
   touch(ms = 12000) { const at = Date.now() + ms; if (!this.can || Keep.off || this._t && this._at <= at) return; clearTimeout(this._t); this._at = at; this._t = setTimeout(() => { this._t = 0; this.push(); }, ms); },
@@ -99,11 +99,15 @@ const Acc = {
     } catch { this.state = 'oops'; again = 60000; }
     this.busy = 0; if (this.more) { this.more = 0; again ||= 1000; } if (again) this.touch(again); this.paint();
   },
-  // Остров менялся в двух местах: выбирает игрок, второй остаётся в запасе
-  ask() { if (!this.clash || Keep.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || $('#nav').hidden) return; this.choose(this.clash); },
-  choose(d, after) {
-    this.clash = d; const b = UI.sheet('Какой остров оставить?', `<p>Остров в аккаунте отличается от того, что в этом браузере.</p><p class="mt"><b>В аккаунте:</b> ${Keep.line(d.s)}</p><p class="mt"><b>Здесь:</b> ${Keep.line(S)}</p><div class="row mt" style="justify-content:center"><button class="btn y">Взять из аккаунта</button><button class="btn g n">Оставить этот</button></div><p class="mt soft">Если взять из аккаунта, нынешний останется в запасе, его можно будет вернуть в настройках. Если оставить этот, он заменит остров в аккаунте, а тот останется в запасе.</p>`, { size: 'm', lock: 1 });
-    $('.y', b).onclick = () => this.take(d, S); $('.n', b).onclick = async () => { this.clash = null; store.set(Keep.preKey(d.g), d.s); this.mark(d.g, { v: d.v, sig: '' }); if (after) return after(); UI.close(); this.touch(100); };
+  // Остров менялся на другом устройстве: открываем последнее сохранение из аккаунта, как только игрок освободится
+  NEWER: 'Открыто последнее сохранение из аккаунта',
+  ask() { if (!this.clash || Keep.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || $('#nav').hidden) return; this.settle(); },
+  settle() { const d = this.clash; sessionStorage.setItem('polyanka-hi', this.NEWER); return this.take(d, S); },
+  // Вернулись к открытой вкладке: вдруг за это время играли на другом устройстве
+  async peek() {
+    const m = this.me, g = this.gid(), v = m?.s?.[g]?.v; if (!v || trial() || !S?.char || Keep.off || this.busy || this.clash || this.state === 'lost' || Visit.on) return; this.busy = 1;
+    try { const k = Codec.un64(m.k), id = await this.slot(k, g), q = await this.call('GET', `${m.id}/s/${id}/v`); if (q.st === 200 && q.o > v) { const r = await this.call('GET', `${m.id}/s/${id}`), d = r.st === 200 && r.o && await this.read(k, { g: id, ...r.o }); if (d && d.dev !== m.dev) { if (this.sig(d.s) === this.sig(S)) this.mark(g, { v: d.v, sig: this.sig(S) }); else this.clash = d; } } } catch {}
+    this.busy = 0; if (this.more) { this.more = 0; this.touch(1000); }
   },
   async take(d, now) { this.mark(d.g, { v: d.v, sig: this.sig({ ...fresh(), ...d.s }) }); this.owner(d.g, this.u); await Keep.apply(d, Keep.keyOf(d.g), now || null); },
   // ---------- Вход ----------
@@ -120,8 +124,10 @@ const Acc = {
     // Остров из этого браузера уходит в аккаунт
     const give = async () => { this.owner(g, u); store.set(Keep.key(), S); await Keep.put(Keep.key(), S); if (G) { store.set(Keep.giftKey(), G); await Keep.put(Keep.giftKey(), G); } await this.push(); this.bye(reg ? 'Аккаунт готов, остров теперь сохраняется сам' : 'Вход выполнен'); };
     if (d) {
-      const left = await Keep.read(Keep.keyOf(d.g)), here = left || (mine && d.g === g ? mine : null); // left: то, что не успело дойти до аккаунта перед выходом
-      if (here && this.sig({ ...fresh(), ...here }) !== this.sig({ ...fresh(), ...d.s })) { S = { ...fresh(), ...here }; if (d.gift) G = d.gift; else if (d.g === 'solo') G = null; return this.choose(d, async () => { store.set(Keep.key(), S); if (G) await Keep.gift(G); await this.push(); this.bye('Вход выполнен'); }); }
+      const left = await Keep.read(Keep.keyOf(d.g)), here = left || (mine && d.g === g ? mine : null), diff = here && this.sig({ ...fresh(), ...here }) !== this.sig({ ...fresh(), ...d.s }); // left: то, что не успело дойти до аккаунта перед выходом
+      // С тех пор аккаунт никто не менял, значит, здесь его продолжение: досылаем, чтобы ничего не пропало
+      if (diff && left && (was?.u === u ? was.s?.[d.g]?.v : store.get('polyanka-left:' + u)?.[d.g]) === d.v) { S = { ...fresh(), ...left }; if (d.gift) G = d.gift; else if (d.g === 'solo') G = null; this.mark(d.g, { v: d.v, sig: '' }); store.set(Keep.key(), S); if (G) await Keep.gift(G); await this.push(); if (!this.clash) return this.bye('Вход выполнен'); }
+      if (diff) store.set(Keep.preKey(d.g), here); localStorage.removeItem('polyanka-left:' + u);
       Keep.off = true; sessionStorage.setItem('polyanka-hi', 'Вход выполнен'); if (d.g === g) await Keep.gift(d.gift); return this.take(d);
     }
     if (mine && (reg ? bring : confirm('В аккаунте ещё нет острова. Забрать в него остров с этого компьютера?'))) return give();
@@ -146,16 +152,16 @@ const Acc = {
   },
   // Сохранить прямо сейчас
   async now() {
-    if (trial() || Visit.on || this._nw) return; if (!this.me) return this.open(); if (this.clash) return this.choose(this.clash); this._nw = 1; $$('[data-a=save]').forEach(e => e.classList.add('busy')); save();
+    if (trial() || Visit.on || this._nw) return; if (!this.me) return this.open(); if (this.clash) return this.settle(); this._nw = 1; $$('[data-a=save]').forEach(e => e.classList.add('busy')); save();
     for (let i = 0; this.busy && i < 80; i++) await new Promise(r => setTimeout(r, 100)); this.last = 0; this.paint(); this.mark(this.gid(), { sig: '' }); await this.push(); this._nw = 0; $$('[data-a=save]').forEach(e => e.classList.remove('busy')); this.paint();
-    if (this.clash) return; if (this.last) Sound.play('good'); UI.toast(this.last ? 'Остров сохранён' : 'Пока не получилось сохранить, попробую ещё раз сам');
+    if (this.clash) return this.settle(); if (this.last) Sound.play('good'); UI.toast(this.last ? 'Остров сохранён' : 'Пока не получилось сохранить, попробую ещё раз сам');
   },
   open() {
     const m = this.me; if (!m) return this.form(true); if (this.state === 'lost') return this.form(false);
     const b = UI.sheet('Аккаунт', `<p>Твой ник: <b>${esc(m.n || m.l)}</b>${m.n && m.n !== m.l ? `, логин для входа: <b>${esc(m.l)}</b>` : ''}. Остров и купоны сохраняются сами.</p><p class="mt soft" id="accst">${this.status()}</p><div class="row mt"><button class="btn n">Сохранить сейчас</button><button class="btn g p">${m.np ? 'Задать пароль' : 'Сменить пароль'}</button><button class="btn g rc">Код восстановления</button><button class="btn g o">Выйти</button></div><div class="ggl mt"></div><button class="lnk mt d">Удалить аккаунт</button>${this.law()}`, { size: 's' });
     Goog.row(b); $('.n', b).onclick = () => this.now();
     $('.rc', b).onclick = () => Rec.open(); $('.p', b).onclick = () => this.pass(false); $('.d', b).onclick = () => this.pass(true);
-    $('.o', b).onclick = async () => { await this.push(); if (this.clash) return UI.toast('Сначала выбери, какой остров оставить'); if (!this.state) await this.wipe(); else if (!confirm('Последние изменения не дошли до аккаунта. Всё равно выйти? Они останутся в этом браузере до следующего входа.')) return; this.leave('Выход выполнен'); };
+    $('.o', b).onclick = async () => { await this.push(); if (this.clash || !this.state) await this.wipe(); else if (!confirm('Последние изменения не дошли до аккаунта. Всё равно выйти? Они останутся в этом браузере до следующего входа.')) return; else store.set('polyanka-left:' + this.u, Object.fromEntries(Object.entries(this.me.s || {}).map(([g, x]) => [g, x.v]))); this.leave('Выход выполнен'); };
   },
   // Пароль определяет адрес, поэтому новый пароль это переезд: сначала копия на новое место, потом удаление старой. ok: старая удалена
   async move(key, from, l, pw, sl = {}) {

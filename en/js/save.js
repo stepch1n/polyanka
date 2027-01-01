@@ -22,11 +22,6 @@ const Keep = {
     if (this.saved) setTimeout(() => UI.toast('Island restored from the spare copy'), 2500);
   },
   line: s => `${CHARS[s.char]?.n || 'Friend'} ${s.name ? `«${esc(s.name)}»` : ''}, wins: ${+s.total || 0}, items on the island: ${s.placed.length}, ${new Date(+s.t || 0).toLocaleString('en', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`,
-  offer(d) {
-    const s = d.s = { ...d.s }; for (const k of ['pair', 'kept', 'gc', 'adm', 'gp']) if (S[k] !== undefined) s[k] = S[k]; else if (Acc.me) delete s[k];
-    const b = UI.sheet('Bring back this island?', `<p><b>Kept aside:</b> ${this.line(s)}</p><p class="mt"><b>Now:</b> ${this.line(S)}</p><p class="mt soft">The current island will be kept aside, you can bring it back in the settings.</p><div class="row mt" style="justify-content:center"><button class="btn y">Bring back</button><button class="btn g n">Keep as is</button></div>`, { size: 'm', lock: 1 });
-    $('.y', b).onclick = () => this.apply(d, this.keyOf(d.g), S); $('.n', b).onclick = () => UI.close();
-  },
   async apply(d, k, now) {
     this.off = true; clearTimeout(this._w); if (now) store.set(this.preKey(d.g), now); if (!Acc.tag()) Acc.owner(d.g, null);
     const s = { ...fresh(), ...d.s }; if (!store.set(k, s)) { this.off = false; return UI.toast('The browser won\'t let the island be saved'); } await this.put(k, s);
@@ -34,5 +29,4 @@ const Keep = {
     location.reload();
   },
   async gift(g) { const k = this.giftKey(); if (g) { store.set(k, g); await this.put(k, g); } else await this.del(k); history.replaceState(null, '', location.pathname + location.search); },
-  before() { return store.get(this.preKey(G?.id || 'solo')); },
 };

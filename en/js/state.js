@@ -19,7 +19,7 @@ async function loadAll() {
   S.placed = S.placed.filter(p => ITEMS[p.id]);
   if (trial()) Object.defineProperty(S, 'coins', { get: () => 999999, set() {}, enumerable: true }); 
   const h = (Date.now() - S.t) / 36e5; S.joy = clamp(S.joy - h * 2, 20, 100);
-  Sound.on = !!S.sound; Sound.music = !!S.music;
+  Sound.level();
   return { broken, linked: !!m };
 }
 const LVN = 30, lvDone = id => Math.min(LVN, S.lv?.[id] ?? Math.min(S.wins[id] || 0, 9)), level = id => Math.min(LVN, lvDone(id) + 1);

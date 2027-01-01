@@ -20,7 +20,7 @@ async function loadAll() {
   S.placed = S.placed.filter(p => ITEMS[p.id]);
   if (trial()) Object.defineProperty(S, 'coins', { get: () => 999999, set() {}, enumerable: true }); // в пробной игре монеты не кончаются
   const h = (Date.now() - S.t) / 36e5; S.joy = clamp(S.joy - h * 2, 20, 100);
-  Sound.on = !!S.sound; Sound.music = !!S.music;
+  Sound.level();
   return { broken, linked: !!m };
 }
 // Уровней тридцать. Сколько пройдено, помнит S.lv; у старых островов счёт начинается с прежних побед, но не дальше десятого

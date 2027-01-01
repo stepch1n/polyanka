@@ -57,7 +57,7 @@ const Acc = {
       if (c.v === mine?.v) { this.last = c.t; return; }
       const d = await this.read(k, c), dirty = S.char && this.sig(S) !== mine?.sig;
       if (S.char && d.dev === m.dev) return this.mark(g, { v: c.v }); 
-      if (dirty && this.sig(S) !== this.sig(d.s)) { this.clash = d; return; }
+      if (dirty && this.sig(S) !== this.sig(d.s)) { store.set(Keep.preKey(g), S); sessionStorage.setItem('polyanka-hi', this.NEWER); }
       S = { ...fresh(), ...d.s }; this.mark(g, { v: c.v, sig: this.sig(S) }); this.last = c.t; store.set(Keep.key(), S); Keep.put(Keep.key(), S);
     } catch { this.state = 'oops'; }
   },
@@ -68,7 +68,7 @@ const Acc = {
       this.touch(3000); setInterval(() => this.ask(), 2500); this.naming(); if (m.wk) setTimeout(() => UI.toast('Your password is easy to guess, and other players can now see your nickname. Change it in Settings, Account'), 9000); this.call('PUT', m.id + '/i', { l: m.l, t: { '.sv': 'timestamp' } });
       const give = () => { if (!S.char || this.clash || Keep.off) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`You were given coins: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start(); Visit.start(); Friends.start(); setTimeout(() => Rec.ask(), 60000);
     }
-    addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); });
+    addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); else this.peek(); });
   },
   touch(ms = 12000) { const at = Date.now() + ms; if (!this.can || Keep.off || this._t && this._at <= at) return; clearTimeout(this._t); this._at = at; this._t = setTimeout(() => { this._t = 0; this.push(); }, ms); },
   async push() {
@@ -83,10 +83,13 @@ const Acc = {
     } catch { this.state = 'oops'; again = 60000; }
     this.busy = 0; if (this.more) { this.more = 0; again ||= 1000; } if (again) this.touch(again); this.paint();
   },
-  ask() { if (!this.clash || Keep.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || $('#nav').hidden) return; this.choose(this.clash); },
-  choose(d, after) {
-    this.clash = d; const b = UI.sheet('Which island should we keep?', `<p>The island in your account is different from the one in this browser.</p><p class="mt"><b>In your account:</b> ${Keep.line(d.s)}</p><p class="mt"><b>Here:</b> ${Keep.line(S)}</p><div class="row mt" style="justify-content:center"><button class="btn y">Use the account one</button><button class="btn g n">Keep this one</button></div><p class="mt soft">If you use the account one, the current island is kept as a spare and you can bring it back in Settings. If you keep this one, it replaces the island in your account, and that one is kept as a spare.</p>`, { size: 'm', lock: 1 });
-    $('.y', b).onclick = () => this.take(d, S); $('.n', b).onclick = async () => { this.clash = null; store.set(Keep.preKey(d.g), d.s); this.mark(d.g, { v: d.v, sig: '' }); if (after) return after(); UI.close(); this.touch(100); };
+  NEWER: 'The latest save from your account is open',
+  ask() { if (!this.clash || Keep.off || UI.open || Games.active || World.edit || window.Trips?.cur || window.Party?.cam || $('#nav').hidden) return; this.settle(); },
+  settle() { const d = this.clash; sessionStorage.setItem('polyanka-hi', this.NEWER); return this.take(d, S); },
+  async peek() {
+    const m = this.me, g = this.gid(), v = m?.s?.[g]?.v; if (!v || trial() || !S?.char || Keep.off || this.busy || this.clash || this.state === 'lost' || Visit.on) return; this.busy = 1;
+    try { const k = Codec.un64(m.k), id = await this.slot(k, g), q = await this.call('GET', `${m.id}/s/${id}/v`); if (q.st === 200 && q.o > v) { const r = await this.call('GET', `${m.id}/s/${id}`), d = r.st === 200 && r.o && await this.read(k, { g: id, ...r.o }); if (d && d.dev !== m.dev) { if (this.sig(d.s) === this.sig(S)) this.mark(g, { v: d.v, sig: this.sig(S) }); else this.clash = d; } } } catch {}
+    this.busy = 0; if (this.more) { this.more = 0; this.touch(1000); }
   },
   async take(d, now) { this.mark(d.g, { v: d.v, sig: this.sig({ ...fresh(), ...d.s }) }); this.owner(d.g, this.u); await Keep.apply(d, Keep.keyOf(d.g), now || null); },
   get stray() { return !this.u && !trial() && S?.char && this.may(this.gid()) ? S : null; },
@@ -100,8 +103,9 @@ const Acc = {
     const d = link && all.find(x => x.g === link.id) || all.find(x => !/^test-/.test(x.g)); for (const x of all) this.owner(x.g, u);
     const give = async () => { this.owner(g, u); store.set(Keep.key(), S); await Keep.put(Keep.key(), S); if (G) { store.set(Keep.giftKey(), G); await Keep.put(Keep.giftKey(), G); } await this.push(); this.bye(reg ? 'Account ready, your island now saves by itself' : 'Signed in'); };
     if (d) {
-      const left = await Keep.read(Keep.keyOf(d.g)), here = left || (mine && d.g === g ? mine : null); 
-      if (here && this.sig({ ...fresh(), ...here }) !== this.sig({ ...fresh(), ...d.s })) { S = { ...fresh(), ...here }; if (d.gift) G = d.gift; else if (d.g === 'solo') G = null; return this.choose(d, async () => { store.set(Keep.key(), S); if (G) await Keep.gift(G); await this.push(); this.bye('Signed in'); }); }
+      const left = await Keep.read(Keep.keyOf(d.g)), here = left || (mine && d.g === g ? mine : null), diff = here && this.sig({ ...fresh(), ...here }) !== this.sig({ ...fresh(), ...d.s }); 
+      if (diff && left && (was?.u === u ? was.s?.[d.g]?.v : store.get('polyanka-left:' + u)?.[d.g]) === d.v) { S = { ...fresh(), ...left }; if (d.gift) G = d.gift; else if (d.g === 'solo') G = null; this.mark(d.g, { v: d.v, sig: '' }); store.set(Keep.key(), S); if (G) await Keep.gift(G); await this.push(); if (!this.clash) return this.bye('Signed in'); }
+      if (diff) store.set(Keep.preKey(d.g), here); localStorage.removeItem('polyanka-left:' + u);
       Keep.off = true; sessionStorage.setItem('polyanka-hi', 'Signed in'); if (d.g === g) await Keep.gift(d.gift); return this.take(d);
     }
     if (mine && (reg ? bring : confirm('This account has no island yet. Move the island from this computer into it?'))) return give();
@@ -123,16 +127,16 @@ const Acc = {
     };
   },
   async now() {
-    if (trial() || Visit.on || this._nw) return; if (!this.me) return this.open(); if (this.clash) return this.choose(this.clash); this._nw = 1; $$('[data-a=save]').forEach(e => e.classList.add('busy')); save();
+    if (trial() || Visit.on || this._nw) return; if (!this.me) return this.open(); if (this.clash) return this.settle(); this._nw = 1; $$('[data-a=save]').forEach(e => e.classList.add('busy')); save();
     for (let i = 0; this.busy && i < 80; i++) await new Promise(r => setTimeout(r, 100)); this.last = 0; this.paint(); this.mark(this.gid(), { sig: '' }); await this.push(); this._nw = 0; $$('[data-a=save]').forEach(e => e.classList.remove('busy')); this.paint();
-    if (this.clash) return; if (this.last) Sound.play('good'); UI.toast(this.last ? 'Island saved' : 'Couldn\'t save yet, I\'ll try again on my own');
+    if (this.clash) return this.settle(); if (this.last) Sound.play('good'); UI.toast(this.last ? 'Island saved' : 'Couldn\'t save yet, I\'ll try again on my own');
   },
   open() {
     const m = this.me; if (!m) return this.form(true); if (this.state === 'lost') return this.form(false);
     const b = UI.sheet('Account', `<p>Your name: <b>${esc(m.n || m.l)}</b>${m.n && m.n !== m.l ? `, login for signing in: <b>${esc(m.l)}</b>` : ''}. Your island and coupons are saved automatically.</p><p class="mt soft" id="accst">${this.status()}</p><div class="row mt"><button class="btn n">Save now</button><button class="btn g p">${m.np ? 'Set a password' : 'Change password'}</button><button class="btn g rc">Recovery code</button><button class="btn g o">Sign out</button></div><div class="ggl mt"></div><button class="lnk mt d">Delete account</button>${this.law()}`, { size: 's' });
     Goog.row(b); $('.n', b).onclick = () => this.now();
     $('.rc', b).onclick = () => Rec.open(); $('.p', b).onclick = () => this.pass(false); $('.d', b).onclick = () => this.pass(true);
-    $('.o', b).onclick = async () => { await this.push(); if (this.clash) return UI.toast('First choose which island to keep'); if (!this.state) await this.wipe(); else if (!confirm('The latest changes haven\'t reached your account. Sign out anyway? They will stay in this browser until you sign in again.')) return; this.leave('You are signed out'); };
+    $('.o', b).onclick = async () => { await this.push(); if (this.clash || !this.state) await this.wipe(); else if (!confirm('The latest changes haven\'t reached your account. Sign out anyway? They will stay in this browser until you sign in again.')) return; else store.set('polyanka-left:' + this.u, Object.fromEntries(Object.entries(this.me.s || {}).map(([g, x]) => [g, x.v]))); this.leave('You are signed out'); };
   },
   async move(key, from, l, pw, sl = {}) {
     const n = await this.keys(l, pw), c = await this.call('GET', from); if (n.a === from) return { e: 'same' }; if (c.st !== 200) return { e: 'net' }; if (!c.o?.w) return { e: 'lost' }; if (c.o.b) return { e: 'ban' };

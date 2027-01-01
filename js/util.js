@@ -19,7 +19,12 @@ const LANG = { id: 'ru', to: 'en/', name: 'English', go() { if (typeof save === 
 
 // ---------- Звук ----------
 const Sound = {
-  ac: null, on: true, music: true, timer: null,
+  ac: null, on: true, music: true, timer: null, vs: 1, vm: 1,
+  // Все звуки, кроме музыки, идут через один регулятор
+  get out() { if (!this._o) { this._o = this.ac.createGain(); this._o.gain.value = this.vs; this._o.connect(this.ac.destination); } return this._o; },
+  // Громкость 0–100 хранится в острове: S.vs звуки, S.vm музыка. У старых островов были только кнопки «включить» и «выключить»
+  lev: k => clamp(+(S[k] ?? (S[k === 'vm' ? 'music' : 'sound'] ? 100 : 0)) || 0, 0, 100),
+  level() { const s = this.lev('vs'), m = this.lev('vm'); this.vs = (s / 100) ** 1.6; this.vm = (m / 100) ** 1.6; this.on = s > 0; if (this._o) this._o.gain.setTargetAtTime(this.vs, this.ac.currentTime, .03); window.Music?.vol(); const was = this.music; this.music = m > 0; if (this.ac && was !== this.music) this.music ? this.startMusic() : this.stopMusic(); },
   wake() {
     if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; this.ac = new A(); }
     if (this.ac.state === 'suspended') this.ac.resume();
@@ -30,7 +35,7 @@ const Sound = {
     const t = this.ac.currentTime + when, o = this.ac.createOscillator(), g = this.ac.createGain();
     o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d + .02);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02);
   },
   play(n) {
     if (!this.on) return;
