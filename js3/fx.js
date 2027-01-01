@@ -51,19 +51,41 @@ export class Fall {
 }
 // ---------- Небо ----------
 export const N = { n: { value: 0 }, w: { value: 1 }, m: { value: 1 }, sun: { value: new T.Vector3(.45, .5, .55).normalize() } };
-const HZ = [new T.Color('#c9dcf6'), new T.Color('#41387f')];
+const HZ = [new T.Color('#9fd0e6'), new T.Color('#12303f')];
+// Облака и дальние горы рисуются кодом один раз: кучевые облака складываются из клубов, у каждого свет сверху и со стороны солнца, тень снизу
+let skyT; function skyTex() {
+  if (skyT) return skyT; const W = 2048, H = 512, E0 = -5, E1 = 75, dg = H / (E1 - E0), D = new Uint8Array(W * H * 4); let q = 4217; const r = () => (q = q * 16807 % 2147483647) / 2147483647, h2 = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  const n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g; }, Y = el => (el - E0) * dg, sunU = (Math.atan2(.45, .55) / (Math.PI * 2) + .5) * W;
+  // Один клуб. У края форма неровная, чтобы получались зубчики, а не круги
+  const ball = (cx, cy, R, base, top, dim) => { const k = Math.cos((cx - sunU) / W * 6.283), sd = Math.sin((cx - sunU) / W * 6.283), lx = -sd * .62, ly = .68, lz = -k * .32 + .25; for (let y = Math.max(Math.floor(cy - R * 1.2), 0); y <= Math.min(H - 1, cy + R * 1.2); y++) for (let x = Math.floor(cx - R * 1.2); x <= cx + R * 1.2; x++) { const a = (x - cx) / R, b = (y - cy) / R, w = 1 + (n2(x * .33, y * .33) - .5) * .42, d2 = (a * a + b * b) / w / w; if (d2 > 1 || y < base + n2(x * .12, 3) * 5) continue; const nz = Math.sqrt(1 - d2), t = (y - base) / (top - base + 1); let l = .16 + .58 * (a * lx + b * ly + nz * lz) + .3 * Math.min(1, t * 1.1) + (n2(x * .45 + 50, y * .45) - .5) * .24 + (n2(x * .06 + 9, y * .09) - .5) * .3; l = Math.max(0, Math.min(1, l * dim)); const o = (y * W + (x + W * 2) % W) * 4; D[o] = l * 255; D[o + 1] = 255; } };
+  const bank = (cx, el, w, h, dim = 1) => { const y0 = Y(el), L = []; const n = Math.round(w * h / 190) + 9; for (let i = 0; i < n; i++) { const u = (r() + r()) - 1, env = Math.max(.08, (1 - Math.abs(u) ** 1.7) * (.55 + .45 * n2(cx * .1 + u * 3.3, 7))), t = r() ** .8; L.push([cx + u * w / 2, y0 + h * env * t, (7 + r() * 11) * (.55 + h / 130) * (1 - t * .25)]); } L.sort((a, b) => b[1] - a[1]); for (const [x, y, R] of L) ball(x, y, R, y0, y0 + h, dim); };
+  // Перистые чёрточки высоко в небе
+  for (let i = 0; i < 46; i++) { const cx = r() * W, y = Y(20 + r() * 38), w = 50 + r() * 170; for (let x = -w; x < w; x++) for (let j = -3; j < 4; j++) { const yy = Math.round(y + j + x * .09 + n2(x * .05, i) * 7); if (n2((x + i * 99) * .07, j * .9 + i) * (1 - Math.abs(x) / w) > .44 && yy < H) { const o = (yy * W + Math.floor(cx + x + W * 2) % W) * 4; D[o] = 190; D[o + 1] = 120; } } }
+  for (let i = 0; i < 15; i++) bank((i + r() * .7) / 15 * W, 3 + r() * 3, 130 + r() * 130, 24 + r() * 26, .92);
+  for (const [u, w, h] of [[.06, 300, 120], [.24, 210, 84], [.4, 330, 138], [.58, 250, 96], [.72, 350, 128], [.9, 230, 104]]) bank(u * W, 3.5 + r() * 2, w, h);
+  for (let i = 0; i < 12; i++) bank(r() * W, 21 + r() * 24, 40 + r() * 90, 12 + r() * 20);
+  // Горы: три гряды, в синем канале номер гряды, в прозрачности свет на склоне
+  const ridge = (x, k) => { const a = x / W * 6.283, f = [[3, 7, 13], [4, 9, 17], [5, 11, 23]][k]; let v = .5 + .24 * Math.sin(a * f[0] + k) + .15 * Math.sin(a * f[1] + 2 * k + 1) + .09 * Math.sin(a * f[2] + 4); v += (n2(x * .05, k * 9) - .5) * .28 * (k < 2 ? 1 : .6) + (n2(x * .2, k * 9 + 3) - .5) * .1; return v; };
+  for (let k = 0; k < 3; k++) for (let x = 0; x < W; x++) { const a = [[3, 10], [1.5, 7], [0, 4.4]][k], m = ridge(x, k), m2 = ridge(x + 3, k), top = Y(a[0] + m * (a[1] - a[0])); for (let y = 0; y < top; y++) { const o = (y * W + x) * 4, g = n2(x * .11 + y * .09, y * .06 + k * 20) + (m - m2) * 9; D[o + 2] = 80 * (k + 1); D[o + 3] = Math.max(0, Math.min(255, (g * .75 + .1 + (1 - y / top) * .15) * 255)); } }
+  for (let i = 3; i < D.length; i += 4) if (!D[i - 1]) D[i] = 0;
+  skyT = new T.DataTexture(D, W, H); skyT.wrapS = T.RepeatWrapping; skyT.minFilter = skyT.magFilter = T.NearestFilter; skyT.needsUpdate = true; return skyT;
+}
 export function sky(scene, r = 220) {
-  const m = new T.Mesh(new T.SphereGeometry(r, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.time, uN: N.n, uW: N.w, uS: N.sun, uM: N.m }, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform float uT,uN,uW,uM;uniform vec3 uS;${NOISE}
-    float fb(vec3 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
-    void main(){vec3 d=normalize(v);float h=d.y;vec3 hz=mix(vec3(.58,.72,.93),vec3(1.,.72,.60),pow(max(0.,dot(normalize(vec2(d.x,d.z)+.0001),normalize(uS.xz)))*.5+.5,3.)),md=mix(vec3(.42,.72,.98),vec3(.52,.76,.97),uW),tp=mix(vec3(.18,.48,.9),vec3(.3,.56,.92),uW);
-      vec3 day=vec3(0.),nt=vec3(0.);if(uN<1.){day=mix(hz,md,smoothstep(-.02,.32,h));day=mix(day,tp,smoothstep(.25,.9,h));
-      float sd=max(0.,dot(d,uS));day+=vec3(1.,.72,.42)*(pow(sd,8.)*.28+pow(sd,90.)*.5)+vec3(1.6,1.3,.9)*smoothstep(.9975,.9985,sd);
-      float cl=fb(vec3(d.x*3.5,h*11.,d.z*3.5)+vec3(uT*.012,0.,0.));day=mix(day,vec3(1.,.95,.93),smoothstep(.52,.85,cl)*.5*smoothstep(-.02,.12,h)*(1.-smoothstep(.35,.7,h)));}
-      if(uN>0.){nt=mix(vec3(.17,.10,.34),vec3(.07,.075,.25),smoothstep(-.05,.35,h));nt=mix(nt,vec3(.018,.02,.1),smoothstep(.3,.95,h));
-      vec3 sp=d*85.;vec3 c=floor(sp);float r0=h13(c);vec3 f=fract(sp)-.5;float st=step(.985,r0)*smoothstep(.32,.0,length(f+(vec3(h13(c+3.),h13(c+5.),h13(c+8.))-.5)*.4))*(.5+.5*sin(uT*(1.+r0*2.)+r0*900.))*smoothstep(-.05,.2,h);nt+=vec3(.9,.95,1.2)*st*2.2;
-      vec3 md2=normalize(vec3(-.5,.42,-.65));float mo=dot(d,md2);nt+=uM*(vec3(1.5,1.42,1.2)*smoothstep(.9965,.9972,mo)*(1.-.25*vn(d*70.))+vec3(.4,.42,.7)*pow(max(mo,0.),30.)*.6);
-      float a=atan(d.x,-d.z);float bnd=h*3.2-.75-.35*sin(a*2.+uT*.05)-.2*sin(a*5.3-uT*.08);float cu=smoothstep(0.,.12,bnd)*exp(-max(bnd,0.)*2.6);float ray=.55+.45*vn(vec3(a*22.+sin(uT*.1)*2.,uT*.25,0.));nt+=mix(vec3(.12,.95,.62),vec3(.55,.28,.95),clamp(bnd*1.1,0.,1.))*cu*ray*.55*mix(.35,1.,uW);}
-      gl_FragColor=vec4(mix(day,nt,uN),1.);}` })); m.renderOrder = -10; m.frustumCulled = false; scene.add(m); return m;
+  const m = new T.Mesh(new T.SphereGeometry(r, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.time, uN: N.n, uW: N.w, uS: N.sun, uM: N.m, tK: { value: skyTex() } }, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform sampler2D tK;uniform float uT,uN,uW,uM;uniform vec3 uS;${NOISE}
+    vec3 S(float r,float g,float b){return pow(vec3(r,g,b),vec3(2.2));}vec3 rp(vec3 a,vec3 b,vec3 c,vec3 d,float t){return t<.34?a:t<.56?b:t<.78?c:d;}
+    void main(){vec3 d=normalize(v);float h=d.y,el=degrees(asin(clamp(h,-1.,1.))),sun=max(0.,dot(d,uS)),n=uN,sn=4.*n*(1.-n),az=atan(d.x,d.z)/6.28318+.5;
+      vec3 day=mix(S(.72,.88,.90),S(.22,.66,.82),smoothstep(-2.,15.,el));day=mix(day,S(.07,.42,.64),smoothstep(12.,42.,el));day=mix(day,S(.04,.30,.52),smoothstep(38.,75.,el));day=mix(day,day*vec3(.86,.92,1.04)+.03,uW*.6);
+      vec3 set=mix(S(1.,.56,.24),S(.72,.44,.38),smoothstep(0.,22.,el));set=mix(set,S(.28,.42,.48),smoothstep(18.,55.,el));
+      vec3 nt=mix(S(.13,.33,.37),S(.06,.17,.24),smoothstep(-2.,16.,el));nt=mix(nt,S(.022,.045,.11),smoothstep(12.,45.,el));
+      vec3 c=mix(mix(day,nt,smoothstep(.35,.9,n)),set,sn*.9);
+      c+=vec3(1.,.62,.28)*(pow(sun,10.)*.16+pow(sun,80.)*.35)*(1.-n);c=mix(c,S(1.,.95,.72)*1.5,smoothstep(.9972,.9976,sun)*(1.-n));
+      if(n>.02){vec3 sp=d*64.,ci=floor(sp);float r0=h13(ci);vec3 f=fract(sp)-.5;float st=step(.972,r0)*step(length(f),.34)*(.45+.55*step(.25,fract(r0*91.+uT*(.06+.1*r0))))*smoothstep(2.,14.,el);c+=S(.85,.92,1.)*st*n*(.5+2.*fract(r0*733.));
+        vec3 md=normalize(vec3(-.5,.42,-.65)),mx=normalize(cross(md,vec3(0.,1.,0.))),my=cross(mx,md);float mo=dot(d,md);vec2 mp=floor(vec2(dot(d,mx),dot(d,my))*150.)/150.;float mr=length(mp);c+=uM*n*S(.35,.52,.55)*pow(max(mo,0.),40.)*.35;if(mo>0.&&mr<.072){float cr=vn(vec3(mp*46.,2.))*.6+vn(vec3(mp*110.,5.))*.4;c=mix(c,mix(S(.44,.58,.56),S(.90,.95,.86),step(.45,cr)*.5+step(.6,cr)*.5)*(1.15-mr*5.),uM*n);}
+        float bd=h*3.2-.95-.3*sin(d.x*3.+uT*.05)-.2*sin(d.x*9.-uT*.07);float cu=step(0.,bd)*exp(-max(bd,0.)*3.);c+=mix(vec3(.05,.5,.38),vec3(.12,.2,.5),clamp(bd,0.,1.))*cu*(.3+.7*vn(vec3(az*60.,uT*.2,0.)))*.35*n*uW;}
+      float y=(el+5.)/80.;if(y>0.&&y<1.){vec4 k=texture2D(tK,vec2(az+uT*.00035,y));if(k.g>.2){float l=k.r;vec3 a=rp(S(.44,.56,.74),S(.66,.70,.82),S(.93,.84,.80),S(1.,.95,.86),l),b=rp(S(.42,.27,.44),S(.72,.36,.42),S(.98,.52,.28),S(1.,.72,.40),l),q=rp(S(.045,.13,.18),S(.07,.20,.25),S(.11,.28,.33),S(.19,.38,.42),l);vec3 cl=mix(mix(a,q,smoothstep(.35,.9,n)),b,sn*.95);c=mix(c,cl,k.g>.9?1.:.45);}
+        vec4 g=texture2D(tK,vec2(az,y));float b=g.b*255.;if(b>40.){float i=floor(b/80.+.1)-1.,l=floor(g.a*4.)/3.;vec3 far=mix(S(.42,.66,.78),S(.56,.76,.82),l),nr=mix(S(.10,.33,.40),S(.25,.50,.42),l),a=mix(far,nr,i*.5);a=mix(a,vec3(.82,.88,.95)*(.5+.5*l),uW*step(.4,g.a)*.6);vec3 q=mix(S(.07,.19,.24),S(.03,.09,.13),i*.5)*(.75+.5*l),t=mix(S(.56,.36,.44),S(.28,.20,.32),i*.5)*(.85+.3*l);c=mix(mix(a,q,smoothstep(.35,.9,n)),t,sn*.9);}}
+      if(el<-4.5)c=mix(mix(S(.10,.33,.40),S(.03,.09,.13),n),S(.28,.20,.32),sn);
+      gl_FragColor=vec4(c,1.);}` })); m.renderOrder = -10; m.frustumCulled = false; scene.add(m); return m;
 }
 export const horizon = n => HZ[0].clone().lerp(HZ[1], n);
 const cloudShade = `vec3 shade(vec3 n,float hh,float fr){float l=dot(n,uS)*.5+.5;vec3 dl=mix(vec3(.46,.58,.92),vec3(1.,.93,.90),smoothstep(.3,.82,l));dl=mix(dl*vec3(.66,.76,1.),dl+.04,hh);dl+=vec3(1.,.62,.45)*pow(max(fr,0.),3.)*.28;vec3 nl=mix(vec3(.075,.07,.2),vec3(.24,.22,.46),smoothstep(.3,.95,dot(n,normalize(vec3(-.5,.7,-.5)))*.5+.5))*(.7+.5*hh);nl+=vec3(.25,.3,.6)*pow(max(fr,0.),3.)*.4;return mix(dl,nl,uN);}`;

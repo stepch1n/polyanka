@@ -4,7 +4,7 @@ const Keep = {
   keyOf: g => 'polyanka:' + Acc.tag() + g, giftKey: () => 'polyanka-gift' + (Acc.tag() && ':' + Acc.tag().slice(0, -1)), preKey: g => 'polyanka-before:' + Acc.tag() + g,
   key() { return this.keyOf(G?.id || 'solo'); }, off: false, warned: false,
   // Вторая копия лежит в другом хранилище браузера: выручает, если основное повредилось
-  db() { return this._db ||= new Promise(ok => { try { const q = indexedDB.open('polyanka', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch { ok(null); } setTimeout(() => ok(null), 1500); }); },
+  db() { return this._db ||= new Promise(ok => { try { const q = indexedDB.open('twisle-px', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch { ok(null); } setTimeout(() => ok(null), 1500); }); },
   async get(k) { const d = await this.db(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); } catch { ok(null); } setTimeout(() => ok(null), 1500); }); },
   async put(k, v) { const d = await this.db(); if (!d) return false; return new Promise(ok => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(JSON.parse(JSON.stringify(v)), k); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); } catch { ok(false); } }); },
   async del(k) { localStorage.removeItem(k); const d = await this.db(); if (d) await new Promise(ok => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = t.onerror = t.onabort = () => ok(); } catch { ok(); } }); },
@@ -22,7 +22,7 @@ const Keep = {
     const last = () => { if (S?.char && !this.off) { save(); this.copy(); } };
     addEventListener('pagehide', last); document.addEventListener('visibilitychange', () => { if (document.hidden) last(); });
     // Вторая вкладка со старым островом не должна затереть новый
-    addEventListener('storage', e => { if (e.key === Acc.K && !this.off && !trial() && (store.get(Acc.K)?.u || '') !== Acc.u) { this.off = true; return location.reload(); } if (e.key !== this.key() || !e.newValue || this.off || !S?.char) return; this.off = true; const b = UI.sheet('Игра открыта в другой вкладке', '<p>Чтобы ничего не потерялось, остров сохраняется только там. Закрой эту вкладку или продолжи здесь.</p><div class="center mt"><button class="btn">Играть здесь</button></div>', { size: 's', lock: 1 }); $('.btn', b).onclick = () => location.reload(); });
+    addEventListener('storage', e => { if (e.key === COPY + Acc.K && !this.off && !trial() && (store.get(Acc.K)?.u || '') !== Acc.u) { this.off = true; return location.reload(); } if (e.key !== this.key() || !e.newValue || this.off || !S?.char) return; this.off = true; const b = UI.sheet('Игра открыта в другой вкладке', '<p>Чтобы ничего не потерялось, остров сохраняется только там. Закрой эту вкладку или продолжи здесь.</p><div class="center mt"><button class="btn">Играть здесь</button></div>', { size: 's', lock: 1 }); $('.btn', b).onclick = () => location.reload(); });
     if (this.saved) setTimeout(() => UI.toast('Остров восстановлен из запасной копии'), 2500);
   },
   // ---------- Остров из аккаунта ----------

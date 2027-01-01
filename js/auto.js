@@ -42,7 +42,7 @@ const Auto = window.Auto = {
     const b = this.sheet('Лавка Болтика', '<div class="grid"></div>', { head: `<div class="pill" style="box-shadow:none;background:#fdf0cd"><i class="coin"></i> <span class="cn"></span></div>` }), draw = () => { $('#modal .cn').textContent = purse(); $('.grid', b).innerHTML = AU_SHOP.filter(q => (this.a.s || 0) >= q[1]).map(([i]) => `<button class="thing" data-i="${i}"><img alt="" data-t="item:${i}">${ITEMS[i].n}<small>${ITEMS[i].d}</small><span class="price ${ITEMS[i].p > S.coins ? 'no' : ''}"><i class="coin"></i> ${ITEMS[i].p}</span>${ownsAny(i) ? `<span class="cnt">${freeCount(i) + placedCount(i)}</span>` : ''}</button>`).join(''); $('.grid', b).classList.add('wide'); $$('.thing', b).forEach(t => t.onclick = () => { const i = t.dataset.i, p = ITEMS[i].p; if (S.coins < p) { Sound.play('bad'); return UI.toast(`Не хватает: ещё ${thingsWord(p - S.coins)}. Их дают в мини-играх`); } S.coins -= p; gain(i); Sound.play('coin'); UI.toast(`${ITEMS[i].n}: теперь у тебя`); save(); UI.hud(); draw(); }); }; draw();
   },
   sheet(t, h, o) { return UI.sheet(t, h, o); },
-  build() { UI.cat = 'auto'; if (window.Edit) { Edit.q = ''; Edit.th = 0; } UI.editMode(true); World.ttgt.set(-120, 0, 8); World.tdist = Math.max(World.tdist, 34); },
+  build() { UI.cat = 'auto'; if (window.Edit) { Edit.q = ''; Edit.th = 0; } UI.editMode(true); World.ttgt.set(-120, 0, 8); World.tdist = Math.max(World.tdist, 22); },
   click(p) { if (Visit.on || p.id !== 'm_oven' && p.id !== 'm_sort') { Sound.play('pop'); UI.count(ITEMS[p.id].d); return; } this[p.id === 'm_oven' ? 'oven' : 'sort'](p); }
 };
 PLACES.push({ id: 'valley', n: 'Бобровая долина', x: -120, z: 8, r: 44, m: 'home' }); FIRES.push(['valley', 'Бобровая долина']);

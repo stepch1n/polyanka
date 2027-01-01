@@ -4,7 +4,7 @@ Object.assign(UI, {
   // ---------- разговор ----------
   talk(id) {
     const n = NPCS[id], q = isl('q'), r = n.talk(q); save(); World.keys = {}; const o = World.isle.npcs.find(a => a.id === id), p = World.pos(); World.hero.a = Math.atan2(o.x - p.x, o.z - p.z); World.hero.tx = World.hero.x; World.hero.ty = World.hero.y; World.hero.then = null;
-    this.open = 'talk'; this.closable = true; this.tk = { n, id, r, i: 0 }; $('#nav').hidden = true; World.td0 = World.td0 ?? World.tdist; World.tdist = Math.min(World.tdist, 14); this.say(); this.voice(id);
+    this.open = 'talk'; this.closable = true; this.tk = { n, id, r, i: 0 }; $('#nav').hidden = true; World.td0 = World.td0 ?? World.tdist; World.tdist = Math.min(World.tdist, 9); this.say(); this.voice(id);
   },
   voice(id) { const b = 200 + (id.charCodeAt(0) * 37 + id.length * 53) % 320; for (let i = 0; i < 6; i++) if (Sound.on) Sound.tone(b * (1 + rnd(-.18, .28)), .07, 'triangle', .05, i * .075); },
   say() {
@@ -13,7 +13,7 @@ Object.assign(UI, {
     $('.nx', b)?.addEventListener('click', () => this.next()); $$('[data-k]', b).forEach(e => e.onclick = () => { const f = r.o[e.dataset.k][1]; Sound.play('tap'); this.endTalk(); f?.(); save(); });
   },
   next() { if (!this.tk) return; if (!this.full()) return; const { r, i } = this.tk; if (i < r.t.length - 1) { this.tk.i++; this.say(); this.voice(this.tk.id); } else if (r.o) $('#talk [data-k="0"]').click(); else this.endTalk(); },
-  endTalk() { const f = this.tk?.r.f; this.tk = null; clearInterval(this._ty); this.box('talk').hidden = true; this.open = null; $('#nav').hidden = World.edit; if (!window.Trips?.cur) World.tdist = World.td0 ?? 24; World.td0 = undefined; save(); f?.(); },
+  endTalk() { const f = this.tk?.r.f; this.tk = null; clearInterval(this._ty); this.box('talk').hidden = true; this.open = null; $('#nav').hidden = World.edit; if (!window.Trips?.cur) World.tdist = World.td0 ?? World.D0; World.td0 = undefined; save(); f?.(); },
   // ---------- подсказки ----------
   prompt(t, name, x, y) { const b = this._pr ||= this.box('prompt'); if (!t) { if (!b.hidden) b.hidden = true; this._pt = null; return; } const k = t + (name || ''); if (this._pt !== k) { this._pt = k; b.hidden = false; b.innerHTML = `${name ? `<b>${name}</b>` : ''}<button><kbd>F</kbd>${t}</button>`; $('button', b).onclick = e => { e.currentTarget.blur(); World.na?.fn(); }; } b.style.transform = `translate(-50%,-100%) translate(${clamp(x, 140, innerWidth - 140)}px,${clamp(y, 130, innerHeight - 150)}px)`; },
   banner(small, big, sub) { const b = this.box('banner'); b.hidden = false; b.innerHTML = `<small>${small}</small><h2>${big}</h2>${sub ? `<p>${sub}</p>` : ''}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(this._bn); this._bn = setTimeout(() => b.hidden = true, 4300); },

@@ -1,7 +1,7 @@
 // Аккаунт: остров и купоны хранятся на сервере в зашифрованном виде и возвращаются в любом браузере.
 // Пароль никуда не уходит: из него здесь получаются ключ входа и ключ, которым закрыт ключ островов.
 const Acc = {
-  K: 'polyanka-acc', db: 'https://isle-db-d03ce-default-rtdb.europe-west1.firebasedatabase.app', get can() { return !!this.db && !!window.crypto?.subtle; }, state: '', last: 0,
+  K: 'polyanka-acc', db: '', get can() { return !!this.db && !!window.crypto?.subtle; }, state: '', last: 0,
   get me() { return this.can ? store.get(this.K) : null; }, set me(v) { v ? store.set(this.K, v) : localStorage.removeItem(this.K); },
   gid: () => G?.id || 'solo',
   // ---------- Чей остров ----------

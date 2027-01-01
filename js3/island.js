@@ -31,7 +31,7 @@ export class Isle {
   act(o) { const a = { r: 2.4, rad: 1.2, ...o }; this.acts.push(a); return a; }
   many(id, list, a = [], mat = SCN) { // одинаковые предметы одной сеткой, кусками по местности
     const md = model(id, ...a), g = md.geo, cell = {}, sk = GHOST.has(id); list.forEach(q => (cell[Math.floor(q[0] / 34) + ',' + Math.floor(q[1] / 34)] ||= []).push(q)); const m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0);
-    for (const k in cell) { const L = cell[k], im = new T.InstancedMesh(g, mat, L.length); L.forEach(([x, z, s, r = x * 7.3, dy = 0], i) => { m4.compose(V(x, ground(x, z) - .06 + dy, z), q.setFromAxisAngle(up, r), V(s, s * (.94 + (i % 5) * .04), s)); im.setMatrixAt(i, m4); if (!sk) this.hash.add({ m: md, ry: r, g: { position: V(x, ground(x, z) - .06 + dy, z), scale: V(s, s, s), rotation: { y: r }, visible: true } }); }); im.castShadow = im.receiveShadow = true; im.userData.md = md; im.computeBoundingSphere(); this.root.add(im); if (mat === SCN) (this.veil ||= []).push(im); }
+    for (const k in cell) { const L = cell[k], im = new T.InstancedMesh(g, mat, L.length); L.forEach(([x, z, s, r = x * 7.3, dy = 0], i) => { m4.compose(V(x, ground(x, z) - .06 + dy, z), q.setFromAxisAngle(up, r), V(s, s * (.94 + (i % 5) * .04), s)); im.setMatrixAt(i, m4); if (!sk) this.hash.add({ m: md, ry: r, g: { position: V(x, ground(x, z) - .06 + dy, z), scale: V(s, s, s), rotation: { y: r }, visible: true } }); }); im.castShadow = im.receiveShadow = true; im.userData.md = md; im.userData.far = 1; im.computeBoundingSphere(); this.root.add(im); if (mat === SCN) (this.veil ||= []).push(im); }
   }
   // ---------- Природа ----------
   trees() {
@@ -156,7 +156,7 @@ export class Isle {
     const W = this.W, h = W.hero, f = W.fx, hp = W.act3 ? W.pos() : V(0, -99, 0), n = W.n, eye = W.camera.position, far = 60 + W.dist; this.t = t; for (const g of this.anims) if (g.visible && Math.abs(g.position.x - W.tgt.x) + Math.abs(g.position.z - W.tgt.z) < 95) animate(g, t);
     { const v = VEIL.uHS.value, c = W.camera; if (W.act3) { const q = V(hp.x, hp.y + 1.3, hp.z), z = -q.clone().applyMatrix4(c.matrixWorldInverse).z; q.project(c); v.set(q.x * c.aspect, q.y, z, clamp(11 / z, .25, .9)); } else v.w = 0; Engine.r.getDrawingBufferSize(VEIL.uRes.value);
       // Растворяться умеет только лес перед героем, остальному хватает обычного материала: он видеокарте легче
-      const q = V(); for (const m of this.veil) { const b = m.boundingSphere, far = v.w && VEIL.uCut.value < .5 && -q.copy(b.center).applyMatrix4(c.matrixWorldInverse).z - b.radius > v.z + .5; m.material = far ? CLAY : SCN; } }
+      const q = V(); for (const m of this.veil) { const b = m.boundingSphere, far = v.w && VEIL.uCut.value < .5 && -q.copy(b.center).applyMatrix4(c.matrixWorldInverse).z - b.radius > v.z + .5; m.material = far ? CLAY : SCN; if (m.userData.far) { const d = b.center.distanceTo(c.position) - b.radius, L = m.userData.lo; if (!!L !== d > (L ? 15 : 18)) { m.userData.lo = !L; m.geometry = (L ? m.userData.md : m.userData.md.lite()).geo; } } } }
     for (const p of this.plats) {
       const ox = p.x, oz = p.z; if (p.t === 'move') { const [ax, ay, az, sp] = p.mv, s = Math.sin(t * sp + p.x0); p.x = p.x0 + ax * s; p.y = p.y0 + ay * s; p.z = p.z0 + az * s; } p.vx = dt ? (p.x - ox) / dt : 0; p.vz = dt ? (p.z - oz) / dt : 0;
       const on = h?.pl === p && !h.air; if (p.t === 'soft' || p.t === 'bounce') { p.dy = lerp(p.dy, on ? -.16 : 0, Math.min(1, dt * 8)); p.y = p.y0 + p.dy; }
