@@ -161,7 +161,7 @@ export const Engine = {
       float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       void main(){vec3 raw=texture2D(t,v).rgb,c=raw,sm=vec3(0.);vec2 o=uPx*uSt;float bs=0.;
       for(int k=0;k<4;k++){vec3 a=vec3(0.),q=vec3(0.);vec2 d=vec2(k==0||k==2?-1.:1.,k<2?-1.:1.)*o;for(int i=0;i<NS;i++)for(int j=0;j<NS;j++){vec3 e=texture2D(t,v+vec2(float(i),float(j))*d).rgb;a+=e;q+=e*e;}const float M=1./float(NS*NS);a*=M;q=abs(q*M-a*a);float w=q.r+q.g+q.b+.002,W=1./(w*w*w);sm+=a*W;bs+=W;}c=sm/bs;
-      c=mix(c,raw,.12);vec3 bl=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);c+=bl/(1.+bl)*.8;
+      c=mix(c,raw,.26);vec3 bl=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);c+=bl/(1.+bl)*.8;
       c*=uTint*uGr.y;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.2);c=mix(c*vec3(.92,.98,1.08),c*vec3(1.06,1.,.92),smoothstep(.2,.7,l));
       vec2 f=v*vec2(uAs,1.)*900.;c*=.95+.09*n(vec2(f.x/9.+f.y/16.,f.y/3.5-f.x/14.));{float m=max(1.,max(c.r,max(c.g,c.b)));c=mix(c/m,vec3(1.),min(.55,(m-1.)*.35));c=max(c,0.);}c=mix(c,c*c*(3.-2.*c),.35);c*=1.-uVig*smoothstep(.35,.85,length((v-.5)*vec2(1.,.85)));c=mix(c,vec3(.04,.02,.1),uFade);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`, { t: { value: this.tt.texture }, uPx: { value: new T.Vector2() }, uSt: { value: 1.7 }, uAs: { value: 1 }, uGr: { value: new T.Vector2(0, 1) }, uTilt: { value: 0 }, uVig: { value: .5 }, uTint: { value: new T.Color(1, 1, 1) }, uFade: { value: 0 }, uBs: { value: 0 }, uBr: { value: 0 }, ...Object.fromEntries(this.bl.map((b, i) => ['b' + i, { value: b[1].texture }])) }, { toneMapped: false, defines: { NS: EZ ? 3 : 4 } });
     this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.qm = new T.Mesh(new T.PlaneGeometry(2, 2), this.lens); this.qm.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.qm);
@@ -171,7 +171,7 @@ export const Engine = {
   // Кадр не выше lines строк, на экран растягивается плавно
   size() {
     const D = devicePixelRatio || 1, k = this.px = Math.max(1, innerHeight * D / this.lines), W = Math.max(2, Math.round(innerWidth * D / k)), H = Math.max(2, Math.round(innerHeight * D / k)), c = this.r.domElement, L = this.lens.uniforms; this.r.setPixelRatio(1); this.r.setSize(W, H, false); c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-    this.rt.setSize(W, H); this.tt.setSize(W, H); this.brt.setSize(W >> 1, H >> 1); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, W >> i + 1), Math.max(2, H >> i + 1)))); L.uPx.value.set(1 / W, 1 / H); L.uSt.value = (this.lens.defines.NS === 4 ? 1.73 : 2.6) * H / 900; L.uAs.value = W / H; this.view?.fit?.();
+    this.rt.setSize(W, H); this.tt.setSize(W, H); this.brt.setSize(W >> 1, H >> 1); this.bl.forEach((b, i) => b.forEach(t => t.setSize(Math.max(2, W >> i + 1), Math.max(2, H >> i + 1)))); L.uPx.value.set(1 / W, 1 / H); L.uSt.value = (this.lens.defines.NS === 4 ? 1.5 : 2.3) * H / 900; L.uAs.value = W / H; this.view?.fit?.();
   },
   shot() { const s = this.r.domElement, c = document.createElement('canvas'); this.draw(); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },

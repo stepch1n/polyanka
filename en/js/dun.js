@@ -1,5 +1,5 @@
 const Dun = window.Dun = {
-  get can() { return !!Acc.me && Acc.me.l === 'admin' && !trial(); },
+  can: true,
   go: null, cls: '', rdy: 0, code: '',
   get bows() { return Object.keys(DunInfo.CLS); },
   link() { const m = location.hash.match(/^#k=([\w-]+)/); if (!m) return; sessionStorage.setItem('polyanka-dun', Pair.norm(m[1])); history.replaceState(null, '', location.pathname + location.search); },

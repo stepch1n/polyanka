@@ -5068,5 +5068,6 @@
  "Лавка ледяных сладостей": "Frozen treats stall",
  "Лёд с горы и ягоды под навесом": "Mountain ice and berries under an awning",
  "Дерево для лесных котов": "Wildcat tree",
- "Башня с часами": "Clock tower"
+ "Башня с часами": "Clock tower",
+ "<kbd>WASD</kbd> идти · мышка бить · <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> умения · <kbd>Пробел</kbd> перекат · <kbd>F</kbd> действие · правой кнопкой мыши: камера": "<kbd>WASD</kbd> move · mouse to attack · <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> skills · <kbd>Space</kbd> dodge · <kbd>F</kbd> interact · right mouse button: camera"
 }
