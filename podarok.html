@@ -9,6 +9,7 @@
 <title>Собрать подарок</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pixel.css">
 <style>
 html,body{overflow:auto;height:auto}body{background:#eaf3f7;padding:30px 20px 130px;user-select:auto;-webkit-user-select:auto}
 main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-weight:800;line-height:1.15}section{background:var(--cream);border-radius:28px;padding:24px 26px}section>h2{font-size:22px;font-weight:800;margin-bottom:4px}
@@ -19,17 +20,19 @@ main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-we
 .qq{border-top:2px solid var(--line);padding:16px 0;display:grid;gap:10px}.qq:first-child{border-top:0}
 @media(max-width:760px){.two,.pz,.fs{grid-template-columns:1fr}.fs .w{grid-column:auto}}
 </style>
+<style>body{overflow:auto;background:#22382c}body>*>h1,main>h1,h1,h1+p{color:#f4e8c8}main>div .soft{color:#cfd6b4}.lnk{color:#f0c060}section .lnk{color:#8a4a24}</style>
 </head>
 <body>
 <main>
   <div><button class="lnk" id="lang" style="float:right"></button><h1>Собрать подарок</h1><p class="soft">Заполни, нажми «Скопировать ссылку» и отправь её. Всё личное хранится внутри самой ссылки и в этом браузере, на сайт ничего не загружается.</p></div>
   <section><h2>Письмо</h2><div class="two mt"><label>Как её называть<input class="field" id="to" maxlength="30" placeholder="Например, Солнышко"></label><label>Подпись<input class="field" id="from" maxlength="30" placeholder="Например, Твой муж"></label></div><label class="mt">Текст письма, она увидит его первым<textarea class="field" id="letter" maxlength="1500" placeholder="С Новым годом, любимая! …"></textarea></label></section>
-  <section><h2>Личные призы</h2><p class="soft">За победу в мини-игре выпадает что-то одно: монеты, вещь для острова или редкий купон. Купоны приходят строго по одному, не реже раза в восемь побед. Главные призы открываются за победы в 8 и 16 разных играх, если их два.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Добавить приз</button></section>
+  <section><h2>Личные призы</h2><p class="soft">За победу в мини-игре выпадает что-то одно: монеты, вещь для полянки или редкий купон. Купоны приходят строго по одному, не реже раза в восемь побед. Главные призы открываются за победы в 8 и 16 разных играх, если их два.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Добавить приз</button></section>
   <section><h2>Викторина «Про нас»</h2><p class="soft">Необязательно. Если вопросов нет, эта игра просто не появится. Ответы перемешаются сами.</p><div id="qs" class="mt"></div><button class="btn g" id="addq">Добавить вопрос</button></section>
 </main>
 <div id="bar"><button class="btn" id="copy">Скопировать ссылку</button><a class="btn g" id="open" target="_blank" rel="noopener" style="text-decoration:none">Проверить самому</a><span class="soft" id="len"></span><span class="soft">В пробной игре бесконечные монеты. Она хранится отдельно и не трогает прогресс по ссылке.</span></div>
 <div id="toast" role="status"></div>
 <script src="js/copy.js"></script>
+<script src="js/px.js"></script>
 <script src="js/util.js"></script><script src="js/data.js"></script><script src="js/coupons.js"></script>
 <script>
 const uid = () => Math.random().toString(36).slice(2, 7);

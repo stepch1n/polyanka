@@ -9,6 +9,7 @@
 <title>Make a gift</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/pixel.css">
 <style>
 html,body{overflow:auto;height:auto}body{background:#eaf3f7;padding:30px 20px 130px;user-select:auto;-webkit-user-select:auto}
 main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-weight:800;line-height:1.15}section{background:var(--cream);border-radius:28px;padding:24px 26px}section>h2{font-size:22px;font-weight:800;margin-bottom:4px}
@@ -19,17 +20,19 @@ main{max-width:960px;margin:auto;display:grid;gap:22px}h1{font-size:34px;font-we
 .qq{border-top:2px solid var(--line);padding:16px 0;display:grid;gap:10px}.qq:first-child{border-top:0}
 @media(max-width:760px){.two,.pz,.fs{grid-template-columns:1fr}.fs .w{grid-column:auto}}
 </style>
+<style>body{overflow:auto;background:#22382c}body>*>h1,main>h1,h1,h1+p{color:#f4e8c8}main>div .soft{color:#cfd6b4}.lnk{color:#f0c060}section .lnk{color:#8a4a24}</style>
 </head>
 <body>
 <main>
   <div><button class="lnk" id="lang" style="float:right"></button><h1>Make a gift</h1><p class="soft">Fill it in, press “Copy link” and send it. Everything personal is kept inside the link itself and in this browser, nothing is uploaded to the site.</p></div>
   <section><h2>Letter</h2><div class="two mt"><label>Who is it for<input class="field" id="to" maxlength="30" placeholder="For example, Sunshine"></label><label>Signature<input class="field" id="from" maxlength="30" placeholder="For example, Your husband"></label></div><label class="mt">The letter, it's the first thing they'll see<textarea class="field" id="letter" maxlength="1500" placeholder="Happy New Year, my love! …"></textarea></label></section>
-  <section><h2>Personal prizes</h2><p class="soft">Winning a mini-game gives one thing: coins, an item for the island or a rare coupon. Coupons come strictly one at a time, at least once in eight wins. Grand prizes open after winning 8 and 16 different games, if there are two of them.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Add a prize</button></section>
+  <section><h2>Personal prizes</h2><p class="soft">Winning a mini-game gives one thing: coins, an item for the glade or a rare coupon. Coupons come strictly one at a time, at least once in eight wins. Grand prizes open after winning 8 and 16 different games, if there are two of them.</p><div id="ps" class="mt"></div><button class="btn g" id="addp">Add a prize</button></section>
   <section><h2>“About us” quiz</h2><p class="soft">Optional. If there are no questions, this game simply won't appear. The answers get shuffled by themselves.</p><div id="qs" class="mt"></div><button class="btn g" id="addq">Add a question</button></section>
 </main>
 <div id="bar"><button class="btn" id="copy">Copy link</button><a class="btn g" id="open" target="_blank" rel="noopener" style="text-decoration:none">Try it yourself</a><span class="soft" id="len"></span><span class="soft">The trial game has endless coins. It's stored separately and doesn't touch the progress made with the link.</span></div>
 <div id="toast" role="status"></div>
 <script src="js/copy.js"></script>
+<script src="js/px.js"></script>
 <script src="js/util.js"></script><script src="js/data.js"></script><script src="js/coupons.js"></script>
 <script>
 const uid = () => Math.random().toString(36).slice(2, 7);

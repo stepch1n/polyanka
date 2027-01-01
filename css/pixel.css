@@ -68,3 +68,5 @@ kbd,#prompt kbd,#thelp kbd{background:#fbf0d2;color:#5a3621;box-shadow:0 0 0 2px
 .emoh,.emob{box-shadow:var(--cut)}
 .sheet>header .pill,.sheet>header .pill *{color:#fff3d2!important}.sheet>header .pill{background:#5a2f18!important;min-height:38px}
 .map{background:#2c5440}.soft{color:var(--soft)}
+
+.coupon{background:color-mix(in srgb,var(--cb) 30%,#e6cf9c)}
