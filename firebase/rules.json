@@ -337,6 +337,25 @@
           }
         }
       }
+    },
+    "rep": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      "$pid": {
+        ".write": "auth != null && auth.uid === 'ADMIN_UID' && !newData.exists()",
+        "$n": {
+          ".write": "$pid.length == 32 && $n.matches(/^[0-4]$/) && (!data.exists() || !newData.exists()) && newData.parent().parent().parent().child('v').child($pid).child('p').child('t').val() === now",
+          ".validate": "newData.hasChildren(['x','t'])",
+          "x": {
+            ".validate": "newData.isString() && newData.val().length < 12000"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

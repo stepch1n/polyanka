@@ -1,0 +1,32 @@
+// Сообщить о проблеме. Письмо закрыто открытой половиной ключа хозяина (adm/pk): база хранит только шифр, прочитать его может один он.
+// /rep/<игрок>/<0-4> = { x: шифр, t: когда }. Писать может игрок с аккаунтом, не больше пяти непрочитанных сразу
+const Report = window.Report = {
+  live: 0, MAX: 1000, log: [], n: 0, get can() { return !!this.live && Pair.on; },
+  err(e) { const s = String(e?.stack || e?.message || e || '').replace(/https?:\/\/[^\s)]*\/(?=[\w.-]+\.js)/g, '').replace(/#\S*/g, '').slice(0, 300); if (s && this.log.at(-1) !== s) this.log = [...this.log, s].slice(-3); },
+  ver: () => document.querySelector('script[src*="main.js"]')?.src.split('v=')[1] || '',
+  // Что уходит вместе со словами. Ни писем, ни купонов, ни ссылки здесь нет
+  info() { const p = World.pos?.(), E = window.Engine3; return { l: Acc.me.l, n: S.name, v: this.ver(), la: LANG.id, ua: navigator.userAgent.slice(0, 220), sc: `${innerWidth}×${innerHeight}@${devicePixelRatio}`, ez: window.EZ ? 1 : 0, q: E ? +E.pr.toFixed(2) : 0, at: p ? [Math.round(p.x), Math.round(p.y), Math.round(p.z)] : null, er: this.log }; },
+  async send(t) {
+    const pk = await Acc.call('GET', '/adm/pk'); if (pk.st !== 200) return pk.st || 'net'; if (!/^04[0-9a-f]{128}$/.test(pk.o || '')) return 401; const { id } = await Visit.ids(), e = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const x = Acc.hex(await crypto.subtle.exportKey('raw', e.publicKey)) + '.' + await Acc.lock(await Admin.shared(e.privateKey, pk.o), Acc.raw(JSON.stringify({ t, ...this.info() })), 'rep/' + id), proof = await Visit.proof();
+    let st = 0; for (let i = 0; i < 5; i++) { st = (await Acc.call('PATCH', '/', { ...proof, [`rep/${id}/${i}`]: { x, t: { '.sv': 'timestamp' } } })).st; if (st === 200 || !st) break; } return st === 200 ? '' : st || 'net';
+  },
+  // Аккаунт удаляют: вместе с ним уходят и его сообщения
+  async wipe() { if (!this.can) return; const { id } = await Visit.ids(), o = await Visit.proof(); for (let i = 0; i < 5; i++) o[`rep/${id}/${i}`] = null; return (await Acc.call('PATCH', '/', o)).st; },
+  open() {
+    const b = UI.sheet('Сообщить о проблеме', `<p>Что случилось и где? Пары слов хватит.</p><textarea class="field mt" rows="5" maxlength="${this.MAX}" placeholder="Например: застрял под мостом у озера">${esc(this.dr || '')}</textarea><p class="er" role="alert"></p><p class="soft">Вместе с текстом уйдут твой ник, браузер, размер окна, место на острове и последние ошибки игры. Письма и купоны не отправляются.</p><div class="row mt"><button class="btn ok">Отправить</button><button class="btn g no">Назад</button></div>`, { size: 's', id: 'rep' }), a = $('textarea', b), ok = $('.ok', b);
+    a.oninput = () => { this.dr = a.value; $('.er', b).textContent = ''; }; $('.no', b).onclick = () => UI.settings(); a.focus();
+    ok.onclick = async () => { const t = a.value.trim(); if (t.length < 3) return $('.er', b).textContent = 'Напиши хотя бы пару слов'; ok.disabled = true; $('.er', b).textContent = ''; let e; try { e = await this.send(t); } catch { e = 'net'; } if (!e) this.dr = ''; if (!b.isConnected) return; if (!e) { Sound.play('good'); UI.close(); return UI.toast('Сообщение отправлено. Спасибо, это правда помогает'); } ok.disabled = false; $('.er', b).textContent = e === 'net' ? 'Нет связи. Текст на месте, попробуй ещё раз' : 'Не получилось отправить. Если уже есть пять сообщений без ответа, нужно немного подождать'; };
+  },
+  // ---------- Со стороны хозяина ----------
+  async load() { const r = await Admin.db('GET', 'rep'); if (r.st !== 200) return null; const L = []; for (const [id, o] of Object.entries(r.o || {})) for (const [i, q] of Object.entries(o || {})) { let v = null; try { const [pk, d] = q.x.split('.'), sk = await crypto.subtle.importKey('jwk', S.adm.sk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); v = JSON.parse(new TextDecoder().decode(await Acc.unlock(await Admin.shared(sk, pk), d, 'rep/' + id))); } catch { } L.push({ p: `rep/${id}/${i}`, t: +q.t || 0, v }); } this.n = L.length; return L.sort((a, b) => b.t - a.t); },
+  async list(back) {
+    const b = UI.sheet('Сообщения игроков', '<p>Секунду…</p>', { size: 'm', id: 'replist' }), L = await this.load(); if (!b.isConnected) return; const s = v => esc(String(v ?? '')), br = u => { const m = String(u).match(/(Edg|OPR|YaBrowser|Firefox|Chrome|Version)\/([\d]+)/); return `${{ Version: 'Safari', Edg: 'Edge', OPR: 'Opera' }[m?.[1]] || m?.[1] || '?'} ${m?.[2] || ''}, ${/Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : 'Linux'}`; };
+    b.innerHTML = `${!L ? '<p>Не получилось загрузить. Попробуй чуть позже.</p>' : L.length ? L.map((q, i) => `<div class="rp"><p class="soft"><b>${q.v ? s(q.v.l) : 'Не прочитать'}</b> · ${new Date(q.t).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p><p class="tx">${q.v ? s(q.v.t) : 'Сообщение закрыто старым ключом.'}</p>${q.v ? `<details><summary>Подробности</summary><p class="soft">${s(br(q.v.ua))}, окно ${s(q.v.sc)}, версия ${s(q.v.v)}, язык ${s(q.v.la)}${q.v.ez ? ', упрощённая графика' : ''}${Array.isArray(q.v.at) ? `, место ${s(q.v.at.join(', '))}` : ''}</p>${(Array.isArray(q.v.er) ? q.v.er : []).map(e => `<pre>${s(e)}</pre>`).join('')}</details>` : ''}<button class="lnk" data-i="${i}">Разобрано, убрать</button></div>`).join('') : '<p>Новых сообщений нет.</p>'}<button class="btn g mt bk">Назад</button>`;
+    $('.bk', b).onclick = back; $$('[data-i]', b).forEach(e => e.onclick = async () => { e.disabled = true; if ((await Admin.db('DELETE', L[+e.dataset.i].p)).st === 200) this.list(back); else { e.disabled = false; UI.toast('Не получилось убрать. Попробуй ещё раз'); } });
+  },
+  // Хозяину при входе: есть ли новое
+  async hello() { if (!this.live || !Admin.on || !S.adm?.sk) return; const r = await Admin.db('GET', 'rep'); if (r.st !== 200) return; this.n = Object.values(r.o || {}).reduce((a, o) => a + Object.keys(o || {}).length, 0); if (this.n) UI.toast(`Сообщений от игроков: ${this.n}. Они в панели`); }
+};
+addEventListener('error', e => Report.err(e.error || e.message)); addEventListener('unhandledrejection', e => Report.err(e.reason));
+{ const w = setInterval(() => { if (!S?.char || !window.World?.isle || $('#nav').hidden) return; clearInterval(w); if (!Visit.on) setTimeout(() => Report.hello().catch(() => {}), 6000); }, 2000); }

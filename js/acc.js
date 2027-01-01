@@ -181,7 +181,7 @@ const Acc = {
         await this.push(); const n = await this.move(key, m.id, m.l, f.nw.value, this.me.s); if (n.e) return no(n.e === 'same' ? 'Это тот же самый пароль' : n.e === 'lost' ? 'Нужно войти ещё раз' : this.say(n.e)); old = n.ok;
         this.me = { ...this.me, id: n.a, s: n.s, np: undefined, wk: undefined }; Visit._pid = 0;
       }
-      if (del) { await Friends.wipe().catch(() => {}); if (Visit.mode) await Visit.hide().catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); } // открытая копия острова и связь с парой
+      if (del) { await Friends.wipe().catch(() => {}); if (Visit.mode) await Visit.hide().catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); await Report.wipe().catch(() => {}); } // открытая копия острова и связь с парой
       if (del) { await Rec.drop(key); const r = await this.call('DELETE', m.id); if (r.st !== 200) return no(this.say('net')); if (m.n) await this.call('DELETE', '/na/' + encodeURIComponent(this.nk(m.n))); }
       if (del) { const g = await Goog.at(key).catch(() => null); if (g?.a) { await Goog.drop(g); await Goog.del(key); } await this.wipe(); this.leave('Аккаунт удалён'); } else { UI.toast(old ? 'Пароль изменён' : 'Пароль изменён, но прежний пока тоже подходит: связь прервалась'); this.open(); }
     };
