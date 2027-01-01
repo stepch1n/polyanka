@@ -49,7 +49,7 @@ const Visit = {
     this.lone = Date.now(); setTimeout(sync, 5000); setInterval(sync, 20000); this.sync = sync; setTimeout(() => this.prize(), 9000); setTimeout(() => this.ship(), 30000); setInterval(() => this.ship(), 240000);
   },
   info(h) { return { n: S.name || 'Друг', c: S.char, w: S.wear, h: h ? 1 : 0 }; },
-  join(id, h) { this.lone = Date.now(); this.R = Live.join('v' + id, { info: this.info(h), gap: 300, me: () => { const q = World.pos(), a = World.hero; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2), +(a?.a || 0).toFixed(2), a?.sit ? 1 : a?.air ? 2 : 0, this.em || 0]; }, see: (k, i, p) => Crowd.see(k, i && this.who(i), p), leave: k => Crowd.drop(k) }); },
+  join(id, h) { this.lone = Date.now(); this.R = Live.join('v' + id, { info: this.info(h), gap: 300, fast: 150, me: () => { const q = World.pos(), a = World.hero; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2), +(a?.a || 0).toFixed(2), a?.sit ? 1 : a?.air ? 2 : 0, this.em || 0]; }, see: (k, i, p) => Crowd.see(k, i && this.who(i), p), leave: k => Crowd.drop(k) }); },
   async guest() {
     const v = this.on; Medal.went(v.id); this.join(v.id, 0); v.t0 = Date.now(); this.ids().then(({ id }) => Acc.call('PUT', `/e/${v.id}/${id}`, { '.sv': 'timestamp' }));
     const b = this.bar = el('<div id="visit"></div>'); document.body.append(b); this.paint(); this._iv = setInterval(() => this.paint(), 1000); UI.toast(`Ты в гостях: ${v.n}`);
