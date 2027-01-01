@@ -160,7 +160,6 @@
 "Очаг":"Hearth",
 "Открыть":"Open",
 "Озеро":"Lake",
-"Ник":"Nickname",
 "${0} место":"place ${0}",
 "Серебряный":"Silver",
 "жетон":"badge",
@@ -746,7 +745,6 @@
 "Победи трёх стражей в любом порядке. Осталось: ${0}":"Beat the three guardians in any order. Left: ${0}",
 "Врата открыты: северо-восточный ход из Сердцевины":"The gate is open: take the north-east path from the Heartwood",
 "Впереди Терновый Король":"The Thorn King lies ahead",
-"<p>Никто ни разу не упал: +100 монет</p>":"<p>Nobody fell even once: +100 coins</p>",
 "Записка":"Note",
 "Убрать":"Remove",
 "Крыша течёт, дверь скрипит, зато своя":"The roof leaks and the door creaks, but it is yours",
@@ -1315,4 +1313,5 @@
 "Возвращает здоровье":"Restores health",
 "Лечит себя, усыпляет врагов и зовёт на помощь деревья":"Heals, puts enemies to sleep and calls trees for help",
 "<div id=\"dun\"><div class=\"dbs\" hidden><b></b><div class=\"bar\"><i></i></div><small></small></div><div class=\"drn\" hidden></div><div class=\"dmm\"><canvas width=\"360\" height=\"360\"></canvas><div><button data-o=\"map\">${0}Карта<kbd>M</kbd></button><button data-o=\"aim\"></button></div></div><div class=\"dbot\"><div class=\"dhr\">${1}</div><div class=\"dxp\"><b></b><i></i><small></small></div><div class=\"dpt\" hidden><button data-q=\"k\"><b></b><span></span><kbd>K</kbd></button><button data-q=\"y\">${2}Автопрокачка<kbd>Y</kbd></button></div><div class=\"dsk\">${3}${4}${5}${6}${7}${8}</div></div><div id=\"dnum\"></div><div id=\"dfl\"></div><button class=\"btn dbk\" hidden>Вернуться к костру</button></div>":"<div id=\"dun\"><div class=\"dbs\" hidden><b></b><div class=\"bar\"><i></i></div><small></small></div><div class=\"drn\" hidden></div><div class=\"dmm\"><canvas width=\"360\" height=\"360\"></canvas><div><button data-o=\"map\">${0}Map<kbd>M</kbd></button><button data-o=\"aim\"></button></div></div><div class=\"dbot\"><div class=\"dhr\">${1}</div><div class=\"dxp\"><b></b><i></i><small></small></div><div class=\"dpt\" hidden><button data-q=\"k\"><b></b><span></span><kbd>K</kbd></button><button data-q=\"y\">${2}Auto skills<kbd>Y</kbd></button></div><div class=\"dsk\">${3}${4}${5}${6}${7}${8}</div></div><div id=\"dnum\"></div><div id=\"dfl\"></div><button class=\"btn dbk\" hidden>Back to the campfire</button></div>",
-"<small>Запомни порядок и коснись камней</small>":"<small>Remember the order and touch the stones</small>"}
+"<small>Запомни порядок и коснись камней</small>":"<small>Remember the order and touch the stones</small>",
+"<p>Ни одного падения: +100 монет</p>":"<p>Not a single fall: +100 coins</p>"}
