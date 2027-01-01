@@ -23,7 +23,7 @@ const MEDALS = [
   ['c10', 'Keen ear', 'Collect 10 bells', 1, 'chime', 10, () => cnt('ch')],
   ['call', 'Full chime', 'Collect every bell', 3, 'chime', () => World.isle?.chimes.length || 48, () => cnt('ch')],
   ['pk', 'Above it all', 'Finish every parkour', 3, 'flagpost', Object.keys(PARKOUR).length, () => cnt('pk')],
-  ['bon', 'Keeper of the fire', 'Light every bonfire', 2, 'item:swordfire', FIRES.length, () => cnt('bon')],
+  ['bon', 'Kind lamplighter', 'Light every bonfire', 2, 'item:swordfire', FIRES.length, () => cnt('bon')],
   ['sec', 'Keeper of secrets', 'Uncover every island secret', 3, 'item:owlstat', SECRETS.length, () => cnt('sec')],
   ['won', 'Wonders of the world', 'Build every wonder', 3, 'ferris', WONDERS.length, () => WONDERS.filter(w => isl('won')[w[0]]).length],
   ['p30', 'Cosy home', 'Place 30 items on the island', 0, 'item:bench', 30, () => S.placed.length],

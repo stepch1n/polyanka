@@ -19,7 +19,7 @@ const LOOKS = [
   ['pirate', 'Капитан облачных морей', ['piratehat', 'stripes', 'eyepatch', 'seaboots'], 'spark', '#ffd05a', 'Блеск пиратского золота'],
   ['berry', 'Клубничка', ['berryhat', 'berrydress', 'lollipop', 'sneakers'], 'heart', '#ff5f75', 'Ягодное настроение'],
   ['sleepy', 'Сонное царство', ['nightcap', 'pajama', 'teddy', 'bunnyshoes'], 'zed', '#dfe4ff', 'Сны ходят по пятам'],
-  ['forest', 'Лесной дух', ['mushcap', 'leafdress', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Листья не отстают'],
+  ['forest', 'Грибное лето', ['mushcap', 'leafdress', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Листья не отстают'],
   ['skate', 'Зимняя прогулка', ['earmuffs', 'puffer', 'cocoa', 'iceskates'], 'flake', '#ffffff', 'Лёгкий снегопад'],
   ['angel', 'Ангел-хранитель', ['halo', 'heartshirt', 'angelwings', 'pearls'], 'dot', '#fff3c0', 'Тёплое сияние']
 ];

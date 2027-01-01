@@ -9,10 +9,10 @@ page('cave', 'Рыбы подземного озера', 'm:fi_almaz', fishes('c
 page('fall', 'Рыбы осенней речки', 'm:fi_losos', fishes('fall'), [200, ['leafarch']], { w: 'Речка на осеннем островке' });
 page('sweet', 'Рыбы лимонадной заводи', 'm:fi_karam', fishes('sweet'), [200, ['candyseat']], { w: 'Заводь на конфетном островке' });
 page('sf', 'Снежинки великана', 'm:p_snowflake', finds('sf', 'm:p_snowflake'), [150, ['snowglobe']], { w: 'Вылазка на гору с Усачом' });
-page('lf', 'Лесовички', 'm:p_leafling', finds('lf', 'm:p_leafling'), [150, ['leshouse']], { w: 'Вылазка в ночной лес с Феей Лулу-лу' });
-page('sh', 'Ракушки глубины', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'Вылазка к кораблю с Паромщицей' });
+page('lf', 'Желудята', 'm:p_leafling', finds('lf', i => 'm:p_lf' + (i + 1)), [150, ['leshouse']], { w: 'Вылазка в ночной лес с Мерцалкой' });
+page('sh', 'Ракушки глубины', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'Вылазка к кораблю с Капитаном Волной' });
 page('cr', 'Поющие нотки', 'm:p_crysnote', finds('cr', 'm:p_crysnote'), [150, ['crysgeode']], { w: 'Спрятаны в грибной пещере' });
-page('cu', 'Сокровища шахты', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Кубические блоки в глубине пещеры' });
+page('cu', 'Камешки самоцветной жилы', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Самоцветные камни в глубине пещеры' });
 page('li', 'Осенние листья', 'm:p_li1', finds('li', i => 'm:p_li' + (i + 1)), [150, ['pumphouse']], { w: 'На осеннем островке' });
 page('sw', 'Забытые конфеты', 'm:p_sw1', finds('sw', i => 'm:p_sw' + (i + 1)), [150, ['lollitree']], { w: 'На конфетном островке' });
 page('pl', 'Особый жемчуг', 'm:p_pl2', finds('pl', i => 'm:p_pl' + (i + 1)), [200, ['pearlbed']], { w: 'В ракушках жемчужного рифа' });

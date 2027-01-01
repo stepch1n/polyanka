@@ -17,7 +17,7 @@ const LOOKS = [
   ['pirate', 'Captain of the cloud seas', ['piratehat', 'stripes', 'eyepatch', 'seaboots'], 'spark', '#ffd05a', 'The glitter of pirate gold'],
   ['berry', 'Little strawberry', ['berryhat', 'berrydress', 'lollipop', 'sneakers'], 'heart', '#ff5f75', 'A berry good mood'],
   ['sleepy', 'Dreamland', ['nightcap', 'pajama', 'teddy', 'bunnyshoes'], 'zed', '#dfe4ff', 'Dreams follow close behind'],
-  ['forest', 'Forest spirit', ['mushcap', 'leafdress', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Leaves keep up with you'],
+  ['forest', 'Mushroom summer', ['mushcap', 'leafdress', 'handlamp', 'backpack'], 'leaf', '#a8e07a', 'Leaves keep up with you'],
   ['skate', 'Winter walk', ['earmuffs', 'puffer', 'cocoa', 'iceskates'], 'flake', '#ffffff', 'Light snowfall'],
   ['angel', 'Guardian angel', ['halo', 'heartshirt', 'angelwings', 'pearls'], 'dot', '#fff3c0', 'A warm glow']
 ];

@@ -15,6 +15,7 @@ import './fish3.js';
 import './models5.js';
 import './models6.js';
 import './models8.js';
+import './models9.js';
 import './badger.js';
 import './elder.js';
 import './paid.js';

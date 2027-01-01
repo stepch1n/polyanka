@@ -8,10 +8,10 @@ page('cave', 'Fish of the underground lake', 'm:fi_almaz', fishes('cave'), [250,
 page('fall', 'Fish of the autumn river', 'm:fi_losos', fishes('fall'), [200, ['leafarch']], { w: 'The river on the autumn isle' });
 page('sweet', 'Fish of the lemonade cove', 'm:fi_karam', fishes('sweet'), [200, ['candyseat']], { w: 'The cove on the candy isle' });
 page('sf', 'Giant\'s snowflakes', 'm:p_snowflake', finds('sf', 'm:p_snowflake'), [150, ['snowglobe']], { w: 'The mountain trip with Whiskers' });
-page('lf', 'Woodlings', 'm:p_leafling', finds('lf', 'm:p_leafling'), [150, ['leshouse']], { w: 'The night forest trip with Fairy Lulu-loo' });
-page('sh', 'Shells of the deep', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'The shipwreck trip with the Ferrywoman' });
+page('lf', 'Acornlings', 'm:p_leafling', finds('lf', i => 'm:p_lf' + (i + 1)), [150, ['leshouse']], { w: 'The night forest trip with Glimmer' });
+page('sh', 'Shells of the deep', 'm:p_spiral', finds('sh', 'm:p_spiral'), [150, ['shellcrown']], { w: 'The trip to the ship with Captain Wave' });
 page('cr', 'Singing notes', 'm:p_crysnote', finds('cr', 'm:p_crysnote'), [150, ['crysgeode']], { w: 'Hidden in the mushroom cave' });
-page('cu', 'Mine treasures', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Cube blocks deep in the cave' });
+page('cu', 'Stones of the gem vein', 'm:p_cu5', finds('cu', i => 'm:p_cu' + (i + 1)), [150, ['cubehouse']], { w: 'Gem stones deep in the cave' });
 page('li', 'Autumn leaves', 'm:p_li1', finds('li', i => 'm:p_li' + (i + 1)), [150, ['pumphouse']], { w: 'On the autumn isle' });
 page('sw', 'Forgotten candies', 'm:p_sw1', finds('sw', i => 'm:p_sw' + (i + 1)), [150, ['lollitree']], { w: 'On the candy isle' });
 page('pl', 'Special pearls', 'm:p_pl2', finds('pl', i => 'm:p_pl' + (i + 1)), [200, ['pearlbed']], { w: 'In the shells of the pearl reef' });

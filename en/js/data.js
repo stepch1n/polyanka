@@ -40,12 +40,12 @@ const CLOTHES = {
   hoodie: {n:'Cosy hoodie',s:"body",p:60},
   tutu: {n:'Ballerina tutu',s:"body",p:90},
   cape: {n:'Hero\'s cape',s:"body",p:85},
-  eyecrown: {n:'Scarlet crown with an eye',s:"hat",p:130,say:'Flock, it\'s cuddle time!'},
-  strawhat: {n:'Ferrywoman\'s hat',s:"hat",p:90,say:'All aboard, cuddles are on schedule!'},
-  fairyhat: {n:'Forest fairy\'s hat',s:"hat",p:110,say:'Pix, go! Everything shall be huge!'},
-  mustache: {n:'Northern strongman\'s moustache',s:"face",p:55,say:'Stand behind me! The heart is the strongest muscle!'},
-  tears: {n:'Crybaby\'s tears',s:"face",p:40,say:'These aren\'t tears, they\'re ammo!'},
-  sunarmor: {n:'Sunny armour',s:"body",p:120,say:'Praise the sun! \\[T]/'}
+  eyecrown: {n:'Dandelion wreath',s:"hat",p:130,say:'Poof! Wish made!'},
+  strawhat: {n:'Captain Wave\'s sailor cap',s:"hat",p:90,say:'Full speed ahead! Clouds dead ahead!'},
+  fairyhat: {n:'Bluebell hat',s:"hat",p:110,say:'Ding! Today I\'m a flower!'},
+  mustache: {n:'Knitted moustache',s:"face",p:55,say:'Scratchy, but warm!'},
+  tears: {n:'Sleepy bubble',s:"face",p:40,say:'I\'m not asleep… zzz…'},
+  sunarmor: {n:'Lamplighter\'s jacket',s:"body",p:120,say:'Getting dark? Let me fix that!'}
 };
 const SLOTS = {hat:'Hats',face:'Face',neck:'Neck',body:'Outfits'};
 const CATS = {house:["🏡",'Houses'],furn:["🛋️",'Furniture'],nature:["🌳",'Nature'],decor:["🏮",'Decor'],pet:["🐾",'Pets']};
@@ -124,16 +124,16 @@ const ITEMS = {
   turtle: {n:'Turtle',cat:"pet",p:70,w:100,h:90,pet:1,say:'Take it slow…'},
   owl: {n:'Owlet',cat:"pet",p:95,w:100,h:90,pet:1,say:'Hoo!'},
   deer: {n:'Fawn',cat:"pet",p:130,w:100,h:90,pet:1,say:'Happy New Year!'},
-  swordfire: {n:'Sword bonfire',cat:"decor",p:120,w:120,h:160,line:'Bonfire lit. Time to rest',snd:"magic"},
-  soullantern: {n:'Lantern of lost souls',cat:"decor",p:95,w:90,h:140,line:'Grab the lantern!',snd:"magic"},
-  ward: {n:'Totem of sight',cat:"decor",p:60,w:70,h:130,line:'The meadow is under watch!'},
-  bluedice: {n:'Blue lucky die',cat:"decor",p:85,w:90,h:100,line:'Shall we reroll fate?',snd:"coin"},
-  goldchest: {n:'Golden chest from the basement',cat:"decor",p:100,w:130,h:110,line:'Needs a key… or a hug',snd:"coin"},
-  ferry: {n:'Ferrywoman\'s boat',cat:"house",p:340,w:320,h:260,line:'Smooth sailing, my dear',snd:"magic"},
-  sunstatue: {n:'Sun altar',cat:"decor",p:130,w:130,h:170,line:'Praise the sun!',snd:"magic"},
-  bookcat: {n:'Cat on a magic book',cat:"pet",p:150,w:100,h:90,pet:1,say:'You and me, together!'},
-  fluff: {n:'Snowy fluffball',cat:"pet",p:110,w:100,h:90,pet:1,say:'A cookie?'},
-  daffodil: {n:'White ferry cat',cat:"pet",p:110,w:100,h:90,pet:1,say:'Purr. Shall we sail?'},
-  crownlamb: {n:'Lamb with a scarlet crown',cat:"pet",p:150,w:100,h:90,pet:1,say:'Join the cult of cosy!'}
+  swordfire: {n:'Campfire with a teapot',cat:"decor",p:120,w:120,h:160,line:'Tea is almost ready',snd:"magic"},
+  soullantern: {n:'Jar of fireflies',cat:"decor",p:95,w:90,h:140,line:'The fireflies wave their wings',snd:"magic"},
+  ward: {n:'Owl beacon',cat:"decor",p:60,w:70,h:130,line:'Hoo. I see everything!'},
+  bluedice: {n:'Lucky spinning top',cat:"decor",p:85,w:90,h:100,line:'Round and round it goes!',snd:"coin"},
+  goldchest: {n:'Jam chest',cat:"decor",p:100,w:130,h:110,line:'Raspberry, apricot and some other kind',snd:"coin"},
+  ferry: {n:'Captain Wave\'s boat',cat:"house",p:340,w:320,h:260,line:'Toot-toot! Clouds ahead!',snd:"magic"},
+  sunstatue: {n:'Sunny alarm clock',cat:"decor",p:130,w:130,h:170,line:'Ring-ring! Time for a hug!',snd:"magic"},
+  bookcat: {n:'Cat in a cocoa cup',cat:"pet",p:150,w:100,h:90,pet:1,say:'Meow. Don\'t let it get cold!'},
+  fluff: {n:'Snowpuff',cat:"pet",p:110,w:100,h:90,pet:1,say:'Don\'t lose your mittens!'},
+  daffodil: {n:'Cabin cat',cat:"pet",p:110,w:100,h:90,pet:1,say:'Purr. Shall we sail?'},
+  crownlamb: {n:'Sleepy sheep',cat:"pet",p:150,w:100,h:90,pet:1,say:'Shh, it\'s quiet hour…'}
 };
 const thing = id => ITEMS[id] || CLOTHES[id];

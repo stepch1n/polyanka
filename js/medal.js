@@ -26,7 +26,7 @@ const MEDALS = [
   ['c10', 'Тонкий слух', 'Собрать 10 колокольчиков', 1, 'chime', 10, () => cnt('ch')],
   ['call', 'Весь перезвон', 'Собрать все колокольчики', 3, 'chime', () => World.isle?.chimes.length || 48, () => cnt('ch')],
   ['pk', 'Выше всех', 'Пройти все паркуры', 3, 'flagpost', Object.keys(PARKOUR).length, () => cnt('pk')],
-  ['bon', 'Хранитель огня', 'Зажечь все костры', 2, 'item:swordfire', FIRES.length, () => cnt('bon')],
+  ['bon', 'Добрый фонарщик', 'Зажечь все костры', 2, 'item:swordfire', FIRES.length, () => cnt('bon')],
   ['sec', 'Хранитель тайн', 'Раскрыть все тайны острова', 3, 'item:owlstat', SECRETS.length, () => cnt('sec')],
   ['won', 'Чудеса света', 'Построить все чудеса', 3, 'ferris', WONDERS.length, () => WONDERS.filter(w => isl('won')[w[0]]).length],
   ['p30', 'Уютный дом', 'Поставить на острове 30 вещей', 0, 'item:bench', 30, () => S.placed.length],
