@@ -81,7 +81,7 @@ const Acc = {
     const hi = sessionStorage.getItem('polyanka-hi'); if (hi) { sessionStorage.removeItem('polyanka-hi'); setTimeout(() => UI.toast(hi), 600); }
     if (m && !this.need) {
       this.touch(3000); setInterval(() => this.ask(), 2500); this.naming(); if (m.wk) setTimeout(() => UI.toast('Твой пароль легко подобрать, а ник теперь видят другие игроки. Смени пароль: «Настройки», «Аккаунт»'), 9000); this.call('PUT', m.id + '/i', { l: m.l, t: { '.sv': 'timestamp' } });
-      const give = () => { if (!S.char || this.clash || Keep.off) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`Тебе подарили монеты: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start(); Visit.start();
+      const give = () => { if (!S.char || this.clash || Keep.off) return; let n = 0; for (const [k, v] of Object.entries(this.gifts || {}).sort()) if (+k > (S.gc || 0) && +v > 0) { n += +v; S.gc = +k; } this.gifts = null; if (n) { S.coins += n; save(); UI.hud(); UI.toast(`Тебе подарили монеты: ${n}`); } }; setTimeout(give, 2500); setTimeout(() => Admin.share().catch(() => {}), 6000); setInterval(() => Admin.share().catch(() => {}), 120000); Pair.start(); Visit.start(); Friends.start();
     }
     addEventListener('online', () => this.touch(500)); addEventListener('pagehide', () => this.push()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.push(); });
   },
@@ -163,7 +163,7 @@ const Acc = {
         const g = await Goog.at(key).catch(() => 'net'); if (g === 'net' || g && !await Goog.set(key, n.a, 0, g)) { await this.call('DELETE', n.a); return no(this.say('net')); } // вход через Google ведёт на новый адрес
         this.me = { ...this.me, id: n.a, s, np: undefined, wk: undefined }; Visit._pid = 0;
       }
-      if (del) { if (S.open) await Visit.hide().catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); } // открытая копия острова и связь с парой
+      if (del) { await Friends.wipe().catch(() => {}); if (Visit.mode) await Visit.hide().catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); } // открытая копия острова и связь с парой
       const r = await this.call('DELETE', m.id); if (r.st === 200) { if (!del && m.n) await this.claim(m.n); else if (del && m.n) await this.call('DELETE', '/na/' + encodeURIComponent(this.nk(m.n))); } if (r.st !== 200 && del) return no(this.say('net'));
       if (del) { const g = await Goog.at(key).catch(() => null); if (g?.a) { await Goog.drop(g); await Goog.del(key); } await this.wipe(); this.leave('Аккаунт удалён'); } else { UI.toast(r.st === 200 ? 'Пароль изменён' : 'Пароль изменён, но прежний пока тоже подходит: связь прервалась'); this.open(); }
     };

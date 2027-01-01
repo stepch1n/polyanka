@@ -300,6 +300,43 @@
           ".validate": "newData.val() === now"
         }
       }
+    },
+    "np": {
+      "$l": {
+        ".read": true,
+        "$n": {
+          ".write": "(auth != null && auth.uid === 'ADMIN_UID' && !newData.exists()) || (newData.isString() && newData.val().length == 32 && $n.toLowerCase() === $l && newData.parent().parent().parent().child('v').child(newData.val()).child('p').child('t').val() === now && newData.parent().parent().parent().child('u').child(newData.parent().parent().parent().child('v').child(newData.val()).child('p').child('a').val()).child('n').val() === $n)",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "fr": {
+      "$to": {
+        ".read": "query.orderByKey && query.startAt === '!' + root.child('v').child($to).child('p').child('k').val()",
+        ".write": "auth != null && auth.uid === 'ADMIN_UID' && !newData.exists()",
+        "$me": {
+          ".write": "$to.length == 32 && $me.length == 32 && $to !== $me && (newData.parent().parent().parent().child('v').child($me).child('p').child('t').val() === now || (!newData.exists() && newData.parent().parent().parent().child('v').child($to).child('p').child('t').val() === now))",
+          ".validate": "newData.hasChildren(['n','s','t'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val() === newData.parent().parent().parent().parent().child('u').child(newData.parent().parent().parent().parent().child('v').child($me).child('p').child('a').val()).child('n').val()"
+          },
+          "s": {
+            ".validate": "newData.val() === 1 || newData.val() === 2"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "i": {
+            ".validate": "newData.isString() && newData.val().length < 200"
+          },
+          "g": {
+            ".validate": "newData.isString() && newData.val().length < 120"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
