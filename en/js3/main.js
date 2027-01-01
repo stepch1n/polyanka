@@ -12,6 +12,8 @@ import './clothes.js';
 import './fish3.js';
 import './models5.js';
 import './models6.js';
+import './house-look.js';
+import './home-in.js';
 import './trip.js';
 import './trip-mount.js';
 import './trip-wood.js';

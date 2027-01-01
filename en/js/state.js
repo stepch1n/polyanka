@@ -24,7 +24,7 @@ async function loadAll() {
 }
 const LVN = 30, lvDone = id => Math.min(LVN, S.lv?.[id] ?? Math.min(S.wins[id] || 0, 9)), level = id => Math.min(LVN, lvDone(id) + 1);
 const wonGames = () => GAME_LIST.filter(g => S.wins[g[0]]).length;
-const placedCount = id => S.placed.filter(p => p.id === id).length;
+const placedCount = id => S.placed.filter(p => p.id === id).length + (window.Home?.count(id) || 0); 
 const freeCount = id => (S.inv[id] || 0);
 const ownsAny = id => CLOTHES[id] ? S.closet.includes(id) : freeCount(id) + placedCount(id) > 0;
 function gain(id) { if (CLOTHES[id]) { if (!S.closet.includes(id)) S.closet.push(id); } else S.inv[id] = (S.inv[id] || 0) + 1; }
