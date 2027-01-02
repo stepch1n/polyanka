@@ -1,13 +1,15 @@
 const fx = (s, k, i = 0) => s.fx.filter(f => f.k === k)[i], up = (n, d, f) => ({ n, d, f });
 const A = (n, d, cd, f, ...u) => ({ n, d, cd, fx: f, u });
 export const CLS = {
-  bow: { n: 'Archer', hp: 128, sp: 5.9, rg: 12, pw: 1, d: 'Shoots from afar, sets traps and slips away from danger', hard: 1 },
-  mage: { n: 'Mage', hp: 132, sp: 5.6, rg: 10.5, pw: 1, d: 'Blasts crowds, freezes enemies and pulls them together', hard: 3 },
+  bow: { n: 'Archer', hp: 136, sp: 5.9, rg: 12, pw: 1, d: 'Shoots from afar, sets traps and slips away from danger', hard: 1 },
+  mage: { n: 'Mage', hp: 140, sp: 5.6, rg: 10.5, pw: 1, d: 'Blasts crowds, freezes enemies and pulls them together', hard: 3 },
   tank: { n: 'Tank', hp: 165, sp: 5.7, rg: 2.9, arm: .15, pw: .74, d: 'Takes the hits and covers a friend', hard: 1 },
   war: { n: 'Warrior', hp: 136, sp: 6, rg: 2.8, arm: .1, pw: 1, d: 'Charges into the crowd and cuts everyone down', hard: 2 },
-  heal: { n: 'Healer', hp: 116, sp: 5.7, rg: 11, pw: .9, d: 'Heals you both, puts enemies to sleep and calls trees to help', hard: 2 }
+  heal: { n: 'Healer', hp: 116, sp: 5.7, rg: 11, pw: .9, d: 'Heals you both, puts enemies to sleep and calls trees to help', hard: 2 },
+  call: { n: 'Summoner', hp: 122, sp: 5.7, rg: 10.5, pw: 1.05, d: 'Calls forest spirits that fight instead', hard: 2 },
+  bard: { n: 'Bard', hp: 128, sp: 5.9, rg: 7.5, pw: .92, d: 'Strikes with music and makes both of you stronger with songs', hard: 2 }
 };
-export const ATTACK = { bow: ['Arrow', 'A quick shot', .45], mage: ['Spark', 'A small burst', .6], tank: ['Hammer', 'A wide swing', .7], war: ['Blade', 'Three hits in a row, the third is the strongest', .42], heal: ['Firefly', 'Follows an enemy and heals whoever needs it most', .55] };
+export const ATTACK = { bow: ['Arrow', 'A quick shot', .45], mage: ['Spark', 'A small burst', .6], tank: ['Hammer', 'A wide swing', .7], war: ['Blade', 'Three hits in a row, the third is the strongest', .42], heal: ['Firefly', 'Follows an enemy and heals whoever needs it most', .55], call: ['Spirit pointer', 'A spirit flies at an enemy and all helpers rush it', .58], bard: ['Note', 'Flies through enemies, every fourth one rings as a chord around you', .5] };
 export const SKILL = {
   bow: [
     A('Fan', 'Five arrows at once', 6, [{ k: 'bolt', n: 5, w: .17, d: 11, v: 22, life: .5, vis: 'arrow' }], up('Wide Fan', 'Two more arrows', s => { s.fx[0].n = 7; }), up('Barbs', 'Wounded enemies lose health for 4 more seconds', s => { s.fx[0].dot = 5; })),
@@ -63,6 +65,28 @@ export const SKILL = {
     A('Dawn', 'Lots of health for both, lifts the fallen, and your hits grow stronger', 32, [{ k: 'give', h: 62 }, { k: 'share', h: 62, r: 99, rise: 1, dm: 6 }, { k: 'buff', id: 'rage', T: 6, dm: .25 }], up('Long Dawn', 'The strength lasts longer', s => { s.fx[2].T = 10; s.fx[1].dm = 10; }), up('Clear Sky', 'Also stuns everyone around', s => { s.fx.push({ k: 'nova', r: 7, d: 40, stun: 1.8, c: '#fff0b8' }); })),
     A('Firefly Dance', 'They circle you for 7 seconds, striking and healing', 30, [{ k: 'zone', at: 'self', fol: 1, r: 4.6, T: 7, n: 14, d: 13, h: 1.6, vis: 'flies' }], up('Wide Dance', 'They fly wider and longer', s => { Object.assign(s.fx[0], { r: 5.8, T: 9, n: 18 }); }), up('Bright Fireflies', 'They hit 40% harder', s => { s.fx[0].d *= 1.4; })),
     A('Guardian Tree', 'A tree grows, distracts enemies and strikes them', 34, [{ k: 'pet', T: 15, rate: 1.1, d: 24, rg: 4, big: 1, taunt: 1, vis: 'tree' }], up('Old Tree', 'Hits half again as hard', s => { s.fx[0].d *= 1.5; }), up('Shady Crown', 'You heal near it', s => { s.fx[0].h = 4; s.fx[0].hr = 5; }))
+  ],
+  call: [
+    A('Sprouts', 'Two sprouts pop out of the ground and run to bite enemies', 10, [{ k: 'call', vis: 'sprout', cnt: 2, T: 14, rate: 1, d: 5.5, rg: 1.1, sp: 6.2 }], up('Third sprout', 'Now there are three', s => { s.fx[0].cnt = 3; }), up('Nettle teeth', 'Bitten enemies keep losing health', s => { s.fx[0].dot = 5; })),
+    A('Swarm', 'Five angry lights find enemies on their own', 6, [{ k: 'bolt', n: 5, w: .5, d: 9.5, v: 13, life: 1.1, home: 1, vis: 'mote' }], up('Big swarm', 'Eight lights', s => { s.fx[0].n = 8; s.fx[0].w = .4; }), up('Sticky light', 'Enemies hit can barely walk', s => { s.fx[0].slow = 1; })),
+    A('Ember fox', 'A quick spirit leaps from enemy to enemy', 14, [{ k: 'call', vis: 'fox', cnt: 1, T: 13, rate: .8, d: 12, rg: 1.4, sp: 9 }], up('Hot tail', 'A bitten enemy burns', s => { s.fx[0].dot = 8; }), up('Surprise leap', 'Every bite stuns briefly', s => { s.fx[0].stun = .45; })),
+    A('Scarecrow', 'You hop back and leave a scarecrow in your place. Enemies hit it, then it bursts', 10, [{ k: 'pet', vis: 'doll', T: 4, rate: 9, d: 0, rg: 6, taunt: 1, big: 1, end: { r: 3.4, d: 30 } }, { k: 'dash', dir: 'back', len: 5, t: .28, inv: 1 }], up('Full of pinecones', 'Bursts wider and harder', s => { s.fx[0].end = { r: 4.6, d: 52 }; }), up('Sturdy scarecrow', 'Stands longer and is ready sooner', s => { s.fx[0].T = 6; s.cd = 7.5; })),
+    A('Stone guard', 'A slow spirit draws enemies and hits everyone near it', 17, [{ k: 'call', vis: 'guard', cnt: 1, T: 13, rate: 1.4, d: 11, rg: 2.4, sp: 4.6, taunt: 1, big: 1, slow: 1 }], up('Heavy step', 'Every blow stuns', s => { s.fx[0].stun = .6; }), up('One for two', 'Shields you and your friend when it appears', s => { s.fx.push({ k: 'give', sh: 34 }, { k: 'share', sh: 34, r: 99 }); })),
+    A('Shared breath', 'A shield for you and your friend. For seven seconds spirit hits heal you', 12, [{ k: 'give', sh: 28 }, { k: 'share', sh: 20, r: 12 }, { k: 'buff', id: 'bond', T: 7, pl: 1.6 }], up('Deep breath', 'Restores health at once', s => { s.fx[0].h = 22; }), up('Lively spirits', 'While it lasts, spirits strike more often', s => { s.fx[2].pas = .35; })),
+    A('Ancient deer', 'A huge spirit sweeps everyone in front with its antlers', 34, [{ k: 'call', vis: 'deer', cnt: 1, T: 15, rate: 1.3, d: 27, rg: 2.8, sp: 7.5, big: 1, push: .8 }], up('Blooming antlers', 'You heal near the deer', s => { s.fx[0].h = 4; s.fx[0].hr = 5; }), up('Thunder hooves', 'Hits half again as hard', s => { s.fx[0].d *= 1.5; })),
+    A('Call of the forest', 'Six sprouts come running from all sides', 32, [{ k: 'call', vis: 'sprout', cnt: 6, T: 12, rate: 1, d: 5.5, rg: 1.1, sp: 6.8 }], up('The whole forest', 'Eight come running', s => { s.fx[0].cnt = 8; }), up('Parting gift', 'Sprouts burst when they leave', s => { s.fx[0].end = { r: 2.4, d: 22 }; })),
+    A('Spirit dance', 'For eight seconds all spirits are faster and fiercer. If there are none, two will come', 28, [{ k: 'buff', id: 'herd', T: 8, pas: .7, pdm: .4 }, { k: 'call', vis: 'sprout', cnt: 2, T: 12, rate: 1, d: 5.5, rg: 1.1, sp: 6.2 }, { k: 'nova', r: 5, d: 30, c: '#b8ffe0' }], up('Till dawn', 'Lasts four seconds longer', s => { s.fx[0].T = 12; }), up('Dance together', 'You hit harder and run faster too', s => { s.fx[0].dm = .3; s.fx[0].ms = .18; }))
+  ],
+  bard: [
+    A('Loud chord', 'Sound hits everyone in front of you and knocks them back', 6, [{ k: 'arc', r: 6, w: .8, d: 34, push: 1.5, vis: 'sound' }], up('Echo', 'Another wave of sound follows', s => { s.fx.push({ k: 'bolt', n: 1, d: 22, v: 12, life: .8, r: 1.4, pi: 1, vis: 'echo' }); }), up('Sour note', 'Enemies cover their ears and freeze', s => { s.fx[0].stun = 1; })),
+    A('Bouncing note', 'Bounces between five enemies', 7, [{ k: 'bolt', n: 1, d: 24, v: 20, life: .55, ch: 4, chk: .9, vis: 'note2' }], up('Skip and hop', 'Reaches seven enemies', s => { s.fx[0].ch = 6; }), up('Catchy tune', 'Those hit can barely walk and take more damage', s => { s.fx[0].slow = 1; s.fx[0].vul = 15; })),
+    A('Drum roll', 'Beats rain down where you aim', 8, [{ k: 'zone', at: 'aim', r: 3.2, T: 1.6, n: 6, d: 8, vis: 'drum' }], up('Loud finish', 'The last beat is the strongest', s => { s.fx[0].end = { r: 3.6, d: 34 }; }), up('Big drum', 'A wider circle, enemies inside can barely walk', s => { s.fx[0].r = 4.4; s.fx[0].slow = 1; })),
+    A('Marching song', 'For five seconds you both run faster, and you get a shield', 11, [{ k: 'zone', at: 'self', fol: 1, r: 8, T: 5, n: 5, d: 0, aura: { ms: .28 }, vis: 'march' }, { k: 'give', sh: 26 }], up('In step', 'Your friend gets a shield too', s => { s.fx.push({ k: 'share', sh: 26, r: 99 }); }), up('Brisk step', 'The march speeds up your attacks too', s => { s.fx[0].aura.as = .25; })),
+    A('Lullaby', 'Puts everyone around to sleep', 13, [{ k: 'zone', at: 'self', r: 4.6, T: .45, d: 8, stun: 2.4, vis: 'lull' }], up('Quiet hour', 'Heard from farther away', s => { s.fx[0].r = 6.2; }), up('Bad dream', 'Sleeping enemies take 30% more damage', s => { s.fx[0].vul = 30; })),
+    A('Chorus', 'For five seconds the song heals allies nearby', 12, [{ k: 'zone', at: 'self', fol: 1, r: 6, T: 5, n: 5, d: 0, h: 5.5, vis: 'chorus' }], up('One more verse', 'You sing three seconds longer', s => { s.fx[0].T = 8; s.fx[0].n = 8; }), up('Ringing voice', 'The song also hits enemies nearby', s => { s.fx[0].d = 9; })),
+    A('Grand finale', 'Three waves of music, each wider than the last', 30, [{ k: 'zone', at: 'self', r: 4, T: .3, d: 38, vis: 'fin' }, { k: 'zone', at: 'self', r: 6, T: .8, d: 42, vis: 'fin' }, { k: 'zone', at: 'self', r: 8, T: 1.35, d: 50, vis: 'fin' }], up('Ovation', 'The last wave stuns for two seconds', s => { s.fx[2].stun = 2; }), up('Full house', 'Every wave is a quarter stronger', s => { s.fx.forEach(f => f.d *= 1.25); })),
+    A('Song of the brave', 'For nine seconds you both hit harder and faster', 32, [{ k: 'zone', at: 'self', fol: 1, r: 9, T: 9, n: 9, d: 0, aura: { dm: .28, as: .22 }, vis: 'brave' }], up('Long song', 'Plays four seconds longer', s => { s.fx[0].T = 13; s.fx[0].n = 13; }), up('Stone chorus', 'You both take less damage while it plays', s => { s.fx[0].aura.arm = .25; })),
+    A('Encore', 'Your other skills are almost ready, and enemies nearby get hit by sound', 34, [{ k: 'cdr', v: 16 }, { k: 'nova', r: 6, d: 60, push: 1.2, c: '#ffd0f0' }], up('Standing ovation', 'Heals you both as well', s => { s.fx.push({ k: 'give', h: 36 }, { k: 'share', h: 36, r: 99 }); }), up('Bouquets', 'Flowers keep raining around you for five seconds and prick enemies', s => { s.fx.push({ k: 'zone', at: 'self', r: 5, T: 5, n: 10, d: 9, vis: 'bloom' }); }))
   ]
 };
 export const ATKUP = {
@@ -70,29 +94,46 @@ export const ATKUP = {
   mage: [['Leaping Spark', 'The spark jumps to one more enemy', 'jump'], ['Big Spark', 'The spark\'s blast is much wider', 'wide'], ['Living Fire', 'Those hit burn for 4 more seconds', 'burn']],
   tank: [['Wide Swing', 'The hammer reaches farther and wider', 'wide'], ['Living Hammer', 'Your hits heal a little', 'leech'], ['Ringing', 'Every third hit stuns', 'ring']],
   war: [['Battle Thirst', 'Your hits heal a little', 'leech'], ['Heavy Blade', 'The third strike is wider and stronger', 'wide'], ['Quick Hands', 'You strike 18% faster', 'fast']],
-  heal: [['Bright Power', 'Fireflies hit 30% harder', 'four'], ['Dewdrops of Light', 'Fireflies heal twice as well', 'leech'], ['Little Flock', 'Fireflies fly more often', 'fast']]
+  heal: [['Bright Power', 'Fireflies hit 30% harder', 'four'], ['Dewdrops of Light', 'Fireflies heal twice as well', 'leech'], ['Little Flock', 'Fireflies fly more often', 'fast']],
+  call: [['Spirit mark', 'Those hit take 12% more damage', 'mark'], ['Two spirits', 'Every third time two fly', 'four'], ['Quick call', 'You call 18% faster', 'fast']],
+  bard: [['Louder', 'A wider note, and the chord reaches farther', 'wide'], ['Living melody', 'The chord heals you and your friend', 'leech'], ['Quick fingers', 'You play 18% faster', 'fast']]
 };
 export const PASSIVE = {
   bow: [['Keen Sight', 'Every eighth hit is twice as strong', { crit: .13 }], ['Light Feet', 'You run faster and dodge more often', { ms: .08, dcd: .25 }], ['Big Game Hunter', '16% more damage to big enemies and bosses', { big: .16 }], ['Second Wind', 'When your health is low, some of it returns. Once every 45 seconds', { last: .3 }]],
   mage: [['Clear Mind', 'Skills are ready 12% sooner', { cdr: .12 }], ['Brittle Ice', 'A quarter more damage to frozen and slowed enemies', { cold: .25 }], ['Sparkling', 'Every eighth hit is twice as strong', { crit: .13 }], ['Keeper\'s Charm', 'A shield appears on its own every 12 seconds', { ward: 20 }]],
   tank: [['Thick Armour', 'You take 10% less damage', { arm: .1 }], ['Spiked Armour', 'Whoever hits you hurts themselves', { refl: 12 }], ['Sturdy', 'More health: + 18%', { hp: .18 }], ['Resilience', 'When your health is low, some of it returns. Once every 45 seconds', { last: .35 }]],
   war: [['Thrill', 'Beating an enemy speeds up your skills', { kcd: 1.2 }], ['Tough Hide', 'More health: + 15%', { hp: .15 }], ['Anger', 'The less health you have, the harder you hit', { fury: .3 }], ['Precision', 'Every eighth hit is twice as strong', { crit: .13 }]],
-  heal: [['Generous Heart', 'You heal 20% better', { heal: .2 }], ['Clear Mind', 'Skills are ready 12% sooner', { cdr: .12 }], ['Bark', 'You take 10% less damage', { arm: .1 }], ['Bright Wrath', 'Your hits are 15% stronger', { dm: .15 }]]
+  heal: [['Generous Heart', 'You heal 20% better', { heal: .2 }], ['Clear Mind', 'Skills are ready 12% sooner', { cdr: .12 }], ['Bark', 'You take 10% less damage', { arm: .1 }], ['Bright Wrath', 'Your hits are 15% stronger', { dm: .15 }]],
+  call: [['Friendship', 'Spirits hit 20% harder', { pet: .2 }], ['Long memory', 'Spirits stay a third longer', { plt: .33 }], ['Clear Mind', 'Skills are ready 12% sooner', { cdr: .12 }], ['Bark', 'You take 10% less damage', { arm: .1 }]],
+  bard: [['Keen ear', 'Every eighth hit is twice as strong', { crit: .13 }], ['Light Step', 'You run faster and dodge more often', { ms: .08, dcd: .25 }], ['Inspiration', 'Skills are ready 12% sooner', { cdr: .12 }], ['Strong soul', 'More health: + 15%', { hp: .15 }]]
 };
 export const RELIC = [
   ['Star Shard', 'Every seventh hit is twice as strong', { crit: .15 }, 'star'], ['Bottomless Flask', 'One more potion', { fl: 1 }, 'flask'], ['Jay Feather', 'Dodge is ready almost twice as soon', { dcd: .4 }, 'wing'], ['Warm Amber', 'More health: + 20%', { hp: .2 }, 'heart'],
   ['Copper Bell', 'Beating an enemy restores a little health', { kheal: .04 }, 'bell'], ['Root Clock', 'Skills are ready 15% sooner', { cdr: .15 }, 'clock'], ['Thorn Brooch', 'Your hits are 12% stronger', { dm: .12 }, 'thorn'], ['Stone Acorn', 'You take 10% less damage', { arm: .1 }, 'acorn']
 ];
-export const NODES = 34, slotOf = i => Math.floor(i / 3), upOf = i => i >= 9 && i < 27 ? [Math.floor((i - 9) / 2), (i - 9) % 2] : null;
-export const node = (c, i) => { if (i < 9) { const s = SKILL[c][i]; return { n: s.n, d: s.d, t: 'skill', cd: s.cd }; } if (i < 27) { const [a, j] = upOf(i), u = SKILL[c][a].u[j]; return { n: u.n, d: u.d, t: 'up', of: a }; } if (i < 30) { const a = ATKUP[c][i - 27]; return { n: a[0], d: a[1], t: 'atk' }; } const p = PASSIVE[c][i - 30]; return { n: p[0], d: p[1], t: 'pas' }; };
-export const lock = (B, i) => B.has(i) ? 'have' : i >= 9 && i < 27 && !B.has(upOf(i)[0]) ? 'skill' : i >= 6 && i < 9 && B.size < 3 ? 'three' : '';
+export const PATH = {
+  bow: [['Trapper', 'Holds enemies in place: pinecones, traps, arrow hail', [2, 4, 6]], ['Sharp eye', 'One shot, one problem solved: heavy arrows and a comet', [1, 3, 8]]],
+  mage: [['Frost', 'Freezes enemies and hides behind a shield', [0, 4, 7]], ['Storm', 'Lightning, blinks and falling stars', [2, 3, 6]]],
+  tank: [['Protector', 'Draws enemies in and barely feels the blows', [0, 5, 6]], ['Crusher', 'Pulls the crowd together and smashes the ground', [2, 4, 7]]],
+  war: [['Whirl', 'Leaps into the crowd and whirls', [0, 3, 8]], ['Duelist', 'Wounds, parries and one terrible blow', [1, 5, 7]]],
+  heal: [['Gardener', 'Flowers and trees heal and fight for you', [2, 3, 8]], ['Lightbringer', 'Rays, wind and a ring of fireflies', [1, 4, 7]]],
+  call: [['Pack', 'Lots of little sprouts at once', [0, 3, 7]], ['Great spirits', 'The fox, the guard and the ancient deer', [2, 4, 6]]],
+  bard: [['March', 'Loud, fast and right into the crowd', [0, 3, 6]], ['Ballad', 'Lulls enemies to sleep and inspires allies', [2, 4, 7]]]
+};
+export const NODES = 38, slotOf = i => Math.floor(i / 3), upOf = i => i >= 9 && i < 27 ? [Math.floor((i - 9) / 2), (i - 9) % 2] : null, HARD = ['Tempering', 'Damage and health up by 4%', { dm: .04, hp: .04 }];
+export const node = (c, i) => { if (i < 9) { const s = SKILL[c][i]; return { n: s.n, d: s.d, t: 'skill', cd: s.cd }; } if (i < 27) { const [a, j] = upOf(i), u = SKILL[c][a].u[j]; return { n: u.n, d: u.d, t: 'up', of: a }; } if (i < 30) { const a = ATKUP[c][i - 27]; return { n: a[0], d: a[1], t: 'atk' }; } const p = i > 33 ? HARD : PASSIVE[c][i - 30]; return { n: p[0], d: p[1], t: 'pas' }; };
+export const wayOf = (c, a) => PATH[c].findIndex(p => p[2].includes(a)) + 1;
+export const lock = (B, i, c, w) => B.has(i) ? 'have' : w === 0 ? 'way' : w < 3 && i < 9 && wayOf(c, i) && wayOf(c, i) !== w ? 'other' : w < 3 && i < 9 && [0, 1, 2].some(j => B.has(slotOf(i) * 3 + j)) ? 'taken' : i >= 9 && i < 27 && !B.has(upOf(i)[0]) ? 'skill' : i >= 6 && i < 9 && B.size < 3 ? 'three' : i > 33 && (B.size < 10 || i > 34 && !B.has(i - 1)) ? 'late' : '';
 export const ADVICE = {
   bow: [0, 3, 27, 6, 30, 9, 4, 21, 29, 32, 16, 1, 33, 11, 17, 31, 28, 22, 7, 12, 23],
   mage: [0, 3, 28, 6, 30, 21, 2, 9, 5, 32, 20, 13, 33, 15, 29, 31, 10, 14, 7, 22, 27],
   tank: [0, 3, 28, 7, 32, 15, 4, 23, 30, 9, 2, 17, 27, 33, 10, 8, 31, 13, 16, 29, 25],
   war: [0, 3, 27, 6, 30, 9, 16, 1, 21, 29, 33, 11, 31, 10, 28, 7, 23, 32, 15, 12, 22],
-  heal: [0, 3, 27, 6, 33, 15, 1, 9, 30, 29, 16, 11, 32, 21, 2, 13, 31, 8, 25, 14, 28]
+  heal: [0, 3, 27, 6, 33, 15, 1, 9, 30, 29, 16, 11, 32, 21, 2, 13, 31, 8, 25, 14, 28],
+  call: [0, 4, 30, 6, 29, 9, 22, 18, 27, 2, 31, 14, 10, 33, 32, 21, 17, 13, 7, 24, 28],
+  bard: [0, 5, 28, 7, 30, 10, 23, 19, 29, 32, 2, 9, 31, 33, 24, 20, 27, 14, 4, 13, 21]
 };
-export const advise = (c, B) => ADVICE[c].find(i => !lock(B, i)) ?? [...Array(NODES).keys()].find(i => !lock(B, i)) ?? -1;
+const order = {}, OR = (c, w) => order[c + w] ||= (() => { const L = ADVICE[c]; if (w > 2) return [...L, ...Array(NODES).keys()]; const [q, e, r] = PATH[c][w - 1][2], at = i => (k => k < 0 ? 50 + i : k)(L.indexOf(i)), up = [q, e, r].flatMap(a => [9 + a * 2, 10 + a * 2]), R = [...up, 27, 28, 29, 30, 31, 32, 33].sort((a, b) => at(a) - at(b)), k = R.findIndex(i => i > 26 && i < 30), atk = R.splice(k, 1)[0]; return [q, e, atk, r, ...R, 34, 35, 36, 37]; })();
+export const advise = (c, B, w) => w ? OR(c, w).find(i => !lock(B, i, c, w)) ?? [...Array(NODES).keys()].find(i => !lock(B, i, c, w)) ?? -1 : -1;
 export const pack = B => [...B].reduce((a, i) => a + 2 ** i, 0), unpack = n => { const B = new Set(); n = Math.floor(+n || 0); for (let i = 0; i < NODES; i++) { if (n % 2 >= 1) B.add(i); n = Math.floor(n / 2); } return B; };
 export const spec = (c, a, B) => { const s = SKILL[c][a], o = { ...s, fx: s.fx.map(f => ({ ...f })) }; s.u.forEach((u, j) => B.has(9 + a * 2 + j) && u.f(o)); return o; };
