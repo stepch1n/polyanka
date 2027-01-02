@@ -5,7 +5,7 @@ const owned = id => placedCount(id) + freeCount(id) > 0;
 const facs = () => Object.keys(ITEMS).filter(i => i.startsWith('f_') && owned(i));
 const needs = o => Object.entries(o).map(([k, n]) => `<span class="ing ${have('ing', k) < n ? 'no' : ''}" title="${ING[k][0]}: ${WHERE[k]}"><img alt="${ING[k][0]}" data-t="m:${ING[k][1]}">${have('ing', k)}/${n}</span>`).join('');
 const canMake = o => Object.entries(o).every(([k, n]) => have('ing', k) >= n);
-function harvest(p) { const s = SRC[p.id], k = growAt(p); if (!k) return 0; const n = k * s[1]; p.t = Date.now(); addTo('ing', s[0], n); Sound.play('pop'); UI.count(`${ING[s[0]][0]}: +${n}`); save(); return n; }
+function harvest(p) { const s = SRC[p.id], k = growAt(p); if (!k) return 0; const n = k * s[1]; p.t = Date.now(); addTo('ing', s[0], n); Sound.play('pop'); UI.count(`${ING[s[0]][0]}: +${n}`); Tasks.add('grow'); save(); return n; }
 function orders() {
   const L = I().ord ||= []; const F = facs(), ids = Object.keys(MADE).filter(i => F.includes(MADE[i][2])); if (!ids.length) return [];
   I().ord = L.filter(o => MADE[o.id]); while (I().ord.length < 3) { const used = I().ord.map(o => o.id), l = ids.filter(i => !used.includes(i)), id = pick(l.length ? l : ids); I().ord.push({ id, n: rint(1, MADE[id][4]), who: pick(['post', 'ferry', 'brawn', 'fairy', 'crybaby', 'knight', 'bard', 'fisher', 'owl', 'lamb']) }); } return I().ord;

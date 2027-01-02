@@ -11,7 +11,7 @@ const Emo = window.Emo = {
     this.close(); const t = performance.now(); if (!this.can() || t - (this.at || 0) < 700) return; this.at = t; this.c = (this.c + 1) % 4096; const code = this.c << 3 | k; Sound.play('pop');
     if (this.duo) { Duo.out.m = code; Duo.R.send(1); return this.show(k, S.name, 1); }
     Visit.em = code; this.on = { k, t }; const p = World.pos(); 
-    { const h = World.hero, g = [...(window.Crowd?.all.values() || [])].filter(g => g.t).map(g => [Math.hypot(g.x - p.x, g.z - p.z), g]).sort((a, b) => a[0] - b[0])[0], q = g && g[0] < 14 && g[0] > .3 ? g[1] : World.camera.position; if (!h.sit && !h.air) this.a = Math.atan2(q.x - p.x, q.z - p.z); else this.a = null; } this.fx(k, p.x, p.y, p.z); Visit.R?.send(1); if (window.Crowd?.all.size) Medal.hello();
+    { const h = World.hero, g = [...(window.Crowd?.all.values() || [])].filter(g => g.t).map(g => [Math.hypot(g.x - p.x, g.z - p.z), g]).sort((a, b) => a[0] - b[0])[0], q = g && g[0] < 14 && g[0] > .3 ? g[1] : World.camera.position; if (!h.sit && !h.air) this.a = Math.atan2(q.x - p.x, q.z - p.z); else this.a = null; } this.fx(k, p.x, p.y, p.z); Visit.R?.send(1); if (window.Crowd?.all.size) Medal.hello(); Tasks.add('emo');
   },
   got(pal) { const m = Number.isInteger(pal.p?.m) ? pal.p.m : 0; if (pal.m !== undefined && m && m !== pal.m && this.duo) { this.show(m & 7, pal.i.n, 0); Sound.play('pop'); } pal.m = m; },
   show(k, n, me) { $$(me ? '.emob.me' : '.emob:not(.me)').forEach(e => e.remove()); const e = el(`<div class="emob ${me ? 'me' : ''}"><i>${EMOS[k][0]}</i><b>${esc(n)}</b></div>`); document.body.append(e); setTimeout(() => e.remove(), 2600); },

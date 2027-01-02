@@ -21,6 +21,7 @@ import './paid.js';
 import './house-look.js';
 import './house-up.js';
 import './home-in.js';
+import './glory-isle.js';
 import './trip.js';
 import './trip-mount.js';
 import './trip-wood.js';

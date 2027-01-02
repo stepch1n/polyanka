@@ -15,6 +15,7 @@ Thumbs.free = free;
 Thumbs.make = {
   mem: k => { const q = postcard(D('Mem').shot(k)); for (let i = 0; i < 40; i++) q.tick(.03, 0); return { obj: q.g, a: .12, e: .16, pad: .88, px: 400, un: q.free }; },
   m: (k, ...a) => mk(k + ''), item: i => D('ITEMS')[i].cat === 'pet' ? pet(i) : mk(i), c: k => mk('c_' + k), game: g => GI[g].startsWith('pet:') ? pet(GI[g].slice(4)) : mk(GI[g]),
+  gl: k => ({ obj: window.GloryIsle.pic(k), a: .3, e: .16, pad: 1.05 }),
   cloth: k => { const [i, n] = k.split('~'), g = wearGroup(i, +n || 0), s = D('CLOTHES')[i].s; return { obj: g, a: s === 'back' || i === 'cape' ? 2.75 : s === 'feet' ? .7 : s === 'body' || s === 'face' || s === 'hand' ? .15 : .35, e: s === 'face' ? .05 : s === 'feet' ? .35 : .2, pad: 1.1 }; },
   hero: (id, w) => { const h = new Hero(id, w ? { [D('CLOTHES')[w].s]: w } : {}); for (let i = 0; i < 40; i++) h.pose(.03, { look: [0, 0], wave: 1 }); return { obj: h.g, a: .22, e: .08, pad: 1.05 }; },
   face: key => { const [id, ...w] = key.split('~'), wear = {}; w.forEach(v => { const [i, n] = v.split('.'); if (!D('CLOTHES')[i]) return; wear[D('CLOTHES')[i].s] = i; if (+n) (wear.dye ||= {})[i] = +n; }); const h = new Hero(id, wear); for (let i = 0; i < 30; i++) h.pose(.03, { look: [0, 0] }); const g = new T.Group(); g.add(h.head); return { obj: g, a: .25, e: .05, pad: 1 }; },

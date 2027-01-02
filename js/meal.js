@@ -23,7 +23,7 @@ const Meal = {
   // Бонусы для подземелья, их складывает dun-core.js
   dun() { const o = {}; if (this.on('run')) o.dcd = this.pow('run', 'dcd'); if (this.on('fish')) o.hp = this.pow('fish', 'hp'); if (this.on('coin')) o.dm = this.pow('coin', 'dm'); return o; },
   mins: i => Math.max(5, Math.round(FOODS[i][3] / 3)),
-  eat(k, m, v = 1) { const now = Date.now(), e = S.eat ||= {}, was = this.lv(k); e[k] = Math.min(now + this.MAX * 6e4, (was === v ? Math.max(now, e[k] || 0) : now) + m * 6e4); (e.l ||= {})[k] = v; S.joy = clamp(S.joy + 4, 0, 100); save(); },
+  eat(k, m, v = 1) { const now = Date.now(), e = S.eat ||= {}, was = this.lv(k); e[k] = Math.min(now + this.MAX * 6e4, (was === v ? Math.max(now, e[k] || 0) : now) + m * 6e4); (e.l ||= {})[k] = v; S.joy = clamp(S.joy + 4, 0, 100); Tasks.add('eat'); save(); },
   full(k, v = 1) { if (this.lv(k) > v) { UI.toast('Сейчас действует бонус посильнее, пусть сначала закончится'); return true; } if (this.lv(k) < v) return false; if (this.left(k) < this.MAX - 1) return false; UI.toast('Этот бонус уже на целый час, больше не поместится'); return true; },
   pill() { const a = Object.keys(MEALS).filter(k => this.on(k)); return `<button class="pill meal" data-a="food" title="${a.length ? a.map(k => MEALS[k][0]).join(', ') : 'Перекусить и получить бонус'}" aria-label="Перекусить">${a.length ? a.map(k => `<img alt="" data-t="${MEALS[k][3]}"><small>${this.left(k)}</small>`).join('') : '<img alt="" data-t="m:p_cookie">'}</button>`; },
   // Праздничное блюдо: сначала собрать всё нужное, потом подождать
