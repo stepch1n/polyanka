@@ -10,6 +10,9 @@ const Cam = window.Cam = { get o() { const c = S?.cam || {}, n = (v, a, b) => Nu
   back(a, yaw, dt) { return Math.sin(a + Math.PI - yaw) * dt * .75; } };
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && !Cam.ask) document.exitPointerLock(); });
 addEventListener('pointerup', () => Cam.drop()); addEventListener('blur', () => Cam.drop());
+const keysOff = () => dispatchEvent(new Event('keysoff'));
+document.addEventListener('contextmenu', e => { if (e.target.closest?.('input,textarea,a,[contenteditable]')) return keysOff(); e.preventDefault(); });
+addEventListener('keyup', e => { if (/^(Meta|OS)/.test(e.code) || e.key === 'Meta') keysOff(); }, true); addEventListener('keydown', e => { if (e.key === 'Meta') keysOff(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) keysOff(); });
 const Size = window.Size = {
   z: 1, L: [70, 80, 90, 100, 110, 120, 130, 140, 150],
   load() { try { const v = +localStorage.getItem('twisle-ui'); this.z = this.L.includes(v) ? v / 100 : 1; } catch { } this.put(); addEventListener('resize', () => this.fit()); setInterval(() => this.z !== 1 && this.fit(), 1500); new MutationObserver(() => this.z !== 1 && this.fit()).observe(document.body, { attributeFilter: ['class'] }); },

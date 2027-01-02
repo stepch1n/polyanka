@@ -15,6 +15,10 @@ const Cam = window.Cam = { get o() { const c = S?.cam || {}, n = (v, a, b) => Nu
   back(a, yaw, dt) { return Math.sin(a + Math.PI - yaw) * dt * .75; } };
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && !Cam.ask) document.exitPointerLock(); });
 addEventListener('pointerup', () => Cam.drop()); addEventListener('blur', () => Cam.drop());
+// Браузер не всегда сообщает, что клавишу отпустили: пока открыто меню правой кнопки, пока зажат Cmd или вкладка скрыта. Тогда герой бежал бы сам, поэтому меню не открываем, а в остальных случаях отпускаем всё сами: событие keysoff слушают остров и экспедиции
+const keysOff = () => dispatchEvent(new Event('keysoff'));
+document.addEventListener('contextmenu', e => { if (e.target.closest?.('input,textarea,a,[contenteditable]')) return keysOff(); e.preventDefault(); });
+addEventListener('keyup', e => { if (/^(Meta|OS)/.test(e.code) || e.key === 'Meta') keysOff(); }, true); addEventListener('keydown', e => { if (e.key === 'Meta') keysOff(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) keysOff(); });
 // Размер интерфейса: хранится на этом компьютере, потому что зависит от экрана. Верхняя панель и меню растут, пока помещаются
 const Size = window.Size = {
   z: 1, L: [70, 80, 90, 100, 110, 120, 130, 140, 150],

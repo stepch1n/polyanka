@@ -32,7 +32,7 @@ export const ATK = {
   rush: { s: 'line', T: 1.1, r: 11, w: 1.25, d: 26 }, roll: { s: 'line', T: .95, r: 15, w: 1.7, d: 28 }, lash: { s: 'line', T: 1.15, r: 17, w: 1.15, d: 22 }, root: { s: 'line', T: 1.2, r: 15, w: 1.05, d: 20 }, sweep: { s: 'line', T: 1.5, r: 28, w: 1, d: 15 },
   quake: { s: 'ring', T: 1.5, r: 9, w: 3.6, d: 22 }, wave: { s: 'ring', T: 1.3, r: 17, w: 5, d: 24 },
   spit: { s: 'bolt', T: .5, d: 11, v: 7.5, f: .3 }, orbs: { s: 'bolt', T: .7, d: 11, v: 4.6, f: 0 }, spray: { s: 'bolt', T: .35, d: 12, v: 6, f: 0 },
-  hush: { s: 'cast', T: 2.8, r: 14, d: 30 }, flood: { s: 'safe', T: 3.4, r: 99, d: 62 }, storm: { s: 'safe', T: 3.4, r: 99, d: 70 }
+  hush: { s: 'cast', T: 2.8, r: 14, d: 30 }, flood: { s: 'safe', T: 3.7, r: 99, d: 62 }, storm: { s: 'safe', T: 3.7, r: 99, d: 70 }
 };
 export const AK = Object.keys(ATK);
 export const HZ = ['beam', 'wall', 'pool', 'ring'];
@@ -167,7 +167,7 @@ export class Core {
     if (q.flask) { q.flask = 0; this.flask(p); } if (q.swap) { q.swap = 0; this.swap(p); }
     if (p.dash) { const d = p.dash, s = Math.min(dt, d.t); this.walk(p, sin(d.a) * d.v * s, cos(d.a) * d.v * s, .45); if (p.ram) for (const m of [...this.M]) if (m.hp > 0 && !p.ram.hit.has(m) && hy(m.x - p.x, m.z - p.z) < MOB[m.k].r + p.ram.r) { p.ram.hit.add(m); this.hit(p, m, p.ram.d, p.ram.o); } if ((d.t -= dt) <= 0) p.dash = null; return; }
     const ca = this.carry(p); if (q.dodge) { q.dodge = 0; if (this.dodge(p, q.ux || q.uz ? Math.atan2(q.ux, q.uz) : p.a)) return; } if (!ca) { for (let i = 2; i >= 0; i--) if (q['s' + i]) { if (this.cast(p, i)) { q['s' + i] = 0; return; } } if (q.atk && !p.spin) this.cast(p, 9); }
-    if (q.ux || q.uz) { const l = hy(q.ux, q.uz), at = p.act && p.act.i === 9 && p.act.t < .2, v = CLS[p.c].sp * (1 + p.S.ms + this.buff(p, 'ms')) * (ca ? .78 : at ? .62 : p.oc > 4 ? 1.28 : 1); p.mv = 1; if (!at) p.a += dA(p.a, Math.atan2(q.ux, q.uz)) * Math.min(1, dt * 14); this.walk(p, q.ux / l * v * dt, q.uz / l * v * dt, .45); }
+    if (q.ux || q.uz) { const l = hy(q.ux, q.uz), at = p.act && p.act.i === 9 && p.act.t < .2, v = CLS[p.c].sp * (1 + p.S.ms + this.buff(p, 'ms')) * (ca ? .78 : at ? .62 : p.oc > 4 ? 1.42 : 1); p.mv = 1; if (!at) p.a += dA(p.a, Math.atan2(q.ux, q.uz)) * Math.min(1, dt * 14); this.walk(p, q.ux / l * v * dt, q.uz / l * v * dt, .45); }
     for (const m of this.M) { if (m.hp <= 0 || m.hid || m.k === 'cage') continue; const R = MOB[m.k].r + .4, d = hy(p.x - m.x, p.z - m.z); if (d < R && d > .01) this.walk(p, (p.x - m.x) / d * (R - d), (p.z - m.z) / d * (R - d), .45); }
   }
   hpk(k) { const L = this.P.filter(p => !p.off), pw = L.reduce((a, p) => a + CLS[p.c].pw, 0) / (L.length || 1), b = MOB[k].boss; return (b ? BCNT : CNT)[this.cnt] * DIFF[this.diff].hp * (b ? pw : .35 + .65 * pw) * (1 + this.seals * (b ? .2 : .19)); }
@@ -242,7 +242,7 @@ export class Core {
   king(m, p, d, a, dt, f, A) {
     if (!m.inv && f < .72 && !m.ph) { m.ph = 1; m.inv = 1; m.x = A.x; m.z = A.z; m.hs = null; this.A = []; for (const s of [-1, 1]) this.spawn('heart', A.x + s * 12.8, A.z, { born: .3, sum: 1 }); this.ev('shield', { m }); m.cd = 2; return 1; }
     if (!m.inv && f < .45 && m.ph === 1) { m.ph = 2; m.inv = 1; m.hid = 1; this.A = []; this.H = []; const n = this.cnt > 1 ? 4 : 3, r = Math.floor(this.rnd() * n); m.real = 0; for (let i = 0; i < n; i++) { const b = i / n * TAU + .5, o = this.spawn('shade', A.x + sin(b) * 9.5, A.z + cos(b) * 9.5, { sum: 1, real: i === r ? 1 : 0, cd: 2 + i * .6 }); if (i === r) m.real = o.id; } this.ev('shades', { m }); m.cd = 2; return 1; }
-    if (!m.inv && f < .2 && m.ph === 2) { m.ph = 3; m.cd = 2; m.vul = 999; m.vk = 15; this.A = []; this.hazard('ring', A.x, A.z, 0, 11, 600, 0); this.ev('phase', { m, n: 3 }); return 1; }
+    if (!m.inv && f < .2 && m.ph === 2) { m.ph = 3; m.cd = 2; m.vul = 999; m.vk = 15; this.A = []; this.hazard('ring', A.x, A.z, 0, 13, 600, 0); this.ev('phase', { m, n: 3 }); return 1; }
     if (m.hid) { const R = this.M.find(o => o.id === m.real && o.hp > 0); if (!R) { m.hid = 0; m.inv = 0; m.stun = 4.5; m.opn = 1; for (const o of this.M) if (o.k === 'shade') { o.hp = 0; o.dead = 1; } this.A = []; this.ev('open', { m }); this.breath(.2); return 1; } const S = this.M.filter(o => o.k === 'shade' && o.hp > 0).length; if (m.sn !== undefined && S < m.sn) { this.adds(this.cnt > 1 ? ['bug', 'bug', 'spore'] : ['bug', 'bug'], p); this.ev('wrong', { m }); } m.sn = S; return 1; }
     if (m.inv) { const H = this.M.filter(o => o.k === 'heart' && o.hp > 0); if (!H.length) { m.inv = 0; m.stun = 4.5; m.opn = 1; this.breath(.2); this.ev('open', { m }); return 1; } if (H.length === 1 && this.live.length > 1) { m.hs = (m.hs ?? 11) - dt; if (m.hs <= 0) { const s = H[0].x > A.x ? -1 : 1, o = this.spawn('heart', A.x + s * 12.8, A.z, { born: .3, sum: 1 }); o.hp = o.mx * .5; m.hs = null; this.ev('regrow', { m }); } } else m.hs = null; if (m.cd <= 0) { m.sq++; if (m.sq % 3 === 0 && this.M.filter(o => o.sum && !MOB[o.k].still).length < 3) this.adds(['bug', 'bug'], p); else for (const o of this.live) this.strike('rose', m.id, o.x, o.z, 0); m.cd = 3.2; } return 1; }
   }
