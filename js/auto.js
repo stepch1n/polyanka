@@ -27,8 +27,8 @@ const Auto = window.Auto = {
   },
   // Табличка встаёт в верхний ряд между кнопками, а если там тесно, сразу под него
   seat(b) {
-    const W = innerWidth, E = ['#hud', '#edbar', '#top'].flatMap(q => [...(document.querySelector(q)?.children || [])]).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.top < 70 && r.bottom > 8), w = b.offsetWidth, C = E.map(r => [r.left - 12, r.right + 12]).sort((a, b) => a[0] - b[0]); let x = 10, best = null; for (const [l, r] of [...C, [W - 10, W]]) { if (l - x >= w) { const c = Math.max(x + w / 2, Math.min(l - w / 2, W / 2)); if (best == null || Math.abs(c - W / 2) < Math.abs(best - W / 2)) best = c; } x = Math.max(x, r); }
-    const y = best != null ? 12 : Math.max(12, ...E.map(r => r.bottom), ...[$('#keys')?.getBoundingClientRect()].filter(r => r?.height && r.top < 130).map(r => r.bottom)) + 10; b.style.left = (best ?? W / 2) + 'px'; b.style.top = y + 'px';
+    const W = innerWidth, E = ['#hud', '#edbar', '#top'].flatMap(q => [...(document.querySelector(q)?.children || [])]).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.top < 70 && r.bottom > 8), z = Size.z, w = z === 1 ? b.offsetWidth : b.getBoundingClientRect().width, C = E.map(r => [r.left - 12, r.right + 12]).sort((a, b) => a[0] - b[0]); let x = 10, best = null; for (const [l, r] of [...C, [W - 10, W]]) { if (l - x >= w) { const c = Math.max(x + w / 2, Math.min(l - w / 2, W / 2)); if (best == null || Math.abs(c - W / 2) < Math.abs(best - W / 2)) best = c; } x = Math.max(x, r); }
+    const y = best != null ? 12 : Math.max(12, ...E.map(r => r.bottom), ...[$('#keys')?.getBoundingClientRect()].filter(r => r?.height && r.top < 130).map(r => r.bottom)) + 10; b.style.left = (best ?? W / 2) / z + 'px'; b.style.top = y / z + 'px';
   },
   // Болтик показывает, как собрать: прозрачный образец на поляне. Ставит всё игрок сам
   help() {

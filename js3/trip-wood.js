@@ -19,7 +19,7 @@ window.Trips.add('wood', {
   n: 'Лес, где спит луна', pal: 'fairy', music: 'forest', h, dust: '#bfe8ff', tilt: .5, cut: 5.5,
   cps: [{ x: 0, z: 64, a: Math.PI }, { x: 0, z: 11, a: Math.PI }],
   prize: { t: 'Подарок лунного леса', ids: ['moonwreath', 'moonfawn'], c: 300, d: 'Венок из лунных колокольчиков и оленёнок, который теперь ходит за тобой.' },
-  help: '<kbd>WASD</kbd> или стрелки: идти · <kbd>Shift</kbd> бег · <kbd>Пробел</kbd> прыжок, ещё раз в воздухе: выше · <kbd>F</kbd> действие · тяни мышкой: камера',
+  help: '<kbd>WASD</kbd> или стрелки: идти · <kbd>Shift</kbd> бег · <kbd>Пробел</kbd> прыжок · <kbd>F</kbd> действие · тяни мышкой: камера',
   wall: (x, z, t) => out(x, z) > .5, kill: (x, z) => pond(x, z) > .3 ? -1.5 : -30, nosafe: (x, z, y) => pond(x, z) > .05 || Math.hypot(x, z + 68) < 19 && y < -.3,
   cam(t) { return { pit: t.h.y > 6 && t.h.x < -36 ? .3 : .5, dist: 14.5, clip: 1, free: 1 }; },
   night(t, k) { t.env({ n: 1, moon: 0, sun: '#a9b6ff', sunI: lerp(1.35, 2.2, k), sunP: [10, 26, 12], sky: '#7f8df0', gnd: '#4a3f8c', skyI: lerp(.95, 1.5, k), fill: .35, env: .2, glow: 1.15, rim: '#9fd8ff', rimK: .7, fog: k > .5 ? '#2b2f78' : '#1d1f55', near: lerp(26, 60, k), far: lerp(100, 260, k), bloom: [.4, .92], lampI: 15 }); },

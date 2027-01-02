@@ -48,10 +48,12 @@ const Home = {
   },
   pay(n) { if (S.coins < n) { Sound.play('bad'); UI.toast(`Не хватает: ещё ${thingsWord(n - S.coins)}`); return 0; } S.coins -= n; Sound.play('coin'); save(); UI.hud(); return 1; },
   money: n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '),
+  // Хватает на следующую ступень, а хозяин ещё не видел
+  get news() { const q = this.LV[this.lv]; return !!q && S.coins >= q[1] && (this.d.nb || 0) < this.lv; },
   // ---------- Окно домика ----------
   open() {
-    if (window.Visit?.on) return this.enter(); const l = this.lv, L = this.LV, nx = L[l], b = UI.sheet('Мой дом', `<div class="hm"><div class="now"><img alt="" data-t="m:hs${l}"><b>${L[l - 1][0]}</b><small>${L[l - 1][2]}</small></div>${nx ? `<div class="nxt"><img alt="" data-t="m:hs${l + 1}"><b>${nx[0]}</b><small>${nx[2]}</small><button class="btn up"${S.coins < nx[1] ? ' data-no="1"' : ''}>Построить <i class="coin"></i> ${this.money(nx[1])}</button></div>` : '<div class="nxt full"><b>Выше замка только облака</b><small>Остались комнаты, улучшения и мебель</small></div>'}</div><div class="hsteps">${L.map((q, i) => `<i class="${i < l ? 'on' : ''}" title="${q[0]}"></i>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn big ent">Войти в дом</button></div><h3 class="mt">Комнаты</h3><div class="grid rooms">${this.RM.map(r => { const h = this.has(r[0]), ok = this.can(r[0]), n = this.ups(r[0]); return `<button class="thing${h ? ' own' : ''}" data-r="${r[0]}" ${ok ? '' : 'disabled'}><img alt="" data-t="${r[5]}">${r[1]}<small>${h ? `Улучшений: ${n} из 3` : r[4]}</small><span class="price ${ok && S.coins < r[3] ? 'no' : ''}">${h ? '★'.repeat(n) + '☆'.repeat(3 - n) : ok ? `<i class="coin"></i> ${this.money(r[3])}` : l < r[2] ? `Ступень «${L[r[2] - 1][0]}»` : `Сначала ${this.RM.find(q => q[0] === r[6])[1].toLowerCase()}`}</span></button>`; }).join('')}</div><p class="soft mt">Улучшения строятся внутри: подойди к голубому чертежу в комнате.</p>`, { size: 'm', head: `<div class="pill" style="box-shadow:none;background:#fdf0cd"><i class="coin"></i> <span>${purse()}</span></div>` });
-    Plus.house($('.rooms', b).parentElement); $('.ent', b).onclick = () => this.enter(); $('.up', b)?.addEventListener('click', () => this.up()); $$('[data-r]', b).forEach(e => e.onclick = () => { if (this.buy(e.dataset.r)) this.open(); });
+    if (window.Visit?.on) return this.enter(); if (this.news) { this.d.nb = this.lv; save(); UI.nav(); } this.d.h2 = 1; const l = this.lv, L = this.LV, nx = L[l], b = UI.sheet('Мой дом', `<div class="hm"><div class="now"><img alt="" data-t="m:hs${l}"><b>${L[l - 1][0]}</b><small>${L[l - 1][2]}</small></div>${nx ? `<div class="nxt"><img alt="" data-t="m:hs${l + 1}"><b>${nx[0]}</b><small>${nx[2]}</small><button class="btn up"${S.coins < nx[1] ? ' data-no="1"' : ''}>Построить <i class="coin"></i> ${this.money(nx[1])}</button></div>` : '<div class="nxt full"><b>Выше замка только облака</b><small>Остались комнаты, улучшения и мебель</small></div>'}</div><div class="hsteps">${L.map((q, i) => `<i class="${i < l ? 'on' : ''}" title="${q[0]}"></i>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn big ent">Войти и обустроить</button>${World.hero?.room ? '' : '<button class="btn g gt">Пойти к дому</button>'}</div><p class="soft center mt">Внутри можно расставить мебель, поклеить обои и постелить пол.</p><h3 class="mt">Комнаты</h3><div class="grid rooms">${this.RM.map(r => { const h = this.has(r[0]), ok = this.can(r[0]), n = this.ups(r[0]); return `<button class="thing${h ? ' own' : ''}" data-r="${r[0]}" ${ok ? '' : 'disabled'}><img alt="" data-t="${r[5]}">${r[1]}<small>${h ? `Улучшений: ${n} из 3` : r[4]}</small><span class="price ${ok && S.coins < r[3] ? 'no' : ''}">${h ? '★'.repeat(n) + '☆'.repeat(3 - n) : ok ? `<i class="coin"></i> ${this.money(r[3])}` : l < r[2] ? `Ступень «${L[r[2] - 1][0]}»` : `Сначала ${this.RM.find(q => q[0] === r[6])[1].toLowerCase()}`}</span></button>`; }).join('')}</div><p class="soft mt">Улучшения строятся внутри: подойди к голубому чертежу в комнате.</p>`, { size: 'm', head: `<div class="pill" style="box-shadow:none;background:#fdf0cd"><i class="coin"></i> <span>${purse()}</span></div>` });
+    Plus.house($('.rooms', b).parentElement); $('.ent', b).onclick = () => this.enter(); $('.gt', b)?.addEventListener('click', () => { UI.close(); window.HomeIsle?.go(); }); $('.up', b)?.addEventListener('click', () => this.up()); $$('[data-r]', b).forEach(e => e.onclick = () => { if (this.buy(e.dataset.r)) this.open(); });
   },
   buy(id) { const r = this.RM.find(q => q[0] === id); if (!this.can(id) || !this.pay(r[3])) return 0; this.d.r[id] = 1; save(); Sound.play('win'); UI.toast(`${r[1]}: готово, заходи`); return 1; },
   // Следующее улучшение комнаты
@@ -72,6 +74,12 @@ const Home = {
     // Комнаты стали просторнее: мебель расходится вместе со стенами
     const was = { bed: [12, 8.6], cook: [12, 8.6], green: [15, 11], books: [14, 10], cups: [17, 10], stars: [14, 12], throne: [20, 14], hall: [[9, 7], [11, 8], [13, 9], [15, 10], [18, 11.5], [21, 13], [25, 15]][this.lv - 1] }, now = this.SZ; for (const r in d.f) { const a = was[r], b = r === 'hall' ? now.hall[this.lv - 1] : now[r]; if (a) for (const q of d.f[r]) { q[1] = +(q[1] * b[0] / a[0]).toFixed(2); q[2] = +(q[2] * b[1] / a[1]).toFixed(2); } } d.ev = 1;
   },
+  // Дом ещё пустой: один раз напоминаем, что его можно обставить, и подсвечиваем кнопку
+  tip() {
+    if (!S?.char || Keep.off || window.Visit?.on) return; const d = this.d, q = this.news ? 1 : 0; if (this._nw !== q && !$('#nav').hidden) { this._nw = q; UI.nav(); }
+    if (d.h2 || !d.hi || Object.values(d.f).some(f => f.length) || S.gd >= 0 && S.gd < 90 && S.gd < Guide.L.length || Guide.busy() || World.edit || performance.now() < 25000) return; d.h2 = 1; save();
+    Guide.done('Внутри твоего дома можно всё обставить: мебель, обои, пол и новые комнаты. Жми «Мой дом» в меню.', 14000); $('#nav [data-a=house]')?.classList.add('hint'); Sound.play('pop');
+  },
   // Один раз показываем, где дом
   hello() {
     if (!S?.char || Keep.off || window.Visit?.on || this.ask) return; const d = this.d; if (d.hi || UI.open || Games.active || World.edit || $('#nav').hidden || World.hero?.room || World.hero?.sit || S.total < 1 && !d.back && this.lv < 2) return;
@@ -79,4 +87,4 @@ const Home = {
   }
 };
 window.Home = Home; PLACES.push({ id: 'cape', n: 'Домашний мыс', x: -44, z: 73, r: 20, m: 'home', hide: 1 });
-setInterval(() => Home.hello(), 5000);
+setInterval(() => { Home.hello(); Home.tip(); }, 5000);

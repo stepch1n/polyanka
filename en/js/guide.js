@@ -27,6 +27,6 @@ const Guide = {
     this.done('That\'s it, you\'re on your own now! Here are 50 coins for your first shopping. I\'m always nearby, at the edge of the meadow.'); S.coins += 50; save(); UI.hud();
   },
   stop() { S.gd = 99; save(); this.done('All right, have fun! If you need me, I\'m at the edge of the meadow.'); },
-  done(t) { const b = UI.box('guide'); b.hidden = false; b.innerHTML = `<img alt="" data-t="npc:post"><p>${t}</p>`; $$('#nav .hint').forEach(e => e.classList.remove('hint')); setTimeout(() => b.hidden = true, 5500); }
+  done(t, ms = 5500) { const b = UI.box('guide'); b.hidden = false; b.innerHTML = `<img alt="" data-t="npc:post"><p>${t}</p>`; $$('#nav .hint').forEach(e => e.classList.remove('hint')); clearTimeout(this._dn); this._dn = setTimeout(() => { b.hidden = true; $$('#nav .hint').forEach(e => e.classList.remove('hint')); }, ms); }
 };
 { const { quit } = Games; Games.quit = function (l) { if (this.active?.over) Guide.hits.game = 1; return quit.call(this, l); }; setInterval(() => { try { Guide.tick(); } catch (e) { console.warn(e); } }, 450); }

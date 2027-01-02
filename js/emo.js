@@ -22,8 +22,8 @@ const Emo = window.Emo = {
   // ---------- Круг выбора ----------
   open() {
     if (this.b) return this.close(); if (!this.can()) return; Sound.wake?.(); Sound.play('tap'); World.keys = {}; let x = innerWidth / 2, y = innerHeight / 2; if (!this.duo) { const p = World.pos(), s = this.scr(p.x, p.y + 1.4, p.z); x = s[0]; y = s[1]; } x = clamp(x, 180, Math.max(180, innerWidth - 180)); y = clamp(y, 190, Math.max(190, innerHeight - 190));
-    const b = this.b = el(`<div id="emo" role="menu" aria-label="Эмоции"><div style="left:${x}px;top:${y}px"><span></span>${EMOS.map((e, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2; return `<button role="menuitem" data-k="${i}" aria-label="${e[1]}" style="--x:${(Math.cos(a) * 122).toFixed(1)}px;--y:${(Math.sin(a) * 122).toFixed(1)}px">${e[0]}<kbd>${i + 1}</kbd></button>`; }).join('')}</div></div>`); document.body.append(b);
-    const lab = $('span', b); lab.textContent = 'Эмоции'; $$('button', b).forEach(e => { e.onpointerenter = e.onfocus = () => lab.textContent = EMOS[e.dataset.k][1]; e.onclick = q => { q.stopPropagation(); this.play(+e.dataset.k); }; }); b.onpointerdown = e => { e.stopPropagation(); if (e.target === b) this.close(); };
+    const b = this.b = el(`<div id="emo" role="menu" aria-label="Эмоции"><div style="left:${x}px;top:${y}px"><span></span>${EMOS.map((e, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2; return `<button role="menuitem" data-k="${i}" aria-label="${Pair.soft(e[1])}" style="--x:${(Math.cos(a) * 122).toFixed(1)}px;--y:${(Math.sin(a) * 122).toFixed(1)}px">${e[0]}<kbd>${i + 1}</kbd></button>`; }).join('')}</div></div>`); document.body.append(b);
+    const lab = $('span', b); lab.textContent = 'Эмоции'; $$('button', b).forEach(e => { e.onpointerenter = e.onfocus = () => lab.textContent = Pair.soft(EMOS[e.dataset.k][1]); e.onclick = q => { q.stopPropagation(); this.play(+e.dataset.k); }; }); b.onpointerdown = e => { e.stopPropagation(); if (e.target === b) this.close(); };
   },
   close() { this.b?.remove(); this.b = null; },
   // Картинка над своей головой и поза. Вызывается из кадра
