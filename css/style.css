@@ -334,3 +334,6 @@ body:has(.fcall) #toast{top:172px}.trip:has(#dun) .emob.me{right:236px}
 @media(min-width:761px){#nav span{white-space:nowrap}}
 .uiz .sheet{max-height:calc((100dvh - 40px)/var(--ui))}.uiz .album nav{max-height:calc((100dvh - 190px)/var(--ui))}.uiz #talk{width:min(780px,calc((100vw - 32px)/var(--ui)))}.uiz #guide{max-width:calc((100vw - 32px)/var(--ui))}.uiz #banner{width:min(720px,calc(92vw/var(--ui)))}.uiz .pcard{width:min(980px,calc(96vw/var(--ui)))}.uiz .fcall,.uiz #visit,.uiz #thelp{max-width:calc(94vw/var(--ui))}.uiz .trip #tgoal{max-width:min(560px,calc(40vw/var(--ui)))}
 .uiz .bubble{font-size:calc(16px*var(--ui))}.uiz .nick{font-size:calc(13px*var(--ui))}
+
+.gfx{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.gfx .btn{padding:8px 14px}.gfx [aria-checked=true]{background:#ffd76a;color:#5a3a10;cursor:default}
+.lite #modal,.lite .gover{-webkit-backdrop-filter:none;backdrop-filter:none}

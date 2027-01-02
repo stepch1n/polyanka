@@ -2,12 +2,37 @@ import * as T from '../../vendor/three.js';
 export { T };
 { const c = T.ShaderChunk, a = c.lights_fragment_begin, i = a.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )'), j = a.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )', i);
   if (i > 0 && j > i) c.lights_fragment_begin = a.slice(0, i) + `#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )
+  #ifdef STANDARD
   for(int i=0;i<NUM_POINT_LIGHTS;i++){vec3 lv=pointLights[i].position-geometryPosition;float d2=dot(lv,lv),R=pointLights[i].distance;if(d2<R*R&&pointLights[i].color.r>.01){float d=sqrt(d2);vec3 l=lv/d;float q=d2/(R*R),w=1.-q*q,nl=saturate(dot(geometryNormal,l));vec3 lc=pointLights[i].color*(w*w*pow(max(d,.1),-pointLights[i].decay)*nl);vec3 hv=normalize(l+geometryViewDir);float sp=1.-material.roughness;reflectedLight.directDiffuse+=lc*material.diffuseContribution*.3183;reflectedLight.directSpecular+=lc*sp*sp*.25*pow(saturate(dot(geometryNormal,hv)),8.+sp*90.);}}
+  #else
+  for(int i=0;i<NUM_POINT_LIGHTS;i++){vec3 lv=pointLights[i].position-geometryPosition;float d2=dot(lv,lv),R=pointLights[i].distance;if(d2<R*R&&pointLights[i].color.r>.01){float d=sqrt(d2),q=d2/(R*R),w=1.-q*q;reflectedLight.directDiffuse+=pointLights[i].color*(w*w*pow(max(d,.1),-pointLights[i].decay)*saturate(dot(geometryNormal,lv/d)))*material.diffuseColor*.3183;}}
+  #endif
   #endif
   ` + a.slice(j); }
 T.ShaderChunk.beginnormal_vertex += '\nif(dot(objectNormal,objectNormal)<1e-9)objectNormal=vec3(0.,1.,0.);\n';
 T.ShaderChunk.opaque_fragment = 'if(any(isnan(outgoingLight)))outgoingLight=diffuseColor.rgb*.5;outgoingLight=min(vec3(64.),max(vec3(0.),outgoingLight));if(any(isnan(outgoingLight)))outgoingLight=vec3(.2);\n' + T.ShaderChunk.opaque_fragment;
-export const EZ = window.EZ = (() => { try { return localStorage.getItem('twisle-ez') === '1' ? 1 : 0; } catch { return 0; } })();
+export const GPU = (() => { try { const c = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }), e = c.getExtension('WEBGL_debug_renderer_info'), s = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)); c.getExtension('WEBGL_lose_context')?.loseContext(); return s; } catch { return ''; } })();
+export function guess(s, cores = 8) {
+  s = s.toLowerCase(); const t = r => r.test(s); let q = 2;
+  if (t(/swiftshader|llvmpipe|softpipe|basic render|software/)) q = 0;
+  else if (t(/apple/)) return 3;
+  else if (t(/nvidia|geforce|quadro/)) q = t(/rtx|gtx (10[678]0|16\d\d|9[78]0)/) ? 3 : t(/mx ?[12]\d\d|gt ?\d{3,4}\b|\b[4-9][1-4]0mx?\b|geforce 9[1-4]0/) ? 1 : 2;
+  else if (t(/radeon|amd/)) q = t(/rx (vega|[5-9]\d{3}|5[789]0)/) ? 3 : t(/[67][0-9]0m/) ? 2 : 1;
+  else if (t(/intel/)) q = t(/arc/) ? 3 : t(/iris.*xe/) ? 2 : t(/iris|uhd graphics 7/) ? 1 : 0;
+  else if (t(/adreno|mali|powervr|xclipse/)) q = t(/adreno.*[678][3-9]\d|mali-g[67]1[05]|xclipse/) ? 2 : 1;
+  return cores <= 4 ? Math.min(q, 2) : q;
+}
+const QS = (() => { let v = null, a = null; try { v = localStorage.getItem('twisle-q'); if (v === null && localStorage.getItem('twisle-ez') === '1') v = '1'; a = localStorage.getItem('twisle-qa'); } catch { } const ok = x => /^[0-4]$/.test(x ?? ''), g = guess(GPU, navigator.hardwareConcurrency || 8); return ok(v) ? { q: +v, auto: 0 } : { q: ok(a) ? Math.min(g, +a) : g, auto: 1 }; })();
+export const Q = QS.q; window.Gfx = { q: Q, auto: QS.auto, gpu: GPU, guess };
+export const G = [
+  { pr: .75, lo: .5, aa: 0, sm: 0, gr: .2, fur: 0, far: 0, cut: 62 },
+  { pr: .85, lo: .55, aa: 0, sm: 1024, gr: .34, fur: 0, far: 0, cut: 80 },
+  { pr: 1, lo: .7, aa: 2, sm: 1536, gr: .6, fur: .5, far: 24, cut: 110 },
+  { pr: 1.3, lo: .8, aa: 4, sm: 2048, gr: 1, fur: 1, far: 36, cut: 0 },
+  { pr: 2, lo: 1, aa: 4, sm: 4096, gr: 1.5, fur: 1.3, far: 90, cut: 0 }][Q];
+export const matte = o => { if (Q > 1) return new T.MeshStandardMaterial(o); const { roughness, metalness, ...p } = o; return new T.MeshLambertMaterial(p); };
+export const DULL = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '#if defined(USE_ENVMAP)&&defined(STANDARD)\nvec3 dI=getIBLIrradiance(geometryNormal);irradiance+=dI;radiance+=dI*RECIPROCAL_PI;\n#endif'); };
+export const EZ = window.EZ = Q < 2 ? 1 : 0; document.documentElement.classList.toggle('lite', !!EZ);
 export const SAFE = 'vec3 safe(vec3 c){return any(isnan(c))||any(isinf(c))?vec3(0.):min(vec3(64.),max(vec3(0.),c));}';
 export const PAL = { wood: '#cf935f', woodD: '#8e5a3e', cream: '#fff0dc', berry: '#ea4f72', pink: '#ffa4ba', mint: '#86dcc2', sky: '#82c4f4', lav: '#ad9bf0', gold: '#ffc542', leaf: '#6cc282', pine: '#35957a', stone: '#c8c0d6', snow: '#f4f8ff', choc: '#7a4832', ink: '#3a2a34', orange: '#ff9a42', red: '#e8454f', night: '#4d4a8c' };
 export const U = { time: { value: 0 }, glow: { value: .3 }, snow: { value: 1 }, rim: { value: new T.Color('#ffe6d8') }, rimK: { value: .5 }, hero: { value: new T.Vector3(0, -99, 0) } };
@@ -20,7 +45,7 @@ float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 const NOTINT = new T.Vector4(0, 0, 0, 0);
 export function clay(opt = {}, fur = null, tint = null) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...opt });
+  const m = matte({ vertexColors: true, roughness: .75, metalness: 0, ...opt });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uT: U.time, uGlow: U.glow, uSnow: U.snow, uRim: U.rim, uRimK: U.rimK, uLen: { value: fur?.len || 0 }, uN: { value: fur?.n || 1 }, uD: { value: fur?.d || 1 }, uTint: { value: tint || NOTINT } });
     s.vertexShader = `attribute vec4 aux;varying vec4 vAux;varying vec3 vWN;varying vec3 vWP;varying vec3 vOP;varying float vH;uniform float uT,uLen,uN,uSnow;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -87,8 +112,9 @@ export function instance(m, shadow = true) {
   const g = new T.Group(); g.userData.m = m; if (m.geo) { const a = new T.Mesh(m.geo, CLAY); a.castShadow = a.receiveShadow = shadow; g.add(a); }
   g.userData.anim = m.parts.map((p, i) => { const a = new T.Mesh(p.geo, CLAY); a.castShadow = shadow; a.position.set(...p.pos); g.add(a); return { a, ...p, ph: i * 1.7 + Math.random() * 6 }; }); return g;
 }
+function cutFar(g, m, d, e) { if (!G.cut) return; const s = Math.max(.8, (m.geo ? m.geo.boundingSphere.radius : 1) * Math.hypot(e[0], e[1], e[2]) / 1.6), c = d > G.cut * s * (g.userData.cut ? .95 : 1) ? 1 : 0; if ((g.userData.cut || 0) === c) return; g.userData.cut = c; g.traverse(q => q.layers.set(c)); }
 export function lod(L, eye, far) {
-  let made = 0; for (const g of L) { const m = g.userData.m; if (!m?.lite || !g.visible || g.userData.own) continue; const e = g.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), s = Math.max(1, m.geo ? m.geo.boundingSphere.radius * Math.hypot(e[0], e[1], e[2]) / 2.5 : 1), on = d > far * s * (g.userData.lo ? .94 : 1); if (!!g.userData.lo === on) continue; if (on && !m.lo) { if (made) continue; made = 1; }
+  let made = 0; for (const g of L) { const m = g.userData.m; if (!m?.lite || !g.visible || g.userData.own) continue; const e = g.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z), s = Math.max(1, m.geo ? m.geo.boundingSphere.radius * Math.hypot(e[0], e[1], e[2]) / 2.5 : 1), on = d > far * s * (g.userData.lo ? .94 : 1); cutFar(g, m, d, e); if (!!g.userData.lo === on) continue; if (on && !m.lo) { if (made) continue; made = 1; }
     const q = on ? m.lite() : m; g.userData.lo = on; if (m.geo) g.children[0].geometry = q.geo; g.userData.anim.forEach((p, i) => p.a.geometry = q.parts[i].geo); }
 }
 export function animate(g, t) {
@@ -99,15 +125,17 @@ export function animate(g, t) {
 export const Engine = {
   low: 0,
   init(canvas) {
-    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02; r.info.autoReset = false;
-    this.top = Math.min(devicePixelRatio || 1, EZ ? 1 : 1.3); this.pr = this.top; this.low = EZ ? 2 : 0; this.env = envFor(r);
-    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: EZ ? 2 : 4 });
+    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = !!G.sm; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02; r.info.autoReset = false;
+    this.top = Q > 1 ? Math.min(devicePixelRatio || 1, G.pr) : Math.min(devicePixelRatio || 1, 1) * G.pr; this.pr = this.top; this.low = EZ ? 2 : Q < 3 ? 1 : 0; this.env = EZ ? null : envFor(r);
+    const hf = { type: T.HalfFloatType, depthBuffer: false }, rt = () => new T.WebGLRenderTarget(4, 4, hf); this.rt = new T.WebGLRenderTarget(4, 4, Q < 3 ? { type: T.UnsignedInt101111Type, format: T.RGBFormat, samples: G.aa } : { type: T.HalfFloatType, samples: G.aa });
     this.bloom = { strength: .32, radius: .75, threshold: .82 }; const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', sm = (fragmentShader, uniforms, o = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false, ...o });
     this.brt = rt(); this.bl = [0, 1, 2, 3, 4].map(() => [rt(), rt()]); this.bright = sm(SAFE + 'uniform sampler2D t;uniform float th;varying vec2 v;void main(){vec3 c=safe(texture2D(t,v).rgb);gl_FragColor=vec4(c*smoothstep(th,th+.01,dot(c,vec3(.2126,.7152,.0722))),1.);}', { t: { value: null }, th: { value: 1 } }, { toneMapped: false });
     this.blur = [6, 10, 14, 18, 22].map(k => { const g = i => Math.exp(-.5 * i * i / (k / 3) ** 2) * .39894 / (k / 3), w = [], o = []; let sum = g(0); for (let i = 1; i < k; i += 2) { const p = g(i), q = i + 1 < k ? g(i + 1) : 0; w.push(p + q); o.push(i + q / (p + q)); sum += 2 * (p + q); } const f = x => x.toFixed(6); return sm(`uniform sampler2D t;uniform vec2 d;varying vec2 v;void main(){vec3 c=texture2D(t,v).rgb*${f(g(0) / sum)};${w.map((q, i) => `c+=(texture2D(t,v+d*${f(o[i])}).rgb+texture2D(t,v-d*${f(o[i])}).rgb)*${f(q / sum)};`).join('')}gl_FragColor=vec4(c,1.);}`, { t: { value: null }, d: { value: new T.Vector2() } }, { toneMapped: false }); });
     this.lens = sm(`${SAFE}uniform sampler2D tDiffuse,b0,b1,b2,b3,b4;uniform vec2 uPx;uniform float uTilt,uMid,uVig,uFade,uBs,uBr;uniform vec3 uTint;varying vec2 v;float lf(float f){return mix(f,1.2-f,uBr);}
-      void main(){float c=smoothstep(.2,.56,abs(v.y-uMid))*uTilt;vec3 a=safe(texture2D(tDiffuse,v).rgb);if(c>.02){float w=1.;for(int i=0;i<18;i++){float f=float(i)+.5,r=sqrt(f/18.),t=f*2.39996;vec3 s=safe(texture2D(tDiffuse,v+vec2(cos(t),sin(t))*r*c*uPx*9.).rgb);float k=1.+dot(s,vec3(.35));a+=s*k;w+=k;}a/=w;}
-      a+=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);
+      void main(){float c=smoothstep(.2,.56,abs(v.y-uMid))*uTilt;vec3 a=safe(texture2D(tDiffuse,v).rgb);${G.aa ? '' : `{vec2 p=1./vec2(textureSize(tDiffuse,0));vec3 L=vec3(.3,.6,.1);
+#define LM(o) dot(min(texture2D(tDiffuse,v+p*o).rgb,1.5),L)
+float m=dot(min(a,1.5),L),x0=LM(vec2(-.5,-.5)),x1=LM(vec2(.5,-.5)),x2=LM(vec2(-.5,.5)),x3=LM(vec2(.5,.5)),lo=min(m,min(min(x0,x1),min(x2,x3))),hi=max(m,max(max(x0,x1),max(x2,x3)));if(hi-lo>max(.04,hi*.12)){vec2 d=vec2((x2+x3)-(x0+x1),(x0+x2)-(x1+x3));d=clamp(d/(min(abs(d.x),abs(d.y))+max((x0+x1+x2+x3)*.03,.008)),-6.,6.)*p;vec3 A=.5*(texture2D(tDiffuse,v-d*.167).rgb+texture2D(tDiffuse,v+d*.167).rgb),B=A*.5+.25*(texture2D(tDiffuse,v-d*.5).rgb+texture2D(tDiffuse,v+d*.5).rgb);float l=dot(min(B,1.5),L);a=safe(l<lo||l>hi?A:B);}}`}if(c>.02){float w=1.;for(int i=0;i<18;i++){float f=float(i)+.5,r=sqrt(f/18.),t=f*2.39996;vec3 s=safe(texture2D(tDiffuse,v+vec2(cos(t),sin(t))*r*c*uPx*9.).rgb);float k=1.+dot(s,vec3(.35));a+=s*k;w+=k;}a/=w;}
+      ${Q ? '' : '//'}a+=uBs*(lf(1.)*texture2D(b0,v).rgb+lf(.8)*texture2D(b1,v).rgb+lf(.6)*texture2D(b2,v).rgb+lf(.4)*texture2D(b3,v).rgb+lf(.2)*texture2D(b4,v).rgb);
       vec2 q=v-.5;a*=uTint*(1.-uVig*smoothstep(.25,.85,length(q)*1.25));float l=dot(a,vec3(.3,.6,.1));a=mix(vec3(l),a,1.16);a=mix(a,a*a*(3.-2.*min(a,1.)),.22*step(max(a.r,max(a.g,a.b)),1.));gl_FragColor=vec4(mix(a,vec3(1.,.95,.92),uFade),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -120,27 +148,28 @@ export const Engine = {
   shot() { const pr = this.pr, c = document.createElement('canvas'); this.pr = Math.min(2, 2600 / innerWidth); this.size(); this.draw(); c.width = this.r.domElement.width; c.height = this.r.domElement.height; c.getContext('2d').drawImage(this.r.domElement, 0, 0); this.pr = pr; this.n = 0; this.size(); this.draw(); return c; },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
   draw() {
-    const r = this.r, B = this.bloom, L = this.lens.uniforms; r.info.reset(); r.setRenderTarget(this.rt); if (this.low > 1) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    const r = this.r, am = this.view.scene.userData.amb; if (am) am.intensity = 3.3 * this.view.scene.environmentIntensity;  if (!Q) { r.info.reset(); const L = this.lens.uniforms, ac = r.autoClear; r.setRenderTarget(this.rt); r.render(this.view.scene, this.view.camera); r.autoClear = false; L.uTilt.value = 0; this.pass(this.lens, null); r.autoClear = ac; return; } const B = this.bloom, L = this.lens.uniforms; r.info.reset(); r.setRenderTarget(this.rt); if (this.low > 1) { this.odd = !this.odd; r.shadowMap.autoUpdate = this.odd || this.sv !== this.view; this.sv = this.view; } r.render(this.view.scene, this.view.camera); r.shadowMap.autoUpdate = true; const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     this.bright.uniforms.t.value = this.rt.texture; this.bright.uniforms.th.value = B.threshold; this.pass(this.bright, this.brt); let src = this.brt.texture;
     this.bl.forEach(([a, b], i) => { const m = this.blur[i], u = m.uniforms; u.t.value = src; u.d.value.set(1 / a.width, 0); this.pass(m, a); u.t.value = a.texture; u.d.value.set(0, 1 / a.height); this.pass(m, b); src = b.texture; });
-    if (EZ) L.uTilt.value = 0; L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
+    if (Q < 3) L.uTilt.value = 0; L.uBs.value = B.strength; L.uBr.value = B.radius; this.pass(this.lens, null); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   },
   tune(raw) {
     if (raw > .7) return; raw = Math.min(raw, .12); this.n = (this.n || 0) + 1; if (this.n < 60) { this.avg = 0; return; } this.avg = this.avg ? this.avg * .97 + raw * .03 : raw; const top = this.top;
-    const c30 = this.avg > .0322 && this.avg < .0345; if (this.cap) return; if (this.n > 150 && this.was && c30) { this.cap = 1; this.pr = top; this.low = EZ ? 2 : 0; this.rt.dispose(); this.rt.samples = EZ ? 2 : 4; this.n = 0; this.size(); this.draw(); return; } 
-    if (this.n > 150 && this.avg > .0195 && this.pr > (EZ ? .65 : .8)) { this.was = c30; if (this.up) this.lock = this.pr; this.pr = Math.max(EZ ? .65 : .8, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
+    const c30 = this.avg > .0322 && this.avg < .0345; if (this.cap) return; if (this.n > 150 && this.was && c30) { this.cap = 1; this.pr = top; this.low = EZ ? 2 : Q < 3 ? 1 : 0; this.rt.dispose(); this.rt.samples = G.aa; this.n = 0; this.size(); this.draw(); return; } 
+    if (this.n > 150 && this.avg > .0195 && this.pr > G.lo) { this.was = c30; if (this.up) this.lock = this.pr; this.pr = Math.max(G.lo, this.pr * (this.avg > .03 ? .75 : .9)); this.n = 0; this.up = 0; this.size(); this.draw(); }
     else if (this.n > 150 && this.avg > .024 && this.low < 2) { this.n = 0; if (++this.low === 1) { this.rt.dispose(); this.rt.samples = 2; } else window.UI?.heavy?.(); this.lock = this.pr; } 
+    else if (this.n > 600 && this.avg > .026 && this.low > 1 && !this.hv) { this.hv = 1; window.UI?.heavy?.(); }
     else if (this.n > 900 && this.avg < .0172 && this.pr < top && !(this.pr / .9 >= (this.lock || 9) - .01)) { this.pr = Math.min(top, this.pr / .9); this.n = 0; this.up = 1; this.size(); this.draw(); } 
   }
 };
 export function envFor(r) { const s = new T.Scene(); s.add(new T.Mesh(new T.SphereGeometry(10, 24, 16), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 v;void main(){vec3 c=mix(vec3(.75,.62,.66),vec3(.72,.86,1.05),smoothstep(-.3,.6,v.y));c+=vec3(2.6,2.2,1.7)*smoothstep(.93,.99,dot(v,normalize(vec3(.5,.7,.5))));c+=vec3(.9,1.,1.2)*smoothstep(.8,.95,dot(v,normalize(vec3(-.7,.5,.2))));gl_FragColor=vec4(c,1.);}' }))); const p = new T.PMREMGenerator(r), t = p.fromScene(s, .04).texture; p.dispose(); return t; }
 const sx = new T.Vector3(), sy = new T.Vector3(), sz = new T.Vector3(); export function follow(L, x, y, z, dir, far, k) { sz.copy(dir).normalize(); sx.set(0, 1, 0).cross(sz).normalize(); sy.crossVectors(sz, sx); const p = L.target.position.set(x, y, z), t = 2 * k / L.shadow.mapSize.x, a = Math.round(p.dot(sx) / t) * t, b = Math.round(p.dot(sy) / t) * t, c = Math.round(p.dot(sz)); p.set(0, 0, 0).addScaledVector(sx, a).addScaledVector(sy, b).addScaledVector(sz, c); L.position.copy(p).addScaledVector(sz, far); L.target.updateMatrixWorld(); }
 export function lights(scene, o = {}) {
-  const sun = new T.DirectionalLight('#ffe3c2', 2.6); sun.castShadow = true; sun.shadow.mapSize.setScalar(EZ ? 1024 : 2048); const c = sun.shadow.camera, k = o.k || 16; c.left = c.bottom = -k; c.right = c.top = k; c.near = 1; c.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 5; sun.position.set(12, 22, 12);
-  const sky = new T.HemisphereLight('#cfe6ff', '#e8b9a6', 1.15), fill = new T.DirectionalLight('#a9c6ff', .55); fill.position.set(-10, 7, -8); scene.add(sun, sun.target, sky, fill); return { sun, sky, fill };
+  const sun = new T.DirectionalLight('#ffe3c2', 2.6); sun.castShadow = !!G.sm; sun.shadow.mapSize.setScalar(G.sm || 16); const c = sun.shadow.camera, k = o.k || 16; c.left = c.bottom = -k; c.right = c.top = k; c.near = 1; c.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 5; sun.position.set(12, 22, 12);
+  const sky = new T.HemisphereLight('#cfe6ff', '#e8b9a6', 1.15), fill = new T.DirectionalLight('#a9c6ff', .55); fill.position.set(-10, 7, -8); scene.add(sun, sun.target, sky, fill); if (EZ && !o.env) { const a = scene.userData.amb = new T.HemisphereLight(0, 0, 1); a.color.setRGB(.986, 1.101, 1.281); a.groundColor.setRGB(.75, .621, .662); scene.add(a); } return { sun, sky, fill };
 }
 class Mini {
-  constructor(w, h, live) { this.c = document.createElement('canvas'); this.r = new T.WebGLRenderer({ canvas: this.c, alpha: true, antialias: true, preserveDrawingBuffer: !live }); this.r.setPixelRatio(live ? Math.min(2, devicePixelRatio) : 1); this.r.setSize(w, h, false); this.r.toneMapping = T.NeutralToneMapping; this.r.shadowMap.enabled = !!live; this.scene = new T.Scene(); this.scene.environment = envFor(this.r); this.scene.environmentIntensity = .55; const l = lights(this.scene, { k: 5 }); l.sun.position.set(4, 8, 7); l.sky.intensity = .8; this.cam = new T.PerspectiveCamera(24, w / h, .1, 100); this.scene.add(this.cam); }
+  constructor(w, h, live) { this.c = document.createElement('canvas'); this.r = new T.WebGLRenderer({ canvas: this.c, alpha: true, antialias: true, preserveDrawingBuffer: !live }); this.r.setPixelRatio(live ? Math.min(2, devicePixelRatio) : 1); this.r.setSize(w, h, false); this.r.toneMapping = T.NeutralToneMapping; this.r.shadowMap.enabled = !!live; this.scene = new T.Scene(); this.scene.environment = envFor(this.r); this.scene.environmentIntensity = .55; const l = lights(this.scene, { k: 5, env: 1 }); l.sun.position.set(4, 8, 7); l.sky.intensity = .8; this.cam = new T.PerspectiveCamera(24, w / h, .1, 100); this.scene.add(this.cam); }
   frame(obj, o = {}) { const b = new T.Box3().setFromObject(obj), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), t = Math.tan(this.cam.fov * Math.PI / 360), k = Math.max(s.y, Math.hypot(s.x, s.z) * .92 / this.cam.aspect, .01) / 2 * (o.pad || 1.12), d = k / t + s.z / 2, a = o.a ?? .5, e = o.e ?? .3; this.cam.position.set(c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d); this.cam.lookAt(c); }
 }
 export const Thumbs = {

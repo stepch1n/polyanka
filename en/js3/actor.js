@@ -1,8 +1,8 @@
-import { T, Build, PAL as C, CLAY, furMat, U, tintMat, EZ } from './engine.js';
+import { T, Build, PAL as C, CLAY, furMat, U, tintMat, EZ, G } from './engine.js';
 import { knitGeo } from './models3.js';
 import { flair, skyMat } from './flair.js';
 const GL = { q: .25 }, B = () => new Build({ ao: 0 }), id4 = new T.Matrix4();
-function fur(b, len = .075, n = 14, d = 26) { const g = b.geo ? b.geo() : b, o = new T.Group(); if (!g) return o; const c = new T.Mesh(g, CLAY.bald || CLAY); c.castShadow = c.receiveShadow = true; o.add(c); if (EZ) return o; const m = new T.InstancedMesh(g, furMat(len, n, d), n); for (let i = 0; i < n; i++) m.setMatrixAt(i, id4); m.computeBoundingSphere(); m.boundingSphere.radius += len + .05; m.receiveShadow = true; m.userData.fur = 1; o.add(m); return o; }
+function fur(b, len = .075, n = 14, d = 26) { const g = b.geo ? b.geo() : b, o = new T.Group(); if (!g) return o; const c = new T.Mesh(g, CLAY.bald || CLAY); c.castShadow = c.receiveShadow = true; o.add(c); if (EZ) return o; n = Math.max(4, Math.round(n * G.fur)); const m = new T.InstancedMesh(g, furMat(len, n, d), n); for (let i = 0; i < n; i++) m.setMatrixAt(i, id4); m.computeBoundingSphere(); m.boundingSphere.radius += len + .05; m.receiveShadow = true; m.userData.fur = 1; o.add(m); return o; }
 const solid = (b, mat = CLAY) => { const g = b.geo(); if (!g) return new T.Group(); const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; };
 const sides = f => { f(-1); f(1); };
 export const CH = {

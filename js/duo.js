@@ -1,4 +1,4 @@
-// Игры для двоих по выходным: комната по коду пары или по приглашению, девять игр, где по одному не справиться.
+// Игры для двоих: комната по коду пары или по приглашению, девять игр, где по одному не справиться.
 // Каждый сам хозяин своих движений, общий мир считает первый игрок. Всё ходит через Live, состояние в одной короткой строке
 const DUO = [
   ['raft', 'Облачный плот', 'Ты гребёшь со своей стороны: пробел или клик. Гребите по очереди, чтобы плыть прямо, собирайте звёзды и обходите камни.', 'p_star'],
@@ -20,8 +20,6 @@ const DUOTRIP = ['trip', 'Последний луч', 'Большая экспе
 const DUOGIFT = [[5, 'duoswing'], [14, 'duolamp'], [27, 'duostatue']];
 const Duo = window.Duo = {
   defs: {}, add(id, run) { this.defs[id] = run; }, get stars() { return Object.values(S.duo?.st || {}).reduce((a, b) => a + b, 0); },
-  // Пятница, суббота, воскресенье. Хозяин игры может заглянуть в любой день
-  get open1() { const d = new Date().getDay(); return d === 5 || d === 6 || d === 0 || Plus.own === 1 || !!this.R && sessionStorage.getItem('polyanka-vip') === this.c; },
   async key(c) { return 'duo' + Acc.hex(new Uint8Array(await crypto.subtle.digest('SHA-256', Acc.raw('duo/' + c)))).slice(0, 40); },
   code() { return [...crypto.getRandomValues(new Uint32Array(8))].map(x => Pair.AB[x % Pair.AB.length]).join(''); },
   link() { const m = location.hash.match(/^#d=([\w-]+)/); if (!m) return; sessionStorage.setItem('polyanka-duo', Pair.norm(m[1])); history.replaceState(null, '', location.pathname + location.search); },
@@ -39,7 +37,7 @@ const Duo = window.Duo = {
   pick(id) { this.out = { g: this.out?.g === id && !this.on ? '' : id, r: 1 + Math.floor(Math.random() * 2e9) }; this.R?.send(1); this.draw(); this.meet(); },
   // ---------- Окно ----------
   async show() {
-    if (Visit.on) return; Plus.check(); const b = this.view = UI.sheet('Вдвоём по выходным', '<div></div>', { size: 'm', id: 'duo' }); UI.after = () => { if (!this.on) this.leave(); }; const c = sessionStorage.getItem('polyanka-duo'); if (c) { const m = sessionStorage.getItem('polyanka-duog'); sessionStorage.removeItem('polyanka-duo'); sessionStorage.removeItem('polyanka-duog'); if (c.length === 8) { await this.enter(c, 0); if (duoName(m || '')) { this.out = { g: m, r: 1 + Math.floor(Math.random() * 2e9) }; this.R?.send(1); } } } else if (!this.R && this.open1 && S.pair?.n && !S.pair.gone) await this.enter(S.pair.c, 1); if (b.isConnected) this.draw(); Friends.tick(1); clearInterval(this.iv); this.iv = setInterval(() => { if (!b.isConnected) return clearInterval(this.iv); this.draw(1); }, 2500);
+    if (Visit.on) return; Plus.check(); const b = this.view = UI.sheet('Игры вдвоём', '<div></div>', { size: 'm', id: 'duo' }); UI.after = () => { if (!this.on) this.leave(); }; const c = sessionStorage.getItem('polyanka-duo'); if (c) { const m = sessionStorage.getItem('polyanka-duog'); sessionStorage.removeItem('polyanka-duo'); sessionStorage.removeItem('polyanka-duog'); if (c.length === 8) { await this.enter(c, 0); if (duoName(m || '')) { this.out = { g: m, r: 1 + Math.floor(Math.random() * 2e9) }; this.R?.send(1); } } } else if (!this.R && S.pair?.n && !S.pair.gone) await this.enter(S.pair.c, 1); if (b.isConnected) this.draw(); Friends.tick(1); clearInterval(this.iv); this.iv = setInterval(() => { if (!b.isConnected) return clearInterval(this.iv); this.draw(1); }, 2500);
   },
   // Друзья, которых можно позвать прямо отсюда: сначала те, кто в игре
   pals() {
@@ -51,9 +49,9 @@ const Duo = window.Duo = {
   draw(soft) {
     const b = this.view; if (!b?.isConnected || this.on) return; const st = S.duo?.st || {}, R = this.R, p = this.pal, n = this.stars, gi = DUOGIFT.find(g => n < g[0]);
     const who = i => `<div><img alt="" data-t="face:${[i.c, i.w?.hat || '', i.w?.face || ''].join('~')}"><b>${esc(i.n)}</b></div>`, err = R?.no && !R.ok ? Pair.say(R.no) : !Acc.can ? Pair.say(0) : this.full ? 'В этой комнате уже двое' : '';
-    const top = !this.open1 ? '<p class="center">Парные игры открываются в пятницу и ждут до вечера воскресенья. Соберитесь вдвоём!</p>' : `<div class="duo2">${R ? who({ n: S.name, c: S.char, w: S.wear }) : ''}<i>♥</i>${p ? who(p.i) : `<div class="wt"><b>${R ? 'Ждём второго…' : 'Кого позовём?'}</b></div>`}</div>${err ? `<p class="er center">${err}</p>` : ''}${p ? `<p class="center soft">${p.p.g && p.p.g !== this.out.g ? `${esc(p.i.n)} зовёт: «${duoName(p.p.g)}»` : this.out.g ? 'Ждём, когда второй нажмёт на ту же игру' : 'Выберите одну и ту же игру'}</p>` : `<div class="row" style="justify-content:center">${R && this.own ? '<span class="soft">Пара увидит это окно у себя, а друга позови из списка.</span>' : ''}</div>${this.pals()}`}`;
-    const tr = `<button class="duob big ${this.out?.g === 'trip' ? 'mine' : ''} ${p?.p.g === 'trip' ? 'call' : ''}" data-g="trip" ${this.open1 ? '' : 'disabled'}><img alt="" data-t="m:beacon"><b>${DUOTRIP[1]}</b><small>${DUOTRIP[2]}</small></button>`;
-    const h = `${top}<div class="mt">${tr}</div><div class="games">${DUO.map(g => `<button class="gc ${st[g[0]] ? 'done' : ''} ${this.out?.g === g[0] ? 'mine' : ''} ${p?.p.g === g[0] ? 'call' : ''}" data-g="${g[0]}" ${this.open1 ? '' : 'disabled'}><img alt="" data-t="m:${g[3]}"><b>${g[1]}</b><small>${'★'.repeat(st[g[0]] || 0)}${'☆'.repeat(3 - (st[g[0]] || 0))}</small></button>`).join('')}</div><p class="soft center mt">${gi ? `Звёзд вместе: ${n}. Подарок за ${gi[0]}: «${ITEMS[gi[1]].n}»` : `Звёзд вместе: ${n}. Все подарки собраны!`}</p>`;
+    const top = `<div class="duo2">${R ? who({ n: S.name, c: S.char, w: S.wear }) : ''}<i>♥</i>${p ? who(p.i) : `<div class="wt"><b>${R ? 'Ждём второго…' : 'Кого позовём?'}</b></div>`}</div>${err ? `<p class="er center">${err}</p>` : ''}${p ? `<p class="center soft">${p.p.g && p.p.g !== this.out.g ? `${esc(p.i.n)} зовёт: «${duoName(p.p.g)}»` : this.out.g ? 'Ждём, когда второй нажмёт на ту же игру' : 'Выберите одну и ту же игру'}</p>` : `<div class="row" style="justify-content:center">${R && this.own ? '<span class="soft">Пара увидит это окно у себя, а друга позови из списка.</span>' : ''}</div>${this.pals()}`}`;
+    const tr = `<button class="duob big ${this.out?.g === 'trip' ? 'mine' : ''} ${p?.p.g === 'trip' ? 'call' : ''}" data-g="trip"><img alt="" data-t="m:beacon"><b>${DUOTRIP[1]}</b><small>${DUOTRIP[2]}</small></button>`;
+    const h = `${top}<div class="mt">${tr}</div><div class="games">${DUO.map(g => `<button class="gc ${st[g[0]] ? 'done' : ''} ${this.out?.g === g[0] ? 'mine' : ''} ${p?.p.g === g[0] ? 'call' : ''}" data-g="${g[0]}"><img alt="" data-t="m:${g[3]}"><b>${g[1]}</b><small>${'★'.repeat(st[g[0]] || 0)}${'☆'.repeat(3 - (st[g[0]] || 0))}</small></button>`).join('')}</div><p class="soft center mt">${gi ? `Звёзд вместе: ${n}. Подарок за ${gi[0]}: «${ITEMS[gi[1]].n}»` : `Звёзд вместе: ${n}. Все подарки собраны!`}</p>`;
     if (soft && h === this._h) return; this._h = h; b.innerHTML = h; $$('[data-g]', b).forEach(e => e.onclick = () => { Sound.play('tap'); this.pick(e.dataset.g); }); $$('[data-f]', b).forEach(e => e.onclick = () => this.ask(e.dataset.f)); $('.af', b)?.addEventListener('click', () => { UI.close(); Friends.open(); }); $('.ac', b)?.addEventListener('click', () => Acc.open());
   },
   // ---------- Игра ----------
@@ -83,7 +81,7 @@ const Duo = window.Duo = {
   tripEnd(fin) { this.on = null; this.lastR = 0; this.out = { g: '', r: 0 }; this.R?.send(1); if (fin) { S.duo ||= {}; S.duo.tr = (S.duo.tr || 0) + 1; save(); this.leave(); } else setTimeout(() => { if (this.R && !UI.open && !Games.active) this.show(); }, 900); },
   back(again) { this.on = null; this.out = { g: '', r: 0 }; this.R?.send(1); Games.quit(); this.show(); },
   // ---------- Зов ----------
-  async call() { if (!S?.char || Keep.off || this.R || !this.open1 || UI.open || Games.active || document.hidden || !Pair.on || !S.pair?.n || S.pair.gone) return; if (Date.now() - (this._c || 0) < 6e5) return; if (await Live.count(await this.key(S.pair.c)) > 0) { this._c = Date.now(); UI.toast(`${S.pair.n} ждёт тебя: «Игры», «Вдвоём по выходным»`); Sound.play('good'); } },
+  async call() { if (!S?.char || Keep.off || this.R || UI.open || Games.active || document.hidden || !Pair.on || !S.pair?.n || S.pair.gone) return; if (Date.now() - (this._c || 0) < 6e5) return; if (await Live.count(await this.key(S.pair.c)) > 0) { this._c = Date.now(); UI.toast(`${S.pair.n} ждёт тебя: «Игры», «Вдвоём по выходным»`); Sound.play('good'); } },
   start() { this.link(); setInterval(() => this.call(), 40000); const go = setInterval(() => { if (!sessionStorage.getItem('polyanka-duo')) return; if (S?.char && !UI.open && !Games.active && !$('#nav').hidden && Acc.me) this.show(); }, 1500); addEventListener('hashchange', () => this.link()); }
 };
 Duo.start();

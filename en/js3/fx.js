@@ -1,4 +1,4 @@
-import { T, U, NOISE, EZ } from './engine.js';
+import { T, U, NOISE, EZ, Q } from './engine.js';
 const cell = 128, SP = { dot: 0, glint: 1, heart: 2, flake: 3, petal: 4, puff: 5, note: 6, zed: 7, spark: 8, ring: 9, leaf: 10, conf: 11, bubble: 12, drop: 13 };
 let atlasT; function atlas() {
   if (atlasT) return atlasT; const c = document.createElement('canvas'); c.width = c.height = cell * 4; const g = c.getContext('2d');
@@ -80,7 +80,8 @@ export function rays(scene, n = 7, at = [0, 0, 0]) {
 export const Mirror = {
   init(r) { this.r = r; this.rt = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 2 }); this.cam = new T.PerspectiveCamera(); this.tm = new T.Matrix4(); this.u = { tR: { value: this.rt.texture }, uTM: { value: this.tm }, uT: U.time, uN: N.n, uS: N.sun }; },
   render(scene, cam, h, hide = [], q = .5, ev = 2) {
-    if (EZ) { q *= .6; ev = 4; }
+    if (!Q) { if (this.ls !== scene) { this.ls = scene; const r = this.r, o = r.getRenderTarget(), c = r.getClearColor(new T.Color()), a = r.getClearAlpha(); r.setRenderTarget(this.rt); r.setClearColor('#eaf4ff', 1); r.clear(); r.setClearColor(c, a); r.setRenderTarget(o); } this.tm.set(0, 0, 0, .5, 0, 0, 0, .5, 0, 0, 0, .5, 0, 0, 0, 1); return; }
+    if (EZ) { q *= .6; ev = 4; } else if (Q < 3) { q *= .8; ev = 3; } else if (Q > 3) { q = Math.min(1, q * 1.7); ev = 1; }
     if (this.ls === scene && this.lh === h && (this.k = ((this.k || 0) + 1) % ev)) return; this.ls = scene; this.lh = h; 
     const w = Math.round(innerWidth * q), hh = Math.round(innerHeight * q); if (this.rt.width !== w || this.rt.height !== hh) this.rt.setSize(w, hh); const v = this.cam, p = cam.position, d = new T.Vector3(); cam.getWorldDirection(d); v.position.set(p.x, 2 * h - p.y, p.z); v.up.set(0, 1, 0).applyQuaternion(cam.quaternion); v.up.y *= -1; v.lookAt(v.position.x + d.x, v.position.y - d.y, v.position.z + d.z); v.near = cam.near; v.far = cam.far; v.projectionMatrix.copy(cam.projectionMatrix); v.updateMatrixWorld(); v.matrixWorldInverse.copy(v.matrixWorld).invert();
     this.tm.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
