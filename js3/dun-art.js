@@ -1,6 +1,6 @@
 // Подземелье: модели, краски залов, значки и шейдеры. Всё нарисовано для этой игры
 import { T, U, Build } from './engine.js';
-import { WEAR } from './actor.js';
+import { WEAR, shell } from './actor.js';
 import { D as def } from './models4.js';
 import { n2 } from './terrain.js';
 import { AREA, sdf, gy } from './dun-map.js';
@@ -33,7 +33,7 @@ export const WPN = {
   heal: b => { b.cap('#c9a06a', .04, .7, 0, .2, .1); for (let i = 0; i < 6; i++) b.ball('#ffb8d8', .13, Math.sin(i / 6 * TAU) * .17, .78 + Math.cos(i / 6 * TAU) * .17, .1, { s: [1, 1, .5] }); b.ball('#fff3a0', .11, 0, .78, .14, { g: 2 }); }
 };
 export const SHIELD = b => b.cyl('#6f8fd8', .55, .55, .12, 0, -.06, 0, { r: [H2, 0, 0], b: .05 }).tor('#ffd76a', .52, .06, 0, 0, .04).star('#ffd76a', .24, 0, 0, .1, { g: .3 });
-WEAR.thornmask = b => { b.ball('#f1e2ee', .8, 0, -.02, .12, { s: [1.02, .98, .93], q: .3 }); sd(s => { b.ball('#1a0f22', .17, s * .3, .05, .8, { s: [1.05, 1.25, .45], r: [0, s * .3, s * -.2] }).ball('#ff4f7f', .07, s * .3, .05, .87, { g: 2.6 }).tube('#1a0f22', [[s * .12, -.34, .84], [s * .27, -.38, .79], [s * .4, -.28, .72]], .022).tube('#ff8fb4', [[s * .42, .3, .72], [s * .5, .05, .7], [s * .46, -.22, .7]], .03); }); for (let i = -2; i <= 2; i++) b.cone('#6fae62', .1, .42 - Math.abs(i) * .07, i * .27, .62 - Math.abs(i) * .08, .62, { r: [.35, 0, -i * .28], t: .01 }); b.ball('#ff5f8a', .1, 0, .6, .76, { g: 1 }); };
+WEAR.thornmask = b => { const on = (x, y, u = .02) => { const a = x / .95, e = (y + .04) / .9, q = 1 + (.13 + .1 * Math.exp(-((a / .3) ** 2 + ((e + .2) / .26) ** 2))) / .8; return [x, y, .768 * q * Math.sqrt(Math.max(.01, 1 - (x / .864 / q) ** 2 - (y / .768 / q) ** 2)) + u]; }; shell(b, '#f1e2ee', 1.12, .84, -.04, { off: .1, dome: .03, nose: .1, q: .3, sq: .85 }); b.ball('#d9a8c4', .055, 0, -.1, .97, { s: [1.2, .8, .6] }); sd(s => { b.ball('#1a0f22', .17, s * .3, .05, .8, { s: [1.05, 1.25, .45], r: [0, s * .3, s * -.2] }).ball('#ff4f7f', .07, s * .3, .05, .87, { g: 2.6 }).tube('#1a0f22', [on(0, -.27), on(s * .1, -.33), on(s * .24, -.35), on(s * .36, -.27)], .024).tube('#ff8fb4', [on(s * .5, .28, .01), on(s * .56, .05, .01), on(s * .52, -.16, .01)], .026); }); for (let i = -2; i <= 2; i++) b.cone('#6fae62', .1, .42 - Math.abs(i) * .07, i * .27, .62 - Math.abs(i) * .08, .62, { r: [.35, 0, -i * .28], t: .01 }); b.ball('#ff5f8a', .1, 0, .6, .76, { g: 1 }); };
 WEAR.thorncrown = b => { b.tor('#5a8f5a', .58, .1, 0, .56, 0, { r: [H2, 0, 0] }); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; b.cone('#6fae62', .1, i % 2 ? .4 : .66, Math.sin(a) * .58, .58, Math.cos(a) * .58, { r: [Math.cos(a) * .3, 0, -Math.sin(a) * .3], t: .01 }); } for (let i = 0; i < 4; i++) { const a = i * H2; b.ball('#ff5f8a', .13, Math.sin(a) * .64, .64, Math.cos(a) * .64, { g: 1 }); } };
 WEAR.rootlamp = b => { b.tor('#6a4a5f', .13, .03, 0, -.02, .06).tube('#6a4a5f', [[0, -.15, .06], [.2, -.35, .06], [.16, -.62, .06], [0, -.75, .06]], .035).tube('#6a4a5f', [[0, -.15, .06], [-.2, -.35, .06], [-.16, -.62, .06], [0, -.75, .06]], .035).ball('#8fffd0', .15, 0, -.45, .06, { g: 2.4 }).ball('#ffb8f0', .05, .1, -.25, .15, { g: 2 }); };
 // ---------- Новые жители ----------
