@@ -1,7 +1,7 @@
 import { T, U, EZ, Q } from './engine.js';
 const H2 = Math.PI / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v)), sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), out = k => 1 - (1 - k) ** 3, C = new T.Color();
 const TN = {}, tint = c => TN[c] ||= (() => { const q = new T.Color(c), h = q.getHSL({}); return h.s < .05 ? q : q.setHSL(h.h, Math.min(1, h.s * 1.15 + .1), h.l > .62 ? .62 + (h.l - .62) * .45 : h.l); })();
-const DISC = { ring: 0, rune: 1, crack: 2, rays: 3, swirl: 4, frost: 5, glow: 6, flower: 7, sound: 8, cone: 9, dust: 10 }, WALL = { shock: 0, light: 1, fire: 2, water: 3 }, BEAM = { zap: 0, ray: 1, trail: 2, water: 3, fire: 4, root: 5 }, ORB = { glow: 0, glint: 1, note: 2, flame: 3, leaf: 4, bubble: 5 };
+const DISC = { ring: 0, rune: 1, crack: 2, rays: 3, swirl: 4, frost: 5, glow: 6, flower: 7, sound: 8, cone: 9, dust: 10, heal: 11, poison: 12, safe: 13 }, WALL = { shock: 0, light: 1, fire: 2, water: 3 }, BEAM = { zap: 0, ray: 1, trail: 2, water: 3, fire: 4, root: 5 }, ORB = { glow: 0, glint: 1, note: 2, flame: 3, leaf: 4, bubble: 5, plus: 6 };
 const COMMON = `uniform float uT;varying vec2 p;varying vec4 vB,vC,vD;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}float h2(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
 float ns(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
@@ -29,7 +29,10 @@ else if(k<6.5){a=(1.-r)*(1.-r)*g;}
 else if(k<7.5){float f=abs(sin(A*3.+uT*.35)),R=.45+.5*f;a=band(r-R*.97,.03)+.3*smoothstep(R,R*.2,r)+band(r-.24,.02)*.7;a*=g;c=mix(c,vec3(1.,.97,.7),band(r,.2));}
 else if(k<8.5){float s=fract(r*2.5-uT*1.1);a=(smoothstep(.0,.1,s)*smoothstep(.36,.1,s))*(1.-r)*.9+band(r-.96,.016)*.8;a*=g;}
 else if(k<9.5){float d=vB.w-abs(A);if(d<0.)discard;float R=.2+.8*g;a=(band(r-R,.07)+step(r,R)*(.2+.5*ns(vec2(A*7.,r*6.-g*6.)))*r)*(1.-g);a*=smoothstep(0.,.12,d);c=mix(c,vec3(1.),band(r-R,.03)*.6);}
-else{float n=ns(p*4.+vD.y*7.)*.6+ns(p*9.-vD.y)*.4;a=smoothstep(.3,.8,n)*smoothstep(1.,.35,r)*g;}
+else if(k<10.5){float n=ns(p*4.+vD.y*7.)*.6+ns(p*9.-vD.y)*.4;a=smoothstep(.3,.8,n)*smoothstep(1.,.35,r)*g;}
+else if(k<11.5){vec2 q=p*max(1.6,vB.x*.8)+vec2(0.,uT*.35),i=floor(q),f=abs(fract(q)-.5);float d=min(max(f.x-.1,f.y-.3),max(f.y-.1,f.x-.3)),s=smoothstep(.04,-.03,d)*(.45+.55*sin(uT*2.5+h2(i)*6.28)*.5+.3)*smoothstep(.98,.8,r);a=(s*1.1+band(r-.95,.025)*1.1+.13)*g;c=mix(c,vec3(1.),s*.3);}
+else if(k<12.5){float w=.9+.07*sin(A*9.+uT*1.5)+.03*sin(A*17.-uT*2.),n=ns(p*3.+vec2(uT*.3,vD.y*9.)),o=0.;for(int j=0;j<2;j++){vec2 q=p*(3.2+float(j)*1.7)+vD.y*7.,i=floor(q);float h=h2(i+float(j)*9.),t=fract(uT*.5+h);vec2 f=fract(q)-.5-(vec2(h1(h*91.),h1(h*37.))-.5)*.4;o+=band(length(f)-.3*t,.05)*(1.-t);}a=(step(r,w)*(.5+.35*n)+band(r-w,.03)*.9+o*step(r,w-.05))*g;c=mix(mix(c*(.2+.3*n),vec3(.95,.6,1.),clamp(o*.9,0.,1.)),vec3(1.,.2,.45),band(r-w,.035));}
+else{vec2 q=vec2(p.x,-p.y)*max(1.,vB.x*.62);float w=q.y>0.?.52:.52*sqrt(max(0.,1.-q.y*q.y/.6)),d=max(abs(q.x)-w,q.y-.5),s=smoothstep(.02,-.02,d),u=fract(r*1.6+uT*.9);a=(band(r-.94,.035)*1.3+.16+.3*smoothstep(.0,.25,u)*smoothstep(.5,.25,u)*smoothstep(.35,.6,r)+s*.45+band(d,.045)*.9)*g;c=mix(c,vec3(1.),band(r-.94,.03)*.6+band(d,.05)*.7);}
 a*=vC.a;` + END,
   wall: COMMON + `void main(){float y=clamp(p.y,0.,1.),a,k=vB.z,g=vB.w,u=p.x*floor(vB.x*6.+6.);vec3 c=vC.rgb;
 if(k<.5){a=pow(1.-y,2.2)*(.35+.65*ns(vec2(u,y*2.-g*3.)))*(1.-g);c=mix(c,vec3(1.),pow(1.-y,8.)*.6);}
@@ -55,7 +58,8 @@ else if(k<1.5){vec2 q=abs(p);a=exp(-q.x*q.y*90.)*(1.-r)*(1.-r)*1.5+band(r,.12);c
 else if(k<2.5){vec2 q=p*1.15;float d=length((q-vec2(-.22,-.48))*vec2(.85,1.15))-.24;d=min(d,max(abs(q.x-.02)-.055,abs(q.y-.08)-.56));d=min(d,max(abs(q.x-.2)-.2,abs(q.y-.5+(q.x)*.45)-.11));a=smoothstep(.04,-.02,d)+.45*exp(-max(d,0.)*7.)*(1.-r);c=mix(c,vec3(1.),smoothstep(.02,-.05,d)*.6);}
 else if(k<3.5){float y=p.y*.5+.5,w=.42*sqrt(max(y+.02,0.))*(1.-y)*2.2,x=abs(p.x+sin(uT*11.+vB.z*9.+p.y*4.)*.1*y);a=smoothstep(w,w*.3,x)*smoothstep(0.,.1,y)*1.1;c=mix(c,vec3(1.,.96,.65),smoothstep(w*.7,0.,x)*(1.-y));}
 else if(k<4.5){float w=.42*cos(p.y*1.57);a=smoothstep(w,w-.1,abs(p.x))*.95;c*=.75+.5*smoothstep(.06,0.,abs(p.x));}
-else{a=band(r-.85,.07)+band(length(p-vec2(-.35,.4)),.12)+.12;}
+else if(k<5.5){a=band(r-.85,.07)+band(length(p-vec2(-.35,.4)),.12)+.12;}
+else{vec2 q=abs(p);float d=min(max(q.x-.2,q.y-.62),max(q.y-.2,q.x-.62));a=smoothstep(.04,-.04,d)*1.1+.5*exp(-max(d,0.)*9.)*(1.-r);c=mix(c,vec3(1.),smoothstep(.0,-.14,d)*.8);}
 a*=vC.a;` + END
 };
 class Layer {

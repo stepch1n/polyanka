@@ -23,7 +23,7 @@ export const NOTES = {
   n0: ['Sign at the Entrance', 'The roots split into three wings. Each has a guardian, and each guardian holds a seal. Gather all three and the thorn gate in the Heartwood will open. Where to begin is up to you.'],
   n1: ['Carved into a root', 'There was a garden here. The gardener loved it so much that he never let winter in. The garden couldn\'t sleep, couldn\'t rest, and grew thorns.'],
   n2: ['Someone\'s Diary', 'Grumble rolls until he hits a wall. Then he sits there dazed, and that is the best time to strike. Knock out his mushrooms right away, or they\'ll burst.'],
-  n3: ['Wet Plank', 'When the pool starts to hum, look for the dry stones, they glow green. The wave always leaves a gap. The Mistress is armoured in front, so come from the side.'],
+  n3: ['Wet Plank', 'When the pool starts to hum, look for dry stones marked with a white circle and a shield. The wave always leaves a gap. The Mistress has a shell in front, so go around the side.'],
   n4: ['Sooty Page', 'Master Forge heats up and nothing can hurt him. That\'s when you open the water: the valves stand by the west and east walls.'],
   n5: ['A Whisper in the Dark', 'The lanterns went out when the gardener stopped coming here. Put them back in place and the way will appear. You can\'t fight with a lantern in your paws, but you can set it down.'],
   n6: ['Scratches on the Wall', 'Not every stone is real. On the ledge in the west and past the singing stones in the east, you can walk through the wall if you head north.'],

@@ -104,11 +104,6 @@ const UI = {
     $$('.tab[data-c]', b).forEach(t => t.onclick = () => { cat = t.dataset.c; draw(); }); draw();
   },
   // ---------- список игр ----------
-  games() {
-    const nb = nextBig(), w = wonGames(), list = [...GAME_LIST, ...(G?.quiz?.length ? [['quiz', 'Про нас', '💞']] : [])];
-    const b = this.sheet('Мини-игры', `<button class="duob"><img alt="" data-t="m:p_heart"><b>Игры вдвоём</b><small>Девять игр для двоих</small></button>${Dun.can ? `<button class="duob dn"><img alt="" data-t="m:dunroot"><b>Подземелье «Корни под холмом»</b><small>Пять классов, чудовища, загадки и Терновый Король. Одному или вдвоём</small></button>` : ''}${Board.can ? '<button class="duob lb"><img alt="" data-t="m:p_crown"><b>Таблица лидеров</b><small>Лучшие забеги месяца в бесконечном режиме</small></button>' : ''}${nb ? `<div class="prog"><img alt="" data-t="m:p_crown"><span>Главный приз: победи в ${nb} ${plural(nb, 'разной игре', 'разных играх', 'разных играх')}</span><div class="bar"><i style="width:${Math.min(100, w / nb * 100)}%"></i></div><b>${Math.min(w, nb)}/${nb}</b></div>` : ''}<div class="games">${list.map(([id, n, i]) => `<button class="gc ${S.wins[id] ? 'done' : ''}" data-g="${id}"><img alt="" data-t="game:${id}"><b>${n}</b><small>${S.wins[id] ? `Уровень ${level(id)}` : 'Вещи: ' + POOL_NAMES[POOLS[id]]}${Games.rec(id) || Games.old(id) ? ` · рекорд ${Games.rec(id) || Games.old(id)}` : ''}</small></button>`).join('')}</div>`, { id: 'games' });
-    $('.duob', b).onclick = () => Duo.show(); $('.dn', b)?.addEventListener('click', () => Dun.open()); $('.lb', b)?.addEventListener('click', () => Board.open()); $$('.gc', b).forEach(e => e.onclick = () => { this.close(); Games.start(e.dataset.g); });
-  },
   // ---------- купоны ----------
   prizes() {
     const all = allPrizes(), mine = all.filter(p => S.got[p.id]), hidden = all.some(p => !p.off && left(p) > 0), nb = nextBig();

@@ -56,5 +56,5 @@ const Games = {
     this.ctx = ctx; if (goal || E) ctx.set(0); if (E?.board && E.sec) ctx.clock(); if (E) Board.begin(id); d.run(ctx);
   },
   clean() { this.active?.bank?.(); this.active?.stop?.(); this.active?.off.forEach(f => f()); this.active = null; this.ctx = null; document.body.classList.remove('gaming'); },
-  quit(list) { this.clean(); window.Music?.game(null); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games(); }
+  quit(list) { this.clean(); window.Music?.game(null); Stage.exit(); $('#game').hidden = true; $('#game').innerHTML = ''; World.happy = performance.now() + 1500; UI.hud(); UI.nav(); if (list) UI.games('mini'); }
 };
