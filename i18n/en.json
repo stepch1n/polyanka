@@ -4562,5 +4562,15 @@
  "<div id=\"dun\"><div class=\"dal\">${0}</div><div class=\"dbs\" hidden><b></b><div class=\"bar\"><i></i></div><small></small></div><div class=\"drn\" hidden></div><div class=\"dmm\"><canvas width=\"360\" height=\"360\"></canvas><div><button data-o=\"map\">${1}Карта<kbd>M</kbd></button><button data-o=\"aim\"></button></div></div><div class=\"dbot\"><div class=\"dhr\">${2}</div><div class=\"dxp\"><b></b><i></i><small></small></div><div class=\"dpt\" hidden><button data-q=\"k\"><b></b><span></span><kbd>K</kbd></button><button data-q=\"y\">${3}Автопрокачка<kbd>Y</kbd></button></div><div class=\"dsk\">${4}${5}${6}${7}${8}${9}</div></div><div id=\"dnum\"></div><div id=\"dfl\"></div><button class=\"btn dbk\" hidden>Вернуться к костру</button></div>": "<div id=\"dun\"><div class=\"dal\">${0}</div><div class=\"dbs\" hidden><b></b><div class=\"bar\"><i></i></div><small></small></div><div class=\"drn\" hidden></div><div class=\"dmm\"><canvas width=\"360\" height=\"360\"></canvas><div><button data-o=\"map\">${1}Map<kbd>M</kbd></button><button data-o=\"aim\"></button></div></div><div class=\"dbot\"><div class=\"dhr\">${2}</div><div class=\"dxp\"><b></b><i></i><small></small></div><div class=\"dpt\" hidden><button data-q=\"k\"><b></b><span></span><kbd>K</kbd></button><button data-q=\"y\">${3}Auto-level<kbd>Y</kbd></button></div><div class=\"dsk\">${4}${5}${6}${7}${8}${9}</div></div><div id=\"dnum\"></div><div id=\"dfl\"></div><button class=\"btn dbk\" hidden>Back to the campfire</button></div>",
  "Автопрокачка взяла: ": "Auto-level learned: ",
  "Сейчас набор ${0}. Tab меняет набор": "Set ${0} is in use. Tab swaps sets",
- "Высший уровень": "Top level"
+ "Высший уровень": "Top level",
+ "Покажи, Болтик": "Show me, Bolt",
+ "Спрятать": "Hide",
+ "Смотри, как едет груз, и ставь детали на светящиеся места": "Watch where the goods go and put the parts on the glowing spots",
+ "Покажи, как строить": "Show me how to build",
+ "Поверни по синей стрелке: клавиша R": "Turn it to match the blue arrow: press R",
+ "Тут стоит другое, передвинь его": "Something else is standing here, move it",
+ "ставь, где светится": "place it where it glows",
+ "перенеси туда, где светится": "move it where it glows",
+ "Всё собрано! Нажми «Готово» и смотри, как поедет": "All built! Press Done and watch it go",
+ "Всё собрано! Смотри, как поедет": "All built! Watch it go"
 }
