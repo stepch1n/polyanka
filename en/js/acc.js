@@ -155,7 +155,7 @@ const Acc = {
         await this.push(); const n = await this.move(key, m.id, m.l, f.nw.value, this.me.s); if (n.e) return no(n.e === 'same' ? 'That\'s the same password' : n.e === 'lost' ? 'You need to sign in again' : this.say(n.e)); old = n.ok;
         this.me = { ...this.me, id: n.a, s: n.s, np: undefined, wk: undefined }; Visit._pid = 0;
       }
-      if (del) { await Friends.wipe().catch(() => {}); if (Visit.mode) await Visit.hide().catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); await Report.wipe().catch(() => {}); } 
+      if (del) { await Friends.wipe().catch(() => {}); if (Visit.wide || S.vp) await Visit.hide(1).catch(() => {}); if (S.pair) await Pair.leave().catch(() => {}); await Board.wipe().catch(() => {}); await Report.wipe().catch(() => {}); } 
       if (del) { await Rec.drop(key); const r = await this.call('DELETE', m.id); if (r.st !== 200) return no(this.say('net')); if (m.n) await this.call('DELETE', '/na/' + encodeURIComponent(this.nk(m.n))); }
       if (del) { const g = await Goog.at(key).catch(() => null); if (g?.a) { await Goog.drop(g); await Goog.del(key); } await this.wipe(); this.leave('Account deleted'); } else { UI.toast(old ? 'Password changed' : 'Password changed, but the old one still works for now: the connection dropped'); this.open(); }
     };

@@ -1,6 +1,7 @@
 // Большой остров: рельеф, берега, гора с уступами, тропинки, земля, трава и каменное дно
 import { T, U, NOISE, NOISE2, noiseTex, CLAY, Build, EZ as SIMPLE, Q, G, matte, DULL } from './engine.js';
 import { N } from './fx.js';
+import { cliff } from './cliff.js';
 export const sm = T.MathUtils.smoothstep, lerp = T.MathUtils.lerp;
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const AX = 31, AZ = 22.5; export const lv = (x, z) => (Math.abs(x / AX) ** 4 + Math.abs(z / AZ) ** 4) ** .25;
@@ -15,10 +16,10 @@ export const VAL = { x: -120, z: 8, a: 48, b: 40, r: 25, y: .6 };
 const wobV = t => 1 + .045 * Math.sin(t * 3 + 2.2) + .03 * Math.sin(t * 5 + .4) + .016 * Math.sin(t * 9 + 1);
 const edgeV = (x, z) => { const a = (x - VAL.x) / VAL.a, b = (z - VAL.z) / VAL.b; return (Math.abs(a) ** P + Math.abs(b) ** P) ** (1 / P) / wobV(Math.atan2(b, a)); };
 // Домашний мыс: новая земля с юга, на ней с самого начала стоит свой дом. Ничьих построек там быть не могло
-export const CAPE = { x: -44, z: 73, a: 24, b: 21, r: 15, y: .6, hx: -44, hz: 69 };
+export const CAPE = { x: -46, z: 82, a: 33, b: 32, r: 22, y: .6, hx: -44, hz: 69 };
 const wobH = t => 1 + .04 * Math.sin(t * 3 + .6) + .03 * Math.sin(t * 5 + 1.9) + .015 * Math.sin(t * 8);
 const edgeH = (x, z) => { const a = (x - CAPE.x) / CAPE.a, b = (z - CAPE.z) / CAPE.b; return (Math.abs(a) ** P + Math.abs(b) ** P) ** (1 / P) / wobH(Math.atan2(b, a)); };
-export const edge = (x, z) => { let e = edge0(x, z); if (x <= -66) e = Math.min(e, edgeV(x, z)); if (z > 46 && x < -12 && x > -76) e = Math.min(e, edgeH(x, z)); return e; };
+export const edge = (x, z) => { let e = edge0(x, z); if (x <= -66) e = Math.min(e, edgeV(x, z)); if (z > 46 && x < -4 && x > -88) e = Math.min(e, edgeH(x, z)); return e; };
 // Вернуть точку на остров, если камера ушла за край
 export const inland = p => { const e = edge(p.x, p.z); if (e <= .97) return; const a = edgeV(p.x, p.z), b = edge0(p.x, p.z), c = edgeH(p.x, p.z), m = Math.min(a, b, c), cx = m === c ? CAPE.x : m === a ? VAL.x : 0, cz = m === c ? CAPE.z : m === a ? VAL.z : CZ; p.x = cx + (p.x - cx) * .97 / e; p.z = cz + (p.z - cz) * .97 / e; };
 const rimV = a => { const c = Math.cos(a), s = Math.sin(a), t = Math.atan2(s / VAL.b, c / VAL.a); return wobV(t) / ((Math.abs(c / VAL.a) ** P + Math.abs(s / VAL.b) ** P) ** (1 / P)); };
@@ -30,24 +31,24 @@ export const MT = { x: 4, z: -56, r: 32, h: 20 }, LAKE = { x: 57, z: -12, rx: 15
 export const FLAT = [[-58, -14, 11, .6], [-44, -45, 7, 1], [-55, 33, 11, .7], [33, 36, 6, .5], [-28, 30, 5, .5], [36, -26, 4, .7]];
 export const PATHS = [[[0, 17], [1, 26], [6, 36], [14, 46], [14, 60]], [[-26, 2], [-36, -2], [-47, -8], [-58, -14]], [[-58, -14], [-56, -28], [-44, -45]], [[24, -2], [34, -6], [41, -10]], [[34, -6], [36, -20], [42, -34], [50, -40], [61, -47]], [[2, -16], [3, -22], [4, -26]], [[-20, 12], [-30, 18], [-42, 26], [-55, 33]], [[1, 26], [18, 32], [33, 36], [44, 43], [47, 50]], [[-6, 26], [-28, 30]]];
 // Дорожка к дому. Она не входит в общий список, чтобы деревья острова остались на своих местах
-export const HPATH = [[-28, 30], [-32.5, 40], [-32.5, 50], [-31.5, 60], [-32, 69], [-36, 77], [-44, 80.5], [-44, 71]];
+export const HPATH = [[-28, 30], [-32.5, 40], [-32.5, 50], [-31.5, 60], [-32, 69], [-36, 77], [-44, 80.5], [-44, 71]], HPATHS = [HPATH, [[-44, 80], [-45, 90], [-46, 103]], [[-45, 89], [-56, 91], [-64, 87]], [[-45, 90], [-34, 94], [-26, 90]]];
 const pdOf = (L, x, z) => { let m = 99; for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], ux = c - a, uz = d - b, t = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))), q = Math.hypot(x - a - ux * t, z - b - uz * t); if (q < m) m = q; } return m; };
-export const onHome = (x, z) => x > -70 && x < -20 && z > 28 ? pdOf(HPATH, x, z) : 99;
+export const onHome = (x, z) => x > -72 && x < -20 && z > 28 ? z > 74 ? Math.min(...HPATHS.map(p => pdOf(p, x, z))) : pdOf(HPATH, x, z) : 99;
 const pd = (x, z) => { let m = 99; for (const p of PATHS) for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], ux = c - a, uz = d - b, t = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))), q = Math.hypot(x - a - ux * t, z - b - uz * t); if (q < m) m = q; } return m; };
 // Тайный проход в западном боку горы
 export const NOOK = { ax: -30, az: -50, bx: -17, bz: -53, r: 3.1, y: 1.2 }; const nook = (x, z) => { const { ax, az, bx, bz } = NOOK, ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))); return Math.hypot(x - ax - ux * t, z - az - uz * t); };
-const beach = (x, z) => sm(z, 37, 47) * sm(x, -34, -22) * (1 - sm(x, 52, 64));
+const beach = (x, z) => sm(z, 37, 47) * sm(x, -34, -22) * (1 - sm(x, 52, 64)) * (1 - sm(z, 55, 63) * (1 - sm(x, -13, -7)));
 export const ground = (x, z) => {
   const e = edge(x, z), l = lv(x, z); let h = .2 * Math.sin(x * .21 + 1) * Math.cos(z * .26) + .1 * Math.sin(x * .4 + z * .35); if (l < 1.02) return h;
   const w = sm(l, 1.02, 1.7); h += w * ((n2(x * .055 + 3, z * .055) - .32) * 4.2 + (n2(x * .16 + 9, z * .16) - .5) * .9);
   for (const [a, b, r, y] of FLAT) { const d = Math.hypot(x - a, z - b); if (d < r + 7) h = lerp(y + (h - y) * .12, h, sm(d, r, r + 7)); }
   if (x < -80) { const d = Math.hypot(x - VAL.x, z - VAL.z); if (d < VAL.r + 9) h = lerp(VAL.y, h, sm(d, VAL.r, VAL.r + 9)); }
-  if (z > 44 && x < -12 && x > -76) { const d = Math.hypot(x - CAPE.x, (z - CAPE.z) * 1.08); if (d < CAPE.r + 8) h = lerp(CAPE.y, h, sm(d, CAPE.r, CAPE.r + 8)); }
+  if (z > 44 && x < -8 && x > -86) { const d = Math.hypot(x - CAPE.x, (z - CAPE.z) * 1.08); if (d < CAPE.r + 8) h = lerp(CAPE.y, h, sm(d, CAPE.r, CAPE.r + 8)); }
   { const b = beach(x, z); if (b > 0) h = lerp(h, .5 - sm(z, 44, 64) * .9 + Math.sin(x * .3) * .08, b); }
   { const d = Math.hypot((x - LAKE.x) / (LAKE.rx + .6), (z - LAKE.z) / (LAKE.rz + .6)); if (d < 1.7) { h = lerp(.12, h, sm(d, 1.05, 1.7)); h = lerp(-1.5, h, sm(d, .8, 1.02)); } }
   { const dx = x - RUIN.x, dz = z - RUIN.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), k = Math.max(0, Math.cos(a - 2.55)) ** 6; if (d < 34) h = Math.max(h, (h > 0 ? h * .15 : h) + RUIN.h * (1 - sm(d, RUIN.r, RUIN.r + 2 + k * 15))); }
   { const dx = x - MT.x, dz = z - MT.z, d = Math.hypot(dx, dz) / MT.r + (n2(x * .12, z * .12) - .5) * .05 * sm(Math.abs(dx), 9, 16); if (d < 1.05) { const q = Math.min(5, Math.max(0, 6 * (1 - d))), f = Math.floor(q), m = (f + sm(q - f, .72, .99)) * 4; if (m > 0) h = Math.max(h * (1 - sm(m, 0, 4) * .8), m + h * .1); const c = nook(x, z); if (c < NOOK.r + 1.6) h = lerp(NOOK.y, h, sm(c, NOOK.r, NOOK.r + 1.5)); } }
-  const t = Math.atan2(z, x), bb = beach(x, z); h += sm(e, .93, .97) * (.35 + .3 * Math.sin(t * 13) + .2 * Math.sin(t * 31 + 2)) * (1 - bb); return h - Math.max(0, e - .972) ** 2 * 900;
+  const t = Math.atan2(z, x), bb = beach(x, z); h += sm(e, .93, .97) * (.35 + .3 * Math.sin(t * 13) + .2 * Math.sin(t * 31 + 2)) * (1 - bb); return h - Math.max(0, e - .972) ** 2 * 280;
 };
 export const slope = (x, z) => Math.hypot(ground(x + .25, z) - ground(x - .25, z), ground(x, z + .25) - ground(x, z - .25)) * 2;
 // песок, камень и тропинка, лесная подстилка, густота травы
@@ -55,9 +56,9 @@ export const zone = (x, z, sl) => {
   const bb = Math.min(1, beach(x, z) * 1.3), q = pd(x, z) + (n2(x * .7, z * .7) - .5) * 1.1, path = (1 - sm(q, .7, 1.5)) * sm(lv(x, z), .8, 1.05), r = 1 - sm(Math.hypot(x - RUIN.x, z - RUIN.z), RUIN.r - 2, RUIN.r + 1), f = (1 - sm(Math.hypot((x + 58) / 30, (z + 16) / 34), .75, 1)) * sm(lv(x, z), 1.05, 1.3), m = 1 - sm(Math.hypot(x - MT.x, z - MT.z), MT.r - 2, MT.r + 2), l = Math.hypot((x - LAKE.x) / (LAKE.rx + 1.2), (z - LAKE.z) / (LAKE.rz + 1.2));
   const stone = Math.max(path * .9, r * (.55 + .45 * n2(x * .4, z * .4)), m * .35 * n2(x * .3, z * .3)); let g = (1 - bb) * (1 - Math.min(1, stone * 1.5)) * sm(l, .98, 1.08) * (1 - f * .55) * (1 - m * .5) * (1 - sm(edge(x, z), .955, .975)); if (g > .002) g *= 1 - sm(sl ?? slope(x, z), .6, 1.1); return [bb, stone, f, g];
 };
-const zoneH = (x, z, sl) => { const q = zone(x, z, sl), d = onHome(x, z); if (d < 3 || z > 50 && Math.hypot(x - CAPE.hx, z - CAPE.hz) < 13) { const n = (n2(x * .7, z * .7) - .5) * 1.1, k = Math.max(1 - sm(d + n, 1, 1.9), z > 50 ? 1 - sm(Math.hypot(x - CAPE.hx, z - CAPE.hz - 11) + n, 3.6, 4.8) : 0); q[1] = Math.max(q[1], k * .95); q[3] *= 1 - k; } return q; };
+const zoneH = (x, z, sl) => { const q = zone(x, z, sl), d = onHome(x, z); if (d < 3 || z > 50 && x < -20) { const n = (n2(x * .7, z * .7) - .5) * 1.1, k = Math.max(1 - sm(d + n, 1, 1.9), z > 50 ? 1 - sm(Math.min(Math.hypot(x - CAPE.hx, z - CAPE.hz - 11) - 3.6, Math.hypot(x + 46, z - 104.5) - 5) + n, 0, 1.2) : 0); q[1] = Math.max(q[1], k * .95); q[3] *= 1 - k; } return q; };
 // ---------- Данные для шейдеров ----------
-const BX = -180, BZ = -90, BW = 276, BH = 188, TW = 552, TH = 376; export const MW = BW * 8, MH = BH * 8;
+const BX = -180, BZ = -90, BW = 276, BH = 212, TW = 552, TH = 424; export const MW = BW * 8, MH = BH * 8;
 export const TR = [76, 56]; // след вокруг персонажа повторяется плиткой
 export const UG = { tI: { value: null }, tR: { value: null }, tH: { value: null }, tZ: { value: null }, uC: { value: new T.Vector3() } };
 export const maskXY = (x, z, w, h) => [(x - BX) / BW * w, (z - BZ) / BH * h], MASKPX = 8;
@@ -93,8 +94,7 @@ export function island(scene) {
   { // Земля долины отдельной сеткой: за кадром она ничего не стоит. На перешейке лежит чуть ниже старой, чтобы они не спорили
     for (const [RM, X0, Z0, A, R, oth] of [[rimV, VAL.x, VAL.z, 260, 96, edge0], [rimH, CAPE.x, CAPE.z, 200, 60, edge0]]) { const p = [], ix = [], o = []; for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const a = i / A * Math.PI * 2, r = RM(a) * 1.012 * (j / R) ** .82, x = X0 + Math.cos(a) * r, z = Z0 + Math.sin(a) * r, e = oth(x, z); o.push(e); p.push(x, ground(x, z) - (e < 1.01 ? .04 : 0), z); if (j && i) { const k = j * (A + 1) + i, q = k - A - 1; for (const t of [[q - 1, q, k], [q - 1, k, k - 1]]) if (t.some(n => o[n] > .985)) ix.push(...t); } }
     const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g2.setIndex(ix); g2.computeVertexNormals(); const v = new T.Mesh(g2, m); v.receiveShadow = true; top.add(v); } } const mnt = new T.Mesh(mg, m); mnt.receiveShadow = mnt.castShadow = true; scene.add(mnt);
-  for (const [RM, X0, Z0, other] of [[rim, 0, CZ, (x, z) => Math.min(edgeV(x, z), edgeH(x, z))], [rimV, VAL.x, VAL.z, edge0], [rimH, CAPE.x, CAPE.z, edge0]]) { const p = [], c = [], ax = [], ix = [], nK = 24, k3 = new T.Color(), cs = ['#c79a72', '#a88f94', '#9d92bd', '#7a78a8', '#6a6ba0'].map(x => new T.Color(x)), nB = 200; for (let j = 0; j <= nK; j++) { const k = j / nK; for (let i = 0; i <= nB; i++) { const a = (i % nB) / nB * Math.PI * 2, R = RM(a) * 1.012, wb = 1 + .05 * Math.sin(a * 9 + k * 5) + .04 * Math.sin(a * 21 - k * 9) + (h2(i % nB, j) - .5) * .04, r = R * (1 - k ** 1.7) * (j ? wb : 1) * (1 - .04 * Math.min(1, k * 8)), gy = ground(X0 + Math.cos(a) * R, Z0 + Math.sin(a) * R) - (other(X0 + Math.cos(a) * R, Z0 + Math.sin(a) * R) < .985 ? .5 : 0); p.push(X0 + Math.cos(a) * r, gy * (1 - Math.min(1, k * 5)) - k * 30 - (h2(i % nB, j + 50) - .5) * .9 * Math.min(1, k * 5), Z0 + Math.sin(a) * r); const q = Math.min(3.999, k * 7 + h2(i % nB, j) * .35), f = Math.floor(q); k3.copy(cs[f]).lerp(cs[f + 1], q - f); c.push(k3.r, k3.g, k3.b); ax.push(0, .9, 0, .7); if (j && i) { const q2 = j * (nB + 1) + i, w = q2 - nB - 1; ix.push(w - 1, w, q2, w - 1, q2, q2 - 1); } } }
-    const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('color', new T.Float32BufferAttribute(c, 3)); b.setAttribute('aux', new T.Float32BufferAttribute(ax, 4)); b.setIndex(ix); b.computeVertexNormals(); scene.add(new T.Mesh(b, CLAY)); }
+  cliff(scene, rim, 0, CZ, (x, z) => Math.min(edgeV(x, z), edgeH(x, z)), ground, beach, 3); cliff(scene, rimV, VAL.x, VAL.z, edge0, ground, beach, 7); cliff(scene, rimH, CAPE.x, CAPE.z, edge0, ground, beach, 5);
   return top;
 }
 // Трава живёт вокруг камеры и бесшовно переезжает вместе с ней. Вдали травинка тоньше точки экрана и рябит, поэтому там она шире, ниже и ровнее по цвету (vD)
